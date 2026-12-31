@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v4.28.0 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v4.29.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback
     const script = document.createElement('script');
@@ -1310,7 +1310,7 @@ small { font-size: 12px; color: #999; }
   <!-- v4.10.0: App-Update-Banner (erscheint nur, wenn eine neuere Version gefunden wurde) -->
   <div id="appUpdateBanner" style="display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #dbeafe; border-bottom: 1px solid #93c5fd; color: #1e3a8a; font-size: 13px; font-weight: 600; flex-shrink: 0;">
     <span id="appUpdateBannerText" style="flex: 1; min-width: 0;"></span>
-    <button onclick="applyAppUpdate()" class="btn-primary" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0;">🔄 App Update</button>
+    <button onclick="applyAppUpdate()" class="btn-primary" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0;" id="appUpdateBannerBtn">Installieren</button>
     <button onclick="dismissAppUpdateBanner()" style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit; padding: 0 2px; flex-shrink: 0;" aria-label="Später">✕</button>
   </div>
 
@@ -1607,7 +1607,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v4.28.0</div>
+        <div class="version">v4.29.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2136,9 +2136,23 @@ small { font-size: 12px; color: #999; }
         </p>
       </div>
 
-      <!-- v4.28.0: FEATURE - CLOUD-DATEN AUTOMATISCH LADEN -->
+      <!-- v4.29.0: FEATURE - UPDATES PER KNOPFDRUCK, START OHNE INTERNET -->
       <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v4.28.0 - Feature: Cloud-Daten automatisch laden (aktuell)</p>
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v4.29.0 - Feature: Updates per Knopfdruck, Start ohne Internet (aktuell)</p>
+        <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
+          <strong>Start ohne Internet:</strong> Die App wird auf dem Gerät gespeichert und öffnet sich auch ohne Verbindung. Änderungen bleiben auf dem Gerät und werden in die Cloud gesichert, wenn du mit Internet in die App zurückkehrst.<br>
+          <strong>Updates, wann du willst:</strong> Gibt es eine neue Version, erscheint oben "Neue Version verfügbar". Erst wenn du auf "Installieren" tippst und zustimmst, wird sie geladen. Bis dahin läuft deine bisherige Version weiter, auch nach einem Neustart.<br>
+          <strong>Sicher:</strong> Die neue Version ersetzt die alte erst, wenn sie vollständig geladen ist. Bricht die Verbindung ab, bleibt alles, wie es war.<br>
+          <strong>Anzeige:</strong> In den Einstellungen steht unter "App Update", ob die App auf diesem Gerät gespeichert ist.<br>
+          <strong>Hinweis:</strong> Das Update auf diese Version läuft noch wie bisher. Der neue Ablauf gilt ab dem nächsten Update.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Datenformat und Cloud-Format sind unverändert, 4.28.0 kann die Daten weiter lesen und sichern.<br>
+          <strong>Was testen:</strong> App mit Internet öffnen, in den Einstellungen auf "✓ Auf diesem Gerät gespeichert" warten. App ganz schließen, Flugmodus an, App öffnen: Sie startet mit deinen Daten.
+        </p>
+      </div>
+
+      <!-- v4.28.0: FEATURE - CLOUD-DATEN AUTOMATISCH LADEN -->
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v4.28.0 - Feature: Cloud-Daten automatisch laden</p>
         <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
           <strong>Neu:</strong> Hast du auf einem anderen Gerät etwas geändert, lädt die App den neuen Stand beim Öffnen und beim Zurückkehren von selbst. Du musst nichts mehr bestätigen und bleibst auf derselben Seite.<br>
           <strong>Sicher:</strong> Automatisch geladen wird nur, wenn dieses Gerät keine eigenen, noch nicht gesicherten Änderungen hat. Vorher legt die App eine Sicherheitskopie auf dem Gerät an. Solange du etwas eingibst oder ein Fenster offen ist, wartet sie.<br>
@@ -5388,7 +5402,7 @@ small { font-size: 12px; color: #999; }
       <!-- v4.10.0: App Update -->
       <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
         <p style="font-size: 12px; font-weight: 600; color: #1e40af; margin: 0 0 0.25rem 0;">🔄 App Update</p>
-        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Installiert: <strong id="appUpdateVersion">–</strong>. Sucht nach einer neueren Version und lädt sie. Deine gespeicherten Daten bleiben erhalten.</p>
+        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Installiert: <strong id="appUpdateVersion">–</strong>. Sucht nach einer neueren Version. Installiert wird sie erst, wenn du zustimmst. Deine gespeicherten Daten bleiben erhalten.<br><span id="appOfflineStatus"></span></p>
         <button onclick="checkForAppUpdate(true)" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px;">🔄 App Update</button>
         <p id="appUpdateStatus" style="font-size: 11px; line-height: 1.5; margin: 0.5rem 0 0 0; min-height: 1em; color: #1e40af;"></p>
       </div>
@@ -10908,6 +10922,7 @@ const APP_VERSION = BACKUP_APP_VERSION;
 let appUpdateRemoteVersion = null;   // gefundene neuere Version (oder null)
 let appUpdateLastCheck = 0;
 let appUpdateBusy = false;
+let appInstallBusy = false;   // v4.29.0: eigener Schalter, damit eine stille Prüfung das Installieren nicht blockiert
 let appUpdateBannerDismissed = false;
 
 function compareVersions(a, b) {
@@ -10944,24 +10959,70 @@ function dismissAppUpdateBanner() {
 
 // Holt die Seite am Cache vorbei (cache: 'reload' aktualisiert auch den Browser-Cache dieser Adresse)
 // und liest die Versionsnummer aus dem <title>.
-async function fetchRemoteVersion() {
+// v4.29.0: liefert auch die Seite selbst; abgebrochene Downloads werden am fehlenden </html> erkannt.
+async function fetchAppPage(cacheMode) {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') {
     throw new Error('Nur bei der gehosteten Version möglich');
   }
-  const res = await fetch(location.origin + location.pathname, { cache: 'reload' });
-  if (!res.ok) throw new Error('Server-Antwort ' + res.status);
-  const text = await res.text();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  let text;
+  try {
+    const res = await fetch(location.origin + location.pathname, { cache: cacheMode, signal: ctrl.signal });
+    if (!res.ok) throw new Error('Server-Antwort ' + res.status);
+    text = await res.text();
+  } catch (e) {
+    throw e.name === 'AbortError' ? new Error('Zeitüberschreitung') : e;
+  } finally { clearTimeout(timer); }
   const match = /<title>Gehaltsplaner Pro v([0-9]+(?:\.[0-9]+)*)/.exec(text);
   if (!match) throw new Error('Versionsnummer nicht gefunden');
-  return match[1];
+  if (!/<\/html>\s*$/.test(text)) throw new Error('Seite unvollständig geladen');
+  return { version: match[1], text: text };
+}
+
+// ===== v4.29.0: APP AUF DEM GERÄT SPEICHERN =====
+// sw.js startet die App aus diesem Speicher. Gefüllt wird er nur hier: mit der laufenden Version (storeRunningApp)
+// oder mit einer neuen, nachdem der Benutzer zugestimmt hat (installAppUpdate).
+const APP_CACHE = 'gehaltsplaner-app';   // gleicher Name in sw.js
+const APP_CACHE_KEY = new URL('./', location.href).href;
+function appCanStore() {
+  return location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window;
+}
+async function putAppPage(page) {
+  const cache = await caches.open(APP_CACHE);
+  await cache.put(APP_CACHE_KEY, new Response(page.text, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-App-Version': page.version } }));
+}
+async function storeRunningApp() {
+  const status = document.getElementById('appOfflineStatus');
+  if (!appCanStore()) { if (status) status.textContent = 'Start ohne Internet ist hier nicht möglich.'; return; }
+  try {
+    await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+    const cache = await caches.open(APP_CACHE);
+    const stored = await cache.match(APP_CACHE_KEY);
+    if (!stored || compareVersions(stored.headers.get('X-App-Version'), APP_VERSION) < 0) {
+      // Nur die laufende Version speichern, nie nebenbei eine neuere
+      let page = await fetchAppPage('force-cache');
+      if (page.version !== APP_VERSION) page = await fetchAppPage('reload');
+      if (page.version !== APP_VERSION) throw new Error('Auf dem Server liegt schon v' + page.version);
+      await putAppPage(page);
+    }
+    await navigator.serviceWorker.ready;
+    if (status) status.textContent = '✓ Auf diesem Gerät gespeichert, startet auch ohne Internet.';
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    // Diagramm-Bibliothek ebenfalls ablegen; fehlt sie, fehlen ohne Internet nur die Diagramme
+    if (!(await cache.match(script.src, { ignoreVary: true }))) await cache.add(script.src);
+  } catch (e) {
+    console.warn('App auf dem Gerät speichern:', e);
+    if (status && !status.textContent) status.textContent = 'Noch nicht für den Start ohne Internet gespeichert. Die App versucht es beim nächsten Öffnen erneut.';
+  }
 }
 
 async function checkForAppUpdate(manual) {
-  if (appUpdateBusy) return;
+  if (appUpdateBusy || appInstallBusy) return;
   appUpdateBusy = true;
   if (manual) setAppUpdateStatus('🔍 Suche nach Update …');
   try {
-    const remote = await fetchRemoteVersion();
+    const remote = (await fetchAppPage('reload')).version;
     appUpdateLastCheck = Date.now();
     if (compareVersions(remote, APP_VERSION) > 0) {
       appUpdateRemoteVersion = remote;
@@ -10993,18 +11054,44 @@ function applyAppUpdate() {
   openCloudConfirm('App Update auf v' + target + ' installieren?',
     'Die App wird neu geladen. Deine gespeicherten Daten bleiben erhalten. ' +
     'Eingaben in der Budgetplanung werden automatisch gespeichert.',
-    'Installieren', false, () => {
-    try {
-      clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern direkt ausführen
-      if (allData && allData.users && Object.keys(allData.users).length > 0) {
-        localStorage.setItem('haushaltsbuch_multiuser', JSON.stringify(allData));
-      }
-      sessionStorage.setItem('gp_update_expected', target); // Marker für die Prüfung nach dem Neuladen
-    } catch (e) {
-      console.warn('Vor dem Update nicht möglich zu sichern:', e);
+    'Installieren', false, () => installAppUpdate(target));
+}
+
+// v4.29.0: erst vollständig laden, dann austauschen, dann neu starten. Geht etwas schief, läuft die bisherige Version weiter.
+async function installAppUpdate(target) {
+  if (appInstallBusy) return;
+  appInstallBusy = true;
+  const btn = document.getElementById('appUpdateBannerBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Wird geladen …'; }
+  setAppUpdateStatus('⬇️ v' + target + ' wird geladen …');
+  let installed = target;
+  try {
+    const page = await fetchAppPage('reload');
+    if (compareVersions(page.version, target) < 0) throw new Error('Der Server liefert noch v' + page.version);
+    installed = page.version;
+    if (appCanStore()) {
+      // Kein Platz: gespeicherte Fassung entfernen, dann kommt die neue beim Neuladen direkt vom Server
+      try { await putAppPage(page); } catch (e) { console.warn('Update speichern:', e); await caches.delete(APP_CACHE); }
     }
-    location.reload();
-  });
+  } catch (err) {
+    console.warn('App-Update:', err);
+    appInstallBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Installieren'; }
+    setAppUpdateStatus('⚠️ Update nicht geladen: ' + err.message + '. Deine bisherige Version läuft weiter.');
+    const text = document.getElementById('appUpdateBannerText');
+    if (text) text.textContent = 'Update nicht geladen, bisherige Version läuft weiter. Bitte Internet prüfen und erneut versuchen.';
+    return;
+  }
+  try {
+    clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern direkt ausführen
+    if (allData && allData.users && Object.keys(allData.users).length > 0) {
+      localStorage.setItem('haushaltsbuch_multiuser', JSON.stringify(allData));
+    }
+    sessionStorage.setItem('gp_update_expected', installed); // Marker für die Prüfung nach dem Neuladen
+  } catch (e) {
+    console.warn('Vor dem Update nicht möglich zu sichern:', e);
+  }
+  location.reload();
 }
 
 // Nach dem Neuladen: hat das Update geklappt?
@@ -11030,6 +11117,7 @@ function initAppUpdate() {
   const versionEl = document.getElementById('appUpdateVersion');
   if (versionEl) versionEl.textContent = 'v' + APP_VERSION;
   checkAppUpdateAfterReload();
+  storeRunningApp();   // v4.29.0
   // Automatische, stille Prüfung: kurz nach dem Start und beim Zurückkehren in die App
   setTimeout(() => checkForAppUpdate(false), 2500);
   document.addEventListener('visibilitychange', () => {
