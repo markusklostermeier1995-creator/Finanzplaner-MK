@@ -1,0 +1,404 @@
+{
+  "app": "Gehaltsplaner Pro",
+  "appVersion": "4.27.0",
+  "data": {
+    "users": {
+      "1": {
+        "id": "1",
+        "name": "Test Tina",
+        "avatar": "T",
+        "kategorienInitialized": true,
+        "kategorien": [
+          {
+            "id": "k1",
+            "name": "Wohnen",
+            "tag": "ausgaben",
+            "posten": [
+              {
+                "id": "k1-0",
+                "name": "Strom"
+              }
+            ]
+          },
+          {
+            "id": "k2",
+            "name": "Leben",
+            "tag": "ausgaben",
+            "posten": [
+              {
+                "id": "k2-0",
+                "name": "Lebensmittel"
+              },
+              {
+                "id": "k2-1",
+                "name": "Freizeit"
+              }
+            ]
+          },
+          {
+            "id": "k3",
+            "name": "Rücklagen",
+            "tag": "sparen",
+            "posten": [
+              {
+                "id": "k3-0",
+                "name": "Urlaub"
+              }
+            ]
+          }
+        ],
+        "monthlyStandard": {
+          "2026": 3000,
+          "2027": 3000
+        },
+        "fixkosten": {
+          "2026": [
+            {
+              "type": "monatlich",
+              "category": "Wohnen",
+              "name": "Miete",
+              "betrag": 900
+            }
+          ],
+          "2027": [
+            {
+              "type": "monatlich",
+              "category": "Wohnen",
+              "name": "Miete",
+              "betrag": 900
+            }
+          ]
+        },
+        "sparkonten": {
+          "2026": [
+            {
+              "type": "monatlich",
+              "category": "Rücklagen",
+              "name": "ETF",
+              "betrag": 200
+            }
+          ],
+          "2027": [
+            {
+              "type": "monatlich",
+              "category": "Rücklagen",
+              "name": "ETF",
+              "betrag": 200
+            }
+          ]
+        },
+        "data": {
+          "2026": {
+            "Januar": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Februar": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "März": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "April": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Mai": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Juni": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Juli": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "August": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "September": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Oktober": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "November": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Dezember": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            }
+          },
+          "2027": {
+            "Januar": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Februar": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "März": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "April": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Mai": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Juni": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Juli": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "August": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "September": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Oktober": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "November": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            },
+            "Dezember": {
+              "Wohnen": {
+                "Strom": 80
+              },
+              "Leben": {
+                "Lebensmittel": 400,
+                "Freizeit": 120
+              },
+              "Rücklagen": {
+                "Urlaub": 100
+              }
+            }
+          }
+        },
+        "szenarien": [
+          {
+            "id": "s1",
+            "name": "Test-Szenario",
+            "basis": null,
+            "income": 3000,
+            "lines": [
+              {
+                "id": "l1",
+                "kat": "Wohnen",
+                "name": "Miete",
+                "betrag": 1000,
+                "quelle": "posten"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v4.26.0.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v4.27.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback
     const script = document.createElement('script');
@@ -1073,6 +1073,8 @@ small { font-size: 12px; color: #999; }
   button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-schritt) { background-color: #383838; color: #e6e6e6; border-color: #555; }
   /* Buttons: weisse Schrift mit genug Kontrast */
   .btn-success, .btn-schritt, .fixkosten-modal-btn-save, .sparkonten-modal-btn-save, .success-msg { background-color: #047857 !important; border-color: #047857 !important; color: #fff !important; }
+  /* v4.27.0: rote Knoepfe in Fenstern (Loeschen, Abmelden, Ersetzen) bleiben auch im Dark Mode rot */
+  .fixkosten-modal-btn-save[style*="#EF4444"], .fixkosten-modal-btn-save[style*="rgb(239, 68, 68)"], .sparkonten-modal-btn-save[style*="#EF4444"], .sparkonten-modal-btn-save[style*="rgb(239, 68, 68)"] { background-color: #dc2626 !important; border-color: #dc2626 !important; }
   .btn-primary { background-color: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
   #userMenu button.btn-primary, #userMenu button.btn-success, #userMenu button.btn-schritt { color: #fff !important; }
   .modal-content button.btn-primary { color: #fff !important; }
@@ -1605,7 +1607,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v4.26.0.1</div>
+        <div class="version">v4.27.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2134,9 +2136,20 @@ small { font-size: 12px; color: #999; }
         </p>
       </div>
 
+      <!-- v4.27.0: UI - EINHEITLICHE RUECKFRAGEN -->
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v4.27.0 - UI: Einheitliche Rückfragen (aktuell)</p>
+        <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
+          <strong>Dunkelmodus:</strong> Rote Knöpfe in Rückfragen ("Löschen", "Zurücksetzen", "Ja, löschen", "Abmelden") waren im Dunkelmodus grün. Sie sind jetzt auch dort rot.<br>
+          <strong>Rückfragen:</strong> Daten-Import und App Update fragen jetzt im App-eigenen Fenster nach statt mit dem Browser-Dialog. Am Ablauf selbst ändert sich nichts.<br>
+          <strong>Hinweis:</strong> Beim Update auf diese Version erscheint noch einmal der alte Dialog. Das neue Fenster kommt ab dem nächsten Update.<br>
+          <strong>Was testen:</strong> Dunkelmodus an, im Budget-Schnellrechner bei einem Szenario 🗑️ antippen: "Löschen" ist rot. Einstellungen, Import: Das neue Fenster erscheint, "Abbrechen" ändert nichts, "Ersetzen" lädt die Daten.
+        </p>
+      </div>
+
       <!-- v4.26.0.1: BUGFIX - SZENARIO LOESCHEN -->
-      <div class="settings-card" style="background: #fee2e2; border-color: #fca5a5; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 0.5rem;">🐛 v4.26.0.1 - Bugfix: Szenario löschen funktioniert (aktuell)</p>
+      <div class="settings-card" style="background: #fee2e2; border-color: #fca5a5;">
+        <p style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 0.5rem;">🐛 v4.26.0.1 - Bugfix: Szenario löschen funktioniert</p>
         <p style="font-size: 12px; color: #b91c1c; line-height: 1.6; margin: 0;">
           <strong>Problem:</strong> Der 🗑️-Button bei einem Szenario tat nichts, weil die Rückfrage das Browser-<code>confirm()</code> nutzte, das in manchen Umgebungen blockiert wird.<br>
           <strong>Lösung:</strong> Löschen und "Zurücksetzen" fragen jetzt mit der App-eigenen Bestätigung (Fenster mit Abbrechen / Löschen) nach. Deine echten Daten bleiben unverändert.<br>
@@ -10692,16 +10705,13 @@ function importDataJSON(inputEl) {
     const importCount = Object.keys(data.users).length;
     const currentCount = allData && allData.users ? Object.keys(allData.users).length : 0;
 
-    // Menü zuerst schließen, damit confirm() nicht vom Overlay blockiert wird
+    // v4.27.0: eigenes Bestaetigungs-Modal statt confirm()
     closeUserMenu();
-    setTimeout(() => {
-      const ok = confirm(
-        'Import: ' + importCount + ' Benutzer aus der Datei.\n\n' +
-        'Achtung: Die aktuellen Daten auf diesem Gerät (' + currentCount + ' Benutzer) werden ersetzt.\n' +
-        'Tipp: Exportiere vorher, wenn du sie noch brauchst.\n\nFortfahren?'
-      );
-      if (!ok) return;
-
+    openCloudConfirm('Daten importieren?',
+      'Import: ' + importCount + ' Benutzer aus der Datei.\n\n' +
+      'Achtung: Die aktuellen Daten auf diesem Gerät (' + currentCount + ' Benutzer) werden ersetzt.\n' +
+      'Tipp: Exportiere vorher, wenn du sie noch brauchst.',
+      'Ersetzen', true, () => {
       const STORAGE_KEY = 'haushaltsbuch_multiuser';
       const previousSerialized = JSON.stringify(allData || {});
       try {
@@ -10733,7 +10743,7 @@ function importDataJSON(inputEl) {
               'Dein Browser lässt hier keine dauerhafte Speicherung zu (z. B. eingebettete Ansicht, Dateien-App oder privater Tab). ' +
               'Öffne die App in einem normalen Safari-Tab und importiere dort erneut. Deine bisherigen Daten wurden nicht verändert.');
       }
-    }, 100);
+    });
   };
   reader.readAsText(file);
 }
@@ -10847,14 +10857,12 @@ async function checkForAppUpdate(manual) {
 function applyAppUpdate() {
   const target = appUpdateRemoteVersion;
   if (!target) return;
-  closeUserMenu(); // Menü zuerst schließen, damit confirm() nicht vom Overlay blockiert wird
-  setTimeout(() => {
-    const ok = confirm(
-      'App Update auf v' + target + ' installieren?\n\n' +
-      'Die App wird neu geladen. Deine gespeicherten Daten bleiben erhalten. ' +
-      'Eingaben in der Budgetplanung werden automatisch gespeichert.'
-    );
-    if (!ok) return;
+  closeUserMenu();
+  // v4.27.0: eigenes Bestaetigungs-Modal statt confirm()
+  openCloudConfirm('App Update auf v' + target + ' installieren?',
+    'Die App wird neu geladen. Deine gespeicherten Daten bleiben erhalten. ' +
+    'Eingaben in der Budgetplanung werden automatisch gespeichert.',
+    'Installieren', false, () => {
     try {
       clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern direkt ausführen
       if (allData && allData.users && Object.keys(allData.users).length > 0) {
@@ -10865,7 +10873,7 @@ function applyAppUpdate() {
       console.warn('Vor dem Update nicht möglich zu sichern:', e);
     }
     location.reload();
-  }, 100);
+  });
 }
 
 // Nach dem Neuladen: hat das Update geklappt?
