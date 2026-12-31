@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const daten = path.join(__dirname, 'testdaten.json');
+const V = /<title>Gehaltsplaner Pro v([0-9.]+) /.exec(html)[1], NEU = V + '.1';
 const shots = process.argv[2];
 const ROT = 'rgb(220, 38, 38)', GRUEN = 'rgb(4, 120, 87)';
 async function pruefe(scheme) {
@@ -24,7 +25,7 @@ async function pruefe(scheme) {
       const bg = sel => p.locator(sel).first().evaluate(e => { e.style.transition = 'none'; return getComputedStyle(e).backgroundColor; });
       const stored = () => p.evaluate(() => localStorage.getItem('haushaltsbuch_multiuser'));
       await p.goto(url);
-      assert.match(await p.title(), /v4\.27\.0 /);
+      assert.ok((await p.title()).includes('v' + V + ' '));
 
       // Import: Abbrechen ändert nichts, Ersetzen lädt die Daten
       await p.waitForFunction(() => localStorage.getItem('haushaltsbuch_multiuser'));   // verzögertes Speichern nach dem Start abwarten
@@ -63,17 +64,17 @@ async function pruefe(scheme) {
       ok(scheme + ': Löschen/Abmelden rot, normale Bestätigung grün');
 
       // App Update: eigenes Fenster, Abbrechen bleibt, Installieren lädt neu
-      served = html.replace('<title>Gehaltsplaner Pro v4.27.0 ', '<title>Gehaltsplaner Pro v4.27.1 ');
+      served = html.replace(`<title>Gehaltsplaner Pro v${V} `, `<title>Gehaltsplaner Pro v${NEU} `);
       const daten1 = await stored();
-      const suche = async () => { await p.evaluate(() => checkForAppUpdate(true)); await modal().locator('text=App Update auf v4.27.1').waitFor(); };
+      const suche = async () => { await p.evaluate(() => checkForAppUpdate(true)); await modal().locator('text=App Update auf v' + NEU).waitFor(); };
       await suche();
       await modal().locator('text=Abbrechen').click();
-      assert.match(await p.title(), /v4\.27\.0 /);
+      assert.ok((await p.title()).includes('v' + V + ' '));
       await suche();
       await Promise.all([p.waitForNavigation(), p.click('#cloudConfirmOk')]);
-      assert.match(await p.title(), /v4\.27\.1 /);
+      assert.ok((await p.title()).includes('v' + NEU + ' '));
       assert.equal(await stored(), daten1);
-      await p.locator('text=App aktualisiert auf v4.27.1').waitFor();
+      await p.locator('text=App aktualisiert auf v' + NEU).waitFor();
       assert.deepEqual(dialogs.filter(d => d.startsWith('confirm')), []);
       ok(scheme + ': App Update mit eigenem Fenster, Daten bleiben');
 
