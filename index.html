@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v4.27.0 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v4.28.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback
     const script = document.createElement('script');
@@ -1350,7 +1350,7 @@ small { font-size: 12px; color: #999; }
           <p style="font-size: 12px; color: #166534; margin: 0 0 0.25rem 0;">Angemeldet als</p>
           <p style="font-size: 14px; font-weight: 700; color: #166534; margin: 0; word-break: break-all;" id="cloudViewEmail"></p>
         </div>
-        <p style="font-size: 12px; color: #666; line-height: 1.5; margin: 0 0 1rem 0;">Mit "Automatisch sichern" werden deine Änderungen im Hintergrund in die Cloud übertragen. Neuere Cloud-Daten von einem anderen Gerät lädst du bewusst per Banner oder Button.</p>
+        <p style="font-size: 12px; color: #666; line-height: 1.5; margin: 0 0 1rem 0;">Mit "Automatisch abgleichen" werden deine Änderungen im Hintergrund in die Cloud übertragen. Neuere Daten von einem anderen Gerät werden beim Öffnen und beim Zurückkehren in die App automatisch geladen. Nur wenn beide Geräte etwas geändert haben, fragt die App nach.</p>
         <div style="margin-bottom: 1rem;">
           <button onclick="cloudCheckConnection()" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px;" id="cloudCheckBtn">🔍 Cloud-Verbindung prüfen</button>
           <p id="cloudCheckResult" style="font-size: 12px; line-height: 1.5; margin: 0.5rem 0 0 0; min-height: 1em;"></p>
@@ -1360,7 +1360,7 @@ small { font-size: 12px; color: #999; }
           <p id="cloudSyncStatus" style="font-size: 11px; color: #666; margin: 0 0 0.6rem 0;"></p>
           <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 12px; color: #333; margin: 0 0 0.6rem 0; cursor: pointer;">
             <input type="checkbox" id="cloudAutoToggle" onchange="cloudSetAuto(this.checked)" style="width: auto; margin: 0;" />
-            Automatisch sichern (ca. 10 Sekunden nach einer Änderung)
+            Automatisch abgleichen (sichern und laden)
           </label>
           <div style="display: flex; gap: 0.5rem;">
             <button onclick="cloudUploadStart()" class="btn-success" style="flex: 1; padding: 0.5rem; font-size: 12px;" id="cloudUploadBtn">⬆️ In Cloud sichern</button>
@@ -1607,7 +1607,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v4.27.0</div>
+        <div class="version">v4.28.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2136,9 +2136,22 @@ small { font-size: 12px; color: #999; }
         </p>
       </div>
 
+      <!-- v4.28.0: FEATURE - CLOUD-DATEN AUTOMATISCH LADEN -->
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v4.28.0 - Feature: Cloud-Daten automatisch laden (aktuell)</p>
+        <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
+          <strong>Neu:</strong> Hast du auf einem anderen Gerät etwas geändert, lädt die App den neuen Stand beim Öffnen und beim Zurückkehren von selbst. Du musst nichts mehr bestätigen und bleibst auf derselben Seite.<br>
+          <strong>Sicher:</strong> Automatisch geladen wird nur, wenn dieses Gerät keine eigenen, noch nicht gesicherten Änderungen hat. Vorher legt die App eine Sicherheitskopie auf dem Gerät an. Solange du etwas eingibst oder ein Fenster offen ist, wartet sie.<br>
+          <strong>Konflikt:</strong> Haben beide Geräte etwas geändert, wird nichts überschrieben und die App fragt wie bisher nach. Sind beide Stände inhaltlich gleich, entfällt die Rückfrage.<br>
+          <strong>Schalter:</strong> "Automatisch sichern" im Cloud-Konto heißt jetzt "Automatisch abgleichen". Ist er aus, erscheint wie bisher nur der Hinweis "Neuere Daten in der Cloud".<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Datenformat und Cloud-Format sind unverändert, 4.27.0 kann die Daten weiter lesen und sichern.<br>
+          <strong>Was testen:</strong> Beide Geräte auf diese Version bringen. Am iPhone einen Betrag ändern, 15 Sekunden warten, dann am Mac zur App wechseln: Der neue Betrag erscheint ohne Rückfrage. Danach umgekehrt.
+        </p>
+      </div>
+
       <!-- v4.27.0: UI - EINHEITLICHE RUECKFRAGEN -->
-      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v4.27.0 - UI: Einheitliche Rückfragen (aktuell)</p>
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v4.27.0 - UI: Einheitliche Rückfragen</p>
         <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
           <strong>Dunkelmodus:</strong> Rote Knöpfe in Rückfragen ("Löschen", "Zurücksetzen", "Ja, löschen", "Abmelden") waren im Dunkelmodus grün. Sie sind jetzt auch dort rot.<br>
           <strong>Rückfragen:</strong> Daten-Import und App Update fragen jetzt im App-eigenen Fenster nach statt mit dem Browser-Dialog. Am Ablauf selbst ändert sich nichts.<br>
@@ -8102,6 +8115,8 @@ async function cloudUploadCore(expectedUpdatedAt) {
   await cloudRefreshIfNeeded();
   const s = cloudLoadSession(), uid = cloudUserId();
   if (!s || !uid) return { error: 'Du bist nicht angemeldet. Bitte neu anmelden.' };
+  clearTimeout(saveTimeout);
+  try { writeAllDataNow(); } catch (e) { console.warn('cloudUploadCore:', e); }   // v4.28.0: Gerät und Cloud halten exakt denselben Stand (Vergleich über localHash)
   const counterBefore = cloudChangeCounter;
   const snapshot = JSON.stringify(allData);
   const payload = { app: BACKUP_APP_NAME, appVersion: BACKUP_APP_VERSION, uploadedAt: new Date().toISOString(), data: JSON.parse(snapshot) };
@@ -8153,25 +8168,38 @@ async function cloudDownloadStart() {
   const cloudCount = cloudProfileCount(cloudData), local = cloudProfileCount(allData);
   openCloudConfirm('Aus Cloud laden', 'Cloud-Stand vom ' + cloudFmtDate(row.updated_at) + ' (' + cloudCount + ' Profil(e)).\n\nDer aktuelle Stand dieses Geräts (' + local + ' Profil(e)) wird ersetzt. Vorher legt die App automatisch eine Sicherheitskopie auf diesem Gerät an.\n\nÄnderungen auf diesem Gerät, die nicht in der Cloud sind, gehen sonst verloren. Tipp: vorher exportieren.', 'Jetzt laden', true, () => cloudDownloadExecute(cloudData, row.updated_at));
 }
-function cloudDownloadExecute(cloudData, updatedAt) {
+// auto = true (v4.28.0): ohne Rückfrage; nur mit gelungener Sicherheitskopie, danach zurück zur selben Stelle
+function cloudDownloadExecute(cloudData, updatedAt, auto) {
   const STORAGE_KEY = 'haushaltsbuch_multiuser';
   const previousSerialized = JSON.stringify(allData || {});
   try {
-    try { localStorage.setItem('haushaltsbuch_multiuser_before_cloud_load', previousSerialized); } catch (e) { console.warn('Sicherheitskopie vor Cloud-Laden nicht möglich:', e); }
-    clearTimeout(saveTimeout);
+    if (auto) {
+      // Eigener Platz, damit die Kopie vom bewussten Laden (z. B. nach einem Konflikt) erhalten bleibt
+      localStorage.setItem(CLOUD_AUTO_BACKUP_KEY, previousSerialized);
+      if (localStorage.getItem(CLOUD_AUTO_BACKUP_KEY) !== previousSerialized) throw new Error('Sicherheitskopie nicht möglich.');
+    } else {
+      try { localStorage.setItem('haushaltsbuch_multiuser_before_cloud_load', previousSerialized); } catch (e) { console.warn('Sicherheitskopie vor Cloud-Laden nicht möglich:', e); }
+    }
+    clearTimeout(saveTimeout); savePending = false;   // v4.28.0: sonst schreibt pagehide den alten Stand zurück
     const serialized = JSON.stringify(cloudData);
     localStorage.setItem(STORAGE_KEY, serialized);
     if (localStorage.getItem(STORAGE_KEY) !== serialized) throw new Error('Der Browser hat die Daten nicht übernommen.');
     cloudSaveMeta(updatedAt, null);
+    if (auto) {
+      if ((cloudLoadMeta() || {}).updated_at !== updatedAt) throw new Error('Abgleich-Stand nicht gespeichert.');
+      cloudRememberPlace();
+    }
     window.name = 'gp_cloud:' + cloudProfileCount(cloudData);
     location.reload();
   } catch (err) {
     console.error('cloudDownloadExecute:', err);
     try { localStorage.setItem(STORAGE_KEY, previousSerialized); } catch (e) {}
+    if (auto) { cloudShowRemoteBanner(updatedAt); return; }
     cloudSetSyncResult('Laden NICHT gespeichert: ' + err.message + ' Deine bisherigen Daten wurden nicht verändert.', true);
   }
 }
 function cloudCheckAfterReload() {
+  cloudRestorePlace();
   try {
     const m = /^gp_cloud:(\d+)$/.exec(window.name || '');
     if (!m) return;
@@ -8184,10 +8212,11 @@ function cloudCheckAfterReload() {
 
 // ===== v4.16.0: AUTOMATISCHER ABGLEICH =====
 // - Änderungen werden ca. 10 s nach der letzten Änderung gesichert, aber nur, wenn die Cloud seit dem letzten Abgleich unverändert ist
-// - Beim Start und beim Zurückkehren in die App wird geprüft, ob die Cloud neuer ist (Banner, nie ungefragt laden)
+// - Beim Start und beim Zurückkehren in die App wird geprüft, ob die Cloud neuer ist (seit v4.28.0: automatisch laden, siehe cloudAutoLoad)
 let cloudDirty = false, cloudSyncRunning = false, cloudState = 'idle', cloudLastError = '';
 let cloudAutoTimer = null, cloudChangeCounter = 0, cloudLastRemoteCheck = 0, cloudBannerDismissedFor = null, cloudBannerMode = null;
 const CLOUD_AUTO_DELAY = 10000;
+const CLOUD_AUTO_BACKUP_KEY = 'haushaltsbuch_multiuser_before_auto_load';
 
 function cloudAutoEnabled() { try { return localStorage.getItem('gp_cloud_auto') !== '0'; } catch (e) { return true; } }
 function cloudSetAuto(on) {
@@ -8228,7 +8257,7 @@ async function cloudAutoUploadRun() {
     const g = await cloudApi('/rest/v1/app_data?select=updated_at', 'GET', null, s.access_token);
     if (!g.ok || !Array.isArray(g.data)) { cloudState = 'error'; cloudLastError = cloudSyncErr(g); return; }
     const row = g.data[0] || null;
-    if (row && row.updated_at !== meta.updated_at) { cloudEnterConflict(row.updated_at); return; }
+    if (row && row.updated_at !== meta.updated_at) { if (!(await cloudAdoptIfSame())) cloudEnterConflict(row.updated_at); return; }
     const r = await cloudUploadCore(row ? row.updated_at : null);
     if (r.conflict) { cloudEnterConflict(null); }
     else if (r.error) { cloudState = 'error'; cloudLastError = r.error; }
@@ -8260,11 +8289,115 @@ function cloudBannerAction() {
   if (mode === 'remote') cloudDownloadStart();
   else openCloudModal();
 }
+
+// ===== v4.28.0: NEUERE CLOUD-DATEN AUTOMATISCH LADEN =====
+// Nur ohne eigene, noch nicht gesicherte Änderungen; sonst Konflikt-Banner wie bisher.
+let cloudWaitTimer = null, cloudLastInputAt = 0, cloudCheckRunning = false;
+['input', 'change'].forEach(t => document.addEventListener(t, () => { cloudLastInputAt = Date.now(); }, true));
+
+function cloudShowRemoteBanner(stamp) {
+  cloudState = 'remote';
+  cloudShowBanner('remote', '☁️ Neuere Daten in der Cloud (Stand ' + cloudFmtDate(stamp) + ').', 'Jetzt laden', stamp);
+}
+function cloudHasLocalChanges() {
+  flushPendingSave();
+  const m = cloudLoadMeta();
+  return !m || cloudDirty || cloudHash(localStorage.getItem('haushaltsbuch_multiuser') || '') !== m.localHash;
+}
+// Gerade eine Eingabe oder ein offenes Fenster? Dann nicht dazwischenfunken.
+function cloudUserBusy() {
+  if (Date.now() - cloudLastInputAt < 2000) return true;
+  const a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.isContentEditable || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|file)$/.test(a.type)))) return true;
+  return Array.from(document.querySelectorAll('[id*="Modal"]')).some(e => {
+    const c = getComputedStyle(e);
+    return c.position === 'fixed' && c.display !== 'none' && c.visibility !== 'hidden';
+  });
+}
+async function cloudFetchRow() {
+  const s = cloudLoadSession();
+  if (!s) return null;
+  const res = await cloudApi('/rest/v1/app_data?select=data,updated_at', 'GET', null, s.access_token);
+  const row = res.ok && Array.isArray(res.data) ? res.data[0] : null;
+  if (!row) return null;
+  const d = row.data && row.data.data ? row.data.data : row.data;
+  const valid = d && typeof d === 'object' && d.users && typeof d.users === 'object' && !Array.isArray(d.users);
+  return { data: valid ? d : null, updated_at: row.updated_at };
+}
+// Vergleich unabhängig von der Reihenfolge der Felder (die Datenbank sortiert sie um)
+function cloudCanonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(cloudCanonical).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + cloudCanonical(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
+// Kein echter Konflikt: Der eigene Upload kam an, aber die Antwort ging verloren (z. B. App sofort geschlossen)
+async function cloudAdoptIfSame() {
+  const row = await cloudFetchRow();
+  if (!row || !row.data) return false;
+  flushPendingSave();
+  const local = localStorage.getItem('haushaltsbuch_multiuser') || '{}';
+  if (cloudCanonical(JSON.parse(local)) !== cloudCanonical(row.data)) return false;
+  cloudSaveMeta(row.updated_at, local);
+  cloudDirty = false; cloudState = 'idle'; clearTimeout(cloudAutoTimer); cloudHideBanner();
+  return true;
+}
+function cloudWaitUntilFree() {
+  clearTimeout(cloudWaitTimer);
+  cloudWaitTimer = setTimeout(() => {
+    if (cloudState !== 'remote' || document.visibilityState !== 'visible') return;   // beim Zurückkehren wird ohnehin neu geprüft
+    if (cloudUserBusy()) cloudWaitUntilFree(); else cloudCheckRemote(true);
+  }, 2000);
+}
+async function cloudAutoLoad(stamp) {
+  let tried = null;
+  try { tried = sessionStorage.getItem('gp_cloud_auto_tried'); } catch (e) {}
+  if (!cloudAutoEnabled() || tried === stamp) { cloudShowRemoteBanner(stamp); return; }
+  if (cloudUserBusy()) { cloudShowRemoteBanner(stamp); cloudWaitUntilFree(); return; }
+  const row = await cloudFetchRow();
+  if (!row) { cloudShowRemoteBanner(stamp); return; }
+  // Während des Ladens kann sich etwas geändert haben: alles direkt vor dem Ersetzen noch einmal prüfen
+  if (cloudSyncRunning) return;
+  if (cloudHasLocalChanges()) { cloudEnterConflict(row.updated_at); return; }
+  if (!row.data || cloudProfileCount(row.data) === 0) { cloudShowRemoteBanner(row.updated_at); return; }
+  if (cloudUserBusy()) { cloudShowRemoteBanner(row.updated_at); cloudWaitUntilFree(); return; }
+  if (document.visibilityState !== 'visible') { cloudLastRemoteCheck = 0; return; }
+  try { sessionStorage.setItem('gp_cloud_auto_tried', row.updated_at); } catch (e) { cloudShowRemoteBanner(row.updated_at); return; }   // Schutz vor Neulade-Schleife
+  cloudDownloadExecute(row.data, row.updated_at, true);
+}
+// Nach dem automatischen Laden wieder an derselben Stelle weitermachen
+function cloudRememberPlace() {
+  try {
+    if (!currentUser) return;
+    sessionStorage.setItem('gp_cloud_place', JSON.stringify({ user: currentUser, year: currentYear, month: currentMonth, tab: lastActiveTab, budgetTab: lastBudgetTab, sz: szOpenId, y: window.scrollY }));
+  } catch (e) {}
+}
+function cloudRestorePlace() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem('gp_cloud_place') || 'null');
+    sessionStorage.removeItem('gp_cloud_place');
+    if (!p || !allData.users[p.user]) return;
+    currentUser = p.user; currentYear = p.year; currentMonth = p.month;
+    const ys = document.getElementById('yearSelect4a'), ms = document.getElementById('monthSelect4a');
+    if (ys) ys.value = p.year;
+    if (ms) ms.value = p.month;
+    renderUserUI(); renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary(); updateYearDisplay();
+    szOpenId = p.sz;
+    switchTab(p.budgetTab);
+    if (p.tab >= 0) switchTab(p.tab);
+    window.scrollTo(0, p.y || 0);
+  } catch (e) { console.warn('cloudRestorePlace:', e); }
+}
+
 async function cloudCheckRemote(force) {
+  if (cloudCheckRunning) return;
+  cloudCheckRunning = true;
+  try { await cloudCheckRemoteRun(force); } finally { cloudCheckRunning = false; }
+}
+async function cloudCheckRemoteRun(force) {
   if (!cloudAvailable()) return;
   const s0 = cloudLoadSession();
   if (!s0 || cloudSyncRunning) return;
-  if (!force && Date.now() - cloudLastRemoteCheck < 60000) return;
+  if (!force && Date.now() - cloudLastRemoteCheck < 10000) return;
   cloudLastRemoteCheck = Date.now();
   await cloudRefreshIfNeeded();
   const s = cloudLoadSession();
@@ -8277,14 +8410,12 @@ async function cloudCheckRemote(force) {
   if (!meta) { cloudShowBanner('unknown', '☁️ In deinem Cloud-Konto liegen Daten (Stand ' + cloudFmtDate(row.updated_at) + '). Dieses Gerät wurde noch nicht abgeglichen.', 'Öffnen', row.updated_at); return; }
   if (row.updated_at === meta.updated_at) {
     if (cloudState === 'remote' || cloudState === 'conflict') { cloudState = 'idle'; cloudHideBanner(); }
+    if (cloudHasLocalChanges()) cloudScheduleAutoUpload();   // v4.28.0: abgebrochenes Sichern nachholen
     cloudRenderSyncStatus();
     return;
   }
-  if (cloudDirty) { cloudEnterConflict(row.updated_at); }
-  else {
-    cloudState = 'remote';
-    cloudShowBanner('remote', '☁️ Neuere Daten in der Cloud (Stand ' + cloudFmtDate(row.updated_at) + ').', 'Jetzt laden', row.updated_at);
-  }
+  if (cloudHasLocalChanges()) { if (!(await cloudAdoptIfSame())) cloudEnterConflict(row.updated_at); }
+  else await cloudAutoLoad(row.updated_at);
   cloudRenderSyncStatus();
 }
 function cloudInitSync() {
@@ -8292,11 +8423,11 @@ function cloudInitSync() {
   if (m && m.rehash) { m.localHash = cloudHash(JSON.stringify(allData)); m.rehash = false; cloudWriteMeta(m); }
   cloudRenderSyncStatus();
   if (!cloudAvailable()) return;
-  setTimeout(() => cloudCheckRemote(true), 3500);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') cloudCheckRemote(false);
     else if (cloudDirty && cloudAutoEnabled() && cloudLoadMeta() && cloudState !== 'conflict') cloudAutoUploadRun();
   });
+  window.addEventListener('focus', () => cloudCheckRemote(false));   // v4.28.0: am Mac zurück ins Fenster
   window.addEventListener('online', () => { if (cloudDirty) cloudScheduleAutoUpload(); cloudCheckRemote(true); });
 }
 
@@ -8484,7 +8615,7 @@ function initCloud() {
   cloudCheckAfterReload();
   cloudInitSync();
   if (!cloudAvailable()) return;
-  cloudHandleRedirect().then(() => cloudRefreshIfNeeded()).then(renderCloudUi).catch(() => {});
+  cloudHandleRedirect().then(() => cloudRefreshIfNeeded()).then(renderCloudUi).then(() => cloudCheckRemote(true)).catch(() => {});   // v4.28.0: Prüfung direkt nach dem Start
 }
 
 // ===== v4.12.0: GÜLTIGKEIT AB JAHR + ÜBERSCHREIBEN PRO JAHR =====
