@@ -103,12 +103,19 @@ function updateSparkontenMonthlyDisplay() {
   waitForChartJS(() => renderSparkontenChart());
 }
 
-// v5.0.2: Diagramme nur zeichnen, wenn ihr Tab offen ist. Beim Öffnen zeichnet switchTab sie ohnehin neu,
-// die geleerte Zwischenablage sorgt dafür, dass dann mit dem aktuellen Stand gerechnet wird.
-function diagrammSichtbar(tabId, cache) {
-  if (document.getElementById(tabId).classList.contains('active')) return true;
-  cache.data = null;
-  return false;
+// v5.0.2: Diagramme nur zeichnen, wenn ihr Tab offen ist. Beim Öffnen zeichnet switchTab sie ohnehin neu.
+function diagrammSichtbar(tabId) { return document.getElementById(tabId).classList.contains('active'); }
+
+// v5.0.2.1: Diagramme ohne Werte entfernen, sonst bleibt das alte Bild stehen. art = 'fixkosten' oder 'sparkonten'
+function diagrammeOhneWerteLeeren(art, chartData) {
+  ['Jahres', 'Monats', 'Gesamt'].forEach(teil => {
+    if (chartData && chartData[teil.toLowerCase() + 'Labels'].length > 0) return;
+    ['', 'Fullscreen'].forEach(groesse => {
+      const canvas = document.getElementById(art + 'Chart' + teil + groesse);
+      if (canvas && canvas.chart) { canvas.chart.destroy(); canvas.chart = null; }
+      if (!chartData) document.getElementById(art + 'ChartLegend' + teil + groesse).innerHTML = '<p style="color: #999;">Noch keine ' + (art === 'fixkosten' ? 'Fixkosten' : 'Sparkonten') + ' eingegeben</p>';
+    });
+  });
 }
 
 function renderSparkontenChart() {
@@ -119,17 +126,12 @@ function renderSparkontenChart() {
       return;
     }
     
-    if (!diagrammSichtbar('tab2', sparkontenChartCache)) return;
+    if (!diagrammSichtbar('tab2')) return;
     
     // v4.2.0: Nutze precomputed data statt neu zu berechnen!
     const chartData = precomputeSparkontenChartData();
-    
-    if (!chartData) {
-      document.getElementById('sparkontenChartLegendJahres').innerHTML = '<p style="color: #999;">Noch keine Sparkonten eingegeben</p>';
-      document.getElementById('sparkontenChartLegendMonats').innerHTML = '<p style="color: #999;">Noch keine Sparkonten eingegeben</p>';
-      document.getElementById('sparkontenChartLegendGesamt').innerHTML = '<p style="color: #999;">Noch keine Sparkonten eingegeben</p>';
-      return;
-    }
+    diagrammeOhneWerteLeeren('sparkonten', chartData);
+    if (!chartData) return;
 
     const colors = [
       '#16a34a', '#22c55e', '#4ade80', '#86efac', '#bbf7d0', '#d1fae5',
@@ -211,17 +213,12 @@ function renderFixkostenChart() {
       return;
     }
     
-    if (!diagrammSichtbar('tab1', fixkostenChartCache)) return;
+    if (!diagrammSichtbar('tab1')) return;
     
     // v4.2.0: Nutze precomputed data statt neu zu berechnen!
     const chartData = precomputeFixkostenChartData();
-    
-    if (!chartData) {
-      document.getElementById('fixkostenChartLegendJahres').innerHTML = '<p style="color: #999;">Noch keine Fixkosten eingegeben</p>';
-      document.getElementById('fixkostenChartLegendMonats').innerHTML = '<p style="color: #999;">Noch keine Fixkosten eingegeben</p>';
-      document.getElementById('fixkostenChartLegendGesamt').innerHTML = '<p style="color: #999;">Noch keine Fixkosten eingegeben</p>';
-      return;
-    }
+    diagrammeOhneWerteLeeren('fixkosten', chartData);
+    if (!chartData) return;
 
     const colors = [
       '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899',

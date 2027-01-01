@@ -48,7 +48,8 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
     await beide(p => p.evaluate(() => { let z = 0; window.serienNewId = () => 's_' + (++z); window.generateId = () => 'id_' + (++z); }));
     const bild = () => {
       flushPendingSave();
-      const sichtbar = e => e.getClientRects().length > 0, echt = k => { const c = k === 'fixkosten' ? fixkostenChartCache : sparkontenChartCache, alt = c.data; c.data = null; const d = k === 'fixkosten' ? precomputeFixkostenChartData() : precomputeSparkontenChartData(); c.data = alt; return d; };
+      const sichtbar = e => e.getClientRects().length > 0, echt = k => { const c = typeof fixkostenChartCache === 'undefined' ? {} : k === 'fixkosten' ? fixkostenChartCache : sparkontenChartCache, alt = c.data; c.data = null;   // den Zwischenspeicher gab es bis 5.0.2
+        const d = k === 'fixkosten' ? precomputeFixkostenChartData() : precomputeSparkontenChartData(); c.data = alt; return d; };
       const diagramme = {}, richtig = {};
       document.querySelectorAll('canvas').forEach(c => {
         if (!sichtbar(c) || !c.chart) return;
@@ -59,11 +60,11 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
       kopie.querySelectorAll('[id*="ChartLegend"]').forEach(e => e.remove());
-      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5\.0\.[12]\b/g, 'VERSION').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
+      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
     const aktionen = {
-      monat: d => stepMonth(d ? 1 : -1),
-      jahr: x => { const s = document.getElementById('yearSelect4a'); s.value = 2024 + x % 5; switchYear(); },
+      monat: d => { switchTab(0); stepMonth(d ? 1 : -1); },   // Monat und Jahr lassen sich nur in der Budgetplanung wechseln
+      jahr: x => { switchTab(0); const s = document.getElementById('yearSelect4a'); s.value = 2024 + x % 5; switchYear(); },
       tab: x => switchTab(x % 4), menue: x => goSection(['users', 'settings', 'calc', 'notes', 'budget'][x % 5]),
       benutzer: x => switchToUser(String(1 + x % 2)),
       betrag: x => { const l = document.querySelectorAll('#categoriesContainer input:not([readonly])'); if (!l.length) return; const e = l[x % l.length]; e.value = x * 1.25; e.dispatchEvent(new Event('change', { bubbles: true })); },
