@@ -59,12 +59,12 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
-      kopie.querySelectorAll('[id*="ChartLegend"]').forEach(e => e.remove());
-      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
+      kopie.querySelectorAll('[id*="ChartLegend"], #jahrHinweis, #jahreKarte, #yearSelect4a option, #yearFixkostenSelect option, #yearSparkontenSelect option').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
+      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
     const aktionen = {
-      monat: d => { switchTab(0); stepMonth(d ? 1 : -1); },   // Monat und Jahr lassen sich nur in der Budgetplanung wechseln
-      jahr: x => { switchTab(0); const s = document.getElementById('yearSelect4a'); s.value = 2024 + x % 5; switchYear(); },
+      monat: d => { switchTab(0); if (currentYear * 12 + currentMonth === (d ? 2027 * 12 + 11 : 2024 * 12)) return; stepMonth(d ? 1 : -1); },   // nur in vorhandenen Jahren (seit 5.1.0 fragt die App sonst). Monat und Jahr lassen sich nur in der Budgetplanung wechseln
+      jahr: x => { switchTab(0); const s = document.getElementById('yearSelect4a'); s.value = 2024 + x % 4; switchYear(); },
       tab: x => switchTab(x % 4), menue: x => goSection(['users', 'settings', 'calc', 'notes', 'budget'][x % 5]),
       benutzer: x => switchToUser(String(1 + x % 2)),
       betrag: x => { const l = document.querySelectorAll('#categoriesContainer input:not([readonly])'); if (!l.length) return; const e = l[x % l.length]; e.value = x * 1.25; e.dispatchEvent(new Event('change', { bubbles: true })); },
@@ -77,7 +77,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       vollbildZu: () => { if (isFixkostenChartFullscreen) toggleFixkostenChartSize(); if (isSparkontenChartFullscreen) toggleSparkontenChartSize(); },
       kategorieWeg: x => { if (x % 6 === 0 && getKategorien().length > 4) { switchTab(3); openKategorieDeleteModal(getKategorien()[x % getKategorien().length].id); confirmDeleteKategorie(); } },
     };
-    await beide(p => p.evaluate(() => switchToUser('1')));
+    await beide(p => p.evaluate(() => { currentYear = 2024; currentMonth = 0; switchToUser('1'); }));   // 5.0.1 begann immer im Januar 2024
     const namen = Object.keys(aktionen), zahl = {}; let besser = 0, diagramme = 0;
     for (let i = 0; i < SCHRITTE; i++) {
       const name = namen[zufall(namen.length)], x = zufall(100), wo = `Schritt ${i}: ${name}(${x})`;

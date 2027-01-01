@@ -169,9 +169,6 @@ function cloudRestorePlace() {
     sessionStorage.removeItem('gp_cloud_place');
     if (!p || !allData.users[p.user]) return;
     currentUser = p.user; currentYear = p.year; currentMonth = p.month;
-    const ys = document.getElementById('yearSelect4a'), ms = document.getElementById('monthSelect4a');
-    if (ys) ys.value = p.year;
-    if (ms) ms.value = p.month;
     renderUserUI(); renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary(); updateYearDisplay();
     szOpenId = p.sz;
     switchTab(p.budgetTab);

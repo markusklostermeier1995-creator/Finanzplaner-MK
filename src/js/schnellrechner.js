@@ -187,9 +187,9 @@ function closeSzenario() { szOpenId = null; renderSzenarien(); window.scrollTo(0
 let szRenameId = null;
 function fillSzNewSelects() {
   const m = document.getElementById('szNewMonth'), y = document.getElementById('szNewYear');
-  if (!m || m.options.length) return;
-  MONTHS.forEach((n, i) => m.add(new Option(n, i)));
-  for (let yy = Math.min(2024, currentYear); yy <= Math.max(2050, currentYear); yy++) y.add(new Option(yy, yy));
+  if (!m) return;
+  fuelleJahre(y);   // v5.1.0
+  if (!m.options.length) MONTHS.forEach((n, i) => m.add(new Option(n, i)));
 }
 function openSzNew() {
   szRenameId = null;

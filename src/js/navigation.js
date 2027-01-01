@@ -160,36 +160,8 @@ function showSuccessMessage(message = '✅ Erfolgreich gespeichert!') {
   }, 2000);
 }
 
-function initYearSelect() {
-  // v4.4.4: Populate all year selects (both old and new IDs)
-  const yearSelects = [
-    'yearSelect',      // Old (removed from DOM, but keep for compatibility)
-    'yearSelect4a',    // v4.5.2
-    'yearSelect4b',    // v4.4.4.b
-    'yearSettingSelect',
-    'yearFixkostenSelect'
-  ];
-  
-  yearSelects.forEach(id => {
-    const select = document.getElementById(id);
-    if (select) {
-      select.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
-      select.value = currentYear;
-    }
-  });
-}
-
 function switchYear() {
-  // v4.4.4: Support both old (yearSelect) and new (yearSelect4a, yearSelect4b) IDs
-  let yearSelect = document.getElementById('yearSelect') || 
-                   document.getElementById('yearSelect4a') || 
-                   document.getElementById('yearSelect4b');
-  
-  if (yearSelect) {
-    currentYear = parseInt(yearSelect.value);
-    updateYearDisplay();
-    renderInputs();
-  }
+  if (jahrGewaehlt('yearSelect4a')) renderInputs();
 }
 
 function switchMonth() {
@@ -231,7 +203,7 @@ function stepMonth(delta) {
   if (m < 0) { m = 11; y -= 1; }
   if (m > 11) { m = 0; y += 1; }
   if (y !== currentYear) {
-    if (![...ys.options].some(o => parseInt(o.value) === y)) { showSuccessMessage('Dieses Jahr ist nicht verfügbar.'); return; }
+    if (!jahreListe().includes(y)) { openJahrModal(y, m); return; }   // v5.1.0: Jahr gibt es noch nicht, Anlegen anbieten
     ys.value = y; ms.value = m; currentMonth = m;
     switchYear();
   } else {
@@ -279,11 +251,11 @@ function switchTab(i) {
     // These are now only called when modal opens!
   }
   if (i === 1) {
-    populateFixkostenYearSelect();
+    fuelleJahre(DOM_CACHE.yearFixkostenSelect, true);
     renderFixkosten();
   }
   if (i === 2) {
-    populateSparkontenYearSelect();
+    fuelleJahre(DOM_CACHE.yearSparkontenSelect, true);
     renderSparkonten();
   }
   if (i === 3) {
@@ -292,6 +264,7 @@ function switchTab(i) {
   if (i === 4) {
     ensureReleaseNotes();   // v4.20.1: Release Notes erst beim ersten Oeffnen aufbauen
   }
+  if (i === 6) jahreKarteZeigen();
   if (i === 7) {
     renderSzenarien();      // v4.26.0: Budget-Schnellrechner
   }
@@ -317,82 +290,9 @@ function updateYearDisplay() {
 }
 
 function updateYearFixkosten() {
-  currentYear = parseInt(document.getElementById('yearFixkostenSelect').value);
-  renderFixkosten();
+  if (jahrGewaehlt('yearFixkostenSelect')) renderFixkosten();
 }
 
 function updateYearSparkonten() {
-  currentYear = parseInt(document.getElementById('yearSparkontenSelect').value);
-  renderSparkonten();
+  if (jahrGewaehlt('yearSparkontenSelect')) renderSparkonten();
 }
-
-function populateFixkostenYearSelect() {
-  const select = document.getElementById('yearFixkostenSelect');
-  if (!select) return;
-  
-  select.innerHTML = '';
-  
-  // Zeige ALLE Jahre von 2020-2030 (nicht nur verfügbare!)
-  for (let year = 2020; year <= 2030; year++) {
-    const option = document.createElement('option');
-    option.value = year;
-    option.textContent = year;
-    if (year === currentYear) {
-      option.selected = true;
-    }
-    select.appendChild(option);
-  }
-  
-  select.value = currentYear;
-}
-
-// v4.4.0: Populate year select for integrated standard gehalt
-// v4.4.1 BUGFIX: Improved year standard select population
-function populateYearStandardSelect() {
-  const select = document.getElementById('yearStandardSelect');
-  if (!select) {
-    console.warn('v4.4.1 BUGFIX: yearStandardSelect not found in DOM');
-    return;
-  }
-  
-  try {
-    select.innerHTML = '';
-    
-    // Zeige ALLE Jahre von 2020-2030
-    for (let year = 2020; year <= 2030; year++) {
-      const option = document.createElement('option');
-      option.value = year;
-      option.textContent = year;
-      if (year === currentYear) {
-        option.selected = true;
-      }
-      select.appendChild(option);
-    }
-    
-    select.value = currentYear;
-    console.log('✓ v4.4.1: Year Standard Select populated with years 2020-2030, current: ' + currentYear);
-  } catch (err) {
-    console.error('❌ v4.4.1: Error in populateYearStandardSelect:', err);
-  }
-}
-
-function populateSparkontenYearSelect() {
-  const select = document.getElementById('yearSparkontenSelect');
-  if (!select) return;
-  
-  select.innerHTML = '';
-  
-  // Zeige ALLE Jahre von 2020-2030 (nicht nur verfügbare!)
-  for (let year = 2020; year <= 2030; year++) {
-    const option = document.createElement('option');
-    option.value = year;
-    option.textContent = year;
-    if (year === currentYear) {
-      option.selected = true;
-    }
-    select.appendChild(option);
-  }
-  
-  select.value = currentYear;
-}
-

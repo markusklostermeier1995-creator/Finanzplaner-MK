@@ -69,6 +69,7 @@ let saveTimeout;
 let savePending = false;   // v4.21.0: wartet ein Speichern auf den Timer?
 function writeAllDataNow() {
   savePending = false;
+  jahreFesthalten();   // v5.1.0
   const dataString = JSON.stringify(allData);
   localStorage.setItem(STORAGE_KEY, dataString);
   try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(dataString); } catch (e) { console.warn('cloudOnLocalSaved:', e); }

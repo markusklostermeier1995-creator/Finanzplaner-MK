@@ -57,12 +57,9 @@ function serienYears(kind) {
   const u = allData.users[currentUser];
   return Object.keys((u && u[kind]) || {}).map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b);
 }
-function ensureSerienForYear(kind, year) {
+// Reihen "ab Jahr", die ein Jahr von den früheren übernimmt
+function serienVorlage(kind, year) {
   const u = allData.users[currentUser];
-  if (!u) return;
-  year = parseInt(year);
-  if (!u[kind]) u[kind] = {};
-  if (Array.isArray(u[kind][year])) return;
   const ende = u.serienEnde || {};
   const latest = {};
   serienYears(kind).filter(y => y < year).forEach(y => {
@@ -74,6 +71,15 @@ function ensureSerienForYear(kind, year) {
     if (latest[id].bis && parseInt(String(latest[id].bis).split('-')[0]) < year) return; // v4.18.0: Enddatum liegt vor diesem Jahr
     out.push(Object.assign({}, latest[id]));
   });
+  return out;
+}
+function ensureSerienForYear(kind, year) {
+  const u = allData.users[currentUser];
+  if (!u) return;
+  year = parseInt(year);
+  if (!u[kind]) u[kind] = {};
+  if (Array.isArray(u[kind][year])) return;
+  const out = serienVorlage(kind, year);
   if (out.length) u[kind][year] = out;
 }
 function serienList(kind) {

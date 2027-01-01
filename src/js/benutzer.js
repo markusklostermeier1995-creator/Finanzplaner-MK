@@ -17,8 +17,6 @@ function initUsers() {
       console.log('✓ v4.6.1: Kategorien-Migration abgeschlossen');
     }
     
-    initYearSelect();
-    
     // v4.5.6: IMMER Welcome Screen — kein Auto-Login!
     currentUser = null;
     showWelcomeScreen();
@@ -83,6 +81,7 @@ function renderUserUI() {
     
     // Aktualisiere Benutzer-Menü
     renderUserMenuGrid();
+    jahrAnzeigePruefen();   // v5.1.0
     updateYearDisplay();
     
   } catch (err) {

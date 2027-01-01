@@ -64,9 +64,8 @@ function isSparKategorie(katId) {
 }
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-const YEARS = Array.from({length: 27}, (_, i) => 2024 + i);
 
-let currentUser = null, currentYear = 2024, currentMonth = 0;
+let currentUser = null, currentYear = new Date().getFullYear(), currentMonth = new Date().getMonth();   // v5.1.0: beginnt im heutigen Monat, jahrAnzeigePruefen() wechselt, falls es das Jahr nicht gibt
 let lastActiveTab = -1; // v4.7.2: Guard gegen doppelte Tab-Renders
 let inputsDirty = true; // v4.7.3: Dirty Flag für renderInputs()
 
