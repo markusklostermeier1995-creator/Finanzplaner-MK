@@ -43,7 +43,7 @@ ersetze('<body>', `<body>
   const laden = () => localStorage.setItem('haushaltsbuch_multiuser', start);
   if (!localStorage.getItem('gehaltsplaner_daten') && !localStorage.getItem('haushaltsbuch_multiuser')) laden();
   window.alert = text => cloudToast(text, true);   // Browser-Meldungen sind auf dieser Adresse gesperrt
-  document.getElementById('testReset').onclick = () => { clearTimeout(saveTimeout); savePending = false; ['gehaltsplaner_daten', 'gp_umstellung'].forEach(k => localStorage.removeItem(k)); laden(); location.reload(); };
+  document.getElementById('testReset').onclick = () => { clearTimeout(saveTimeout); savePending = false; ['gehaltsplaner_daten', 'gp_umstellung', 'gehaltsplaner_buchungen'].forEach(k => localStorage.removeItem(k)); laden(); location.reload(); };
 })();
 </script>`);
 fs.writeFileSync(process.argv[2], html);
