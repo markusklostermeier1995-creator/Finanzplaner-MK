@@ -11,8 +11,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; c
 .autosave-line { font-size: 11px; color: #999; text-align: center; margin: 0 0 0.75rem 0; }
 .link-subtle { background: none; border: none; padding: 0; font-size: 11px; color: #6b7280; text-decoration: underline; cursor: pointer; font-weight: 500; }
 .empty-hint { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 12px; line-height: 1.5; }
-.jahr-zeile { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; min-height: 44px; padding: 4px 0; border-top: 1px solid #93c5fd; font-size: 13px; color: #1e40af; }
-.jahr-zeile button { min-width: 44px; min-height: 44px; padding: 4px 8px; font-size: 13px; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; flex: none; }
+.jahr-zeile { display: flex; align-items: center; gap: 8px; border: 1.5px solid #ddd; border-radius: 8px; background: #f9f9f9; margin-bottom: 0.5rem; padding: 4px 6px 4px 12px; }
+.jahr-zeile.offen { border-color: #3B82F6; background: #eff6ff; }
+.jahr-auf { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none !important; text-align: left; white-space: normal; font-size: 12px; line-height: 1.5; color: #666; cursor: pointer; }
+.jahr-auf strong { display: block; font-size: 16px; color: #1e293b; }
+.jahr-weg { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none !important; font-size: 15px; cursor: pointer; }
 .jahr-option { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 0.75rem; cursor: pointer; }
 .jahr-option input { flex: none; width: 20px !important; height: 20px; min-height: 0 !important; margin: 0; }
 .empty-hint-title { font-weight: 700; margin-bottom: 0.5rem; }
@@ -1142,6 +1145,9 @@ small { font-size: 12px; color: #999; }
 .period-arrow:active { background: #dbeafe; }
 .period-select { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid #93c5fd; border-radius: 8px; font-size: 15px; font-weight: 600; background: white; color: #1e293b; box-sizing: border-box; }
 .period-year { flex: 0 0 96px; }
+.jahr-wahl { display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
+.jahr-wahl::after { content: '▾'; color: #3B82F6; }
+.settings-card .jahr-wahl { width: 120px; }
 .jahr-neu-knopf { display: block; width: 100%; height: 44px; margin-bottom: 0.75rem; border: 1.5px dashed #93c5fd; border-radius: 8px; background: #f0f9ff; color: #1e40af; font-size: 14px; font-weight: 600; cursor: pointer; }
 .jahr-neu-knopf:active { background: #dbeafe; }
 .kpi-click { cursor: pointer; }
@@ -1266,8 +1272,10 @@ small { font-size: 12px; color: #999; }
   #mmUser div div:first-child { color: #bdbdbd !important; }
   .mm-page button { color: #e0e0e0 !important; }
   .mm-page button.btn-primary, .mm-page button.btn-success, .mm-page button.btn-schritt { color: #fff !important; }
-  .jahr-zeile { color: #bcd4f5; border-color: #3b5f85; }
-  .jahr-zeile button { background: #3f1818 !important; border-color: #7f1d1d !important; }
+  .jahr-zeile { background: #2a2a2a; border-color: #444; }
+  .jahr-zeile.offen { background: #1a2a40; border-color: #3B82F6; }
+  .jahr-auf { color: #bdbdbd; }
+  .jahr-auf strong { color: #e6e6e6; }
   .jahr-option { color: #d1d5db; }
   .empty-hint { background-color: #182e3f !important; border-color: #3b5f85 !important; color: #bcd4f5 !important; }
   .link-subtle { background: none !important; border: none !important; color: #9ca3af !important; }

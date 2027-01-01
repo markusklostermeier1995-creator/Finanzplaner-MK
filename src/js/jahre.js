@@ -45,7 +45,15 @@ function jahreFesthalten() {
   jahreListe().filter(y => !(u.jahre || {})[y] && !jahrHatInhalt(y)).forEach(y => { u.jahre = Object.assign({}, u.jahre, { [y]: true }); });
 }
 
+// Die drei Knöpfe mit der Jahreszahl, sie öffnen "Deine Jahre" (v5.1.3, vorher Auswahllisten)
 const JAHR_FELDER = ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect'];
+function jahrFelderZeigen() {
+  JAHR_FELDER.forEach(id => {
+    const knopf = document.getElementById(id);
+    knopf.value = knopf.textContent = currentYear;
+    knopf.setAttribute('aria-label', 'Jahr ' + currentYear + ', Deine Jahre öffnen');
+  });
+}
 function fuelleJahre(select) {
   if (!select) return;
   select.innerHTML = '';
@@ -57,16 +65,18 @@ function jahrAnzeigePruefen() {
   const jahre = jahreListe();
   if (!jahre.length) return;
   if (!jahre.includes(currentYear)) currentYear = jahre.filter(y => y < currentYear).pop() || jahre[0];
-  JAHR_FELDER.forEach(id => fuelleJahre(document.getElementById(id)));
+  jahrFelderZeigen();
   document.getElementById('monthSelect4a').value = currentMonth;
   inputsDirty = true;
 }
-// Auswahl in einem Jahresfeld gilt für alle drei Ansichten
-function jahrGewaehlt(id) {
-  currentYear = parseInt(document.getElementById(id).value);
-  JAHR_FELDER.forEach(f => { document.getElementById(f).value = currentYear; });
+// Der Wechsel gilt für alle drei Ansichten
+function jahrOeffnen(y) {
+  currentYear = y;
+  jahrFelderZeigen();
   inputsDirty = true;   // sonst stünden in der Budgetplanung noch die Beträge des vorigen Jahres und würden im neuen gespeichert
   updateYearDisplay();
+  const sichtbar = id => document.getElementById(id).classList.contains('active');
+  if (sichtbar('tab1')) renderFixkosten(); else if (sichtbar('tab2')) renderSparkonten(); else renderInputs();
 }
 // Im neuen Kalenderjahr daran erinnern, solange es noch nicht angelegt ist
 function jahrHinweisZeigen() {
@@ -117,7 +127,6 @@ function openJahrModal(jahr, monat) {
   wahl.value = jahr;
   document.getElementById('jahrMitEinkommen').checked = document.getElementById('jahrMitEinzelnen').checked = false;
   jahrNeuGewaehlt();
-  jahreListeZeigen();
   document.getElementById('jahrModal').classList.add('active');
 }
 function closeJahrModal() { document.getElementById('jahrModal').classList.remove('active'); }
@@ -188,7 +197,9 @@ function jahrNeuZeichnen() {
   renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary();
 }
 
-// ---- ÜBERSICHT UND ENTFERNEN (im Fenster "Jahr anlegen", bis 5.1.1 in den Einstellungen) ----
+// ---- DEINE JAHRE: öffnen, anlegen, entfernen (v5.1.3, das Entfernen war bis 5.1.1 in den Einstellungen) ----
+function openJahrePop() { jahreListeZeigen(); document.getElementById('jahrePop').classList.add('active'); }
+function closeJahrePop() { document.getElementById('jahrePop').classList.remove('active'); }
 function jahrInhaltText(y) {
   const u = allData.users[currentUser], teile = [];
   const betraege = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).posten).length, 0);
@@ -199,14 +210,14 @@ function jahrInhaltText(y) {
 }
 function jahreListeZeigen() {
   const jahre = jahreListe();
-  document.getElementById('jahreListe').innerHTML = jahre.map(y => '<div class="jahr-zeile"><span><strong>' + y + '</strong> · ' + jahrInhaltText(y) + '</span>'
-    + (jahre.length > 1 ? '<button type="button" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
+  document.getElementById('jahreListe').innerHTML = jahre.reverse().map(y => '<div class="jahr-zeile' + (y === currentYear ? ' offen' : '') + '"><button type="button" class="jahr-auf" onclick="closeJahrePop(); jahrOeffnen(' + y + ')"><strong>' + y + '</strong>' + jahrInhaltText(y) + (y === currentYear ? ' · geöffnet' : '') + '</button>'
+    + (jahre.length > 1 ? '<button type="button" class="jahr-weg" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
 }
 function jahrEntfernenFragen(y) {
   const n = jahrBuchungen(y);
   if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
   openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und das Einkommen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
-    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); if (document.getElementById('jahrModal').classList.contains('active')) openJahrModal(); showSuccessMessage('✅ ' + y + ' entfernt'); });
+    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
 }
 // Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen
 function jahrEntfernen(y) {
@@ -223,5 +234,5 @@ function jahrEntfernen(y) {
   jahreGesehen[currentUser].delete(y);
 }
 // Ist die Rückfrage zum Entfernen offen, schließt Escape nur diese (capture: vor deren eigenem Schließen)
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('cloudConfirmModal').classList.contains('active')) closeJahrModal(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('cloudConfirmModal').classList.contains('active')) { closeJahrModal(); closeJahrePop(); } }, true);
 

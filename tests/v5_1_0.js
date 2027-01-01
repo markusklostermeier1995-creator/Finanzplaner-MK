@@ -75,6 +75,7 @@ const zahlen = jahre => {
     g.sichern = async () => { await g.ev(() => flushPendingSave()); await g.ev(() => cloudAutoUploadRun()); };
     g.zurueck = () => g.ev(() => { cloudLastRemoteCheck = 0; return cloudCheckRemote(true); }).catch(() => {});   // lädt dabei eventuell neu
     g.anlegen = async (jahr, quelle) => { await g.ev(() => openJahrModal()); await p.selectOption('#jahrNeu', String(jahr)); if (quelle !== undefined) await p.selectOption('#jahrQuelle', String(quelle)); await p.click('#jahrAnlegenKnopf'); };
+    g.jahr = async (tab, jahr) => { await p.click(`#tab${tab} .jahr-wahl`); await p.click(`#jahreListe .jahr-auf:has-text("${jahr}")`); };   // seit 5.1.3
     g.entfernen = async jahr => { await g.ev(j => { jahrEntfernenFragen(j); }, jahr); await p.click('#cloudConfirmOk'); };
     await g.an();
     return g;
@@ -89,7 +90,7 @@ const zahlen = jahre => {
       assert.equal(await g.ev(k => localStorage.getItem(k), KEY), voll); await g.an(); await g.ev(() => { switchTab(1); switchTab(2); switchTab(0); goSection('settings'); switchTab(0); flushPendingSave(); });
       assert.equal(await g.ev(k => localStorage.getItem(k), KEY), voll); assert.deepEqual(await g.zahlen(alle), vorher);
       assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027, 2031]);
-      for (const id of ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect']) { await g.ev(() => { switchTab(1); switchTab(2); }); assert.deepEqual(await g.ev(i => [...document.getElementById(i).options].map(o => o.value), id), ['2024', '2025', '2026', '2027', '2031']); }
+      for (const tab of [0, 1, 2]) { await g.ev(t => switchTab(t), tab); await g.p.click(`#tab${tab} .jahr-wahl`); assert.deepEqual(await g.p.locator('#jahreListe strong').allTextContents(), ['2031', '2027', '2026', '2025', '2024']); await g.p.keyboard.press('Escape'); }
       ok('Bestand: 192 Monate gleich wie in 5.0.2.1, Jahre mit Inhalt da, nur angesehene nicht, Starten und Ansehen schreibt nichts');
     },
     // Anlegen über alle Wege, mit Vorlage und leer
@@ -100,7 +101,7 @@ const zahlen = jahre => {
       await p.selectOption('#monthSelect4a', '11'); await p.click('.period-arrow >> nth=1');   // Dezember 2027 -> Jahr 2028 gibt es noch nicht
       assert.ok(await p.isVisible('#jahrModal')); assert.equal(await p.inputValue('#jahrNeu'), '2028'); assert.equal(await p.inputValue('#jahrQuelle'), '2027');
       await p.click('#jahrModal button:text("Abbrechen")'); assert.deepEqual([await g.jahre(), await ev(() => currentYear), await g.stand()], [J, 2027, roh]);
-      await p.click('#tab0 .jahr-neu-knopf'); assert.ok(await p.isVisible('#jahrModal')); assert.equal(await p.inputValue('#yearSelect4a'), '2027'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#jahrModal'));
+      await p.click('#tab0 .jahr-neu-knopf'); assert.ok(await p.isVisible('#jahrModal')); assert.equal(await p.textContent('#yearSelect4a'), '2027'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#jahrModal'));
       await ev(() => { const k = allData.users[1]; k.fixkosten[2027].push({ id: 'einzel', katId: 'k2', name: 'Kurs', type: 'monatsausgabe', betrag: 40, scope: 'year' }); k.kategorien[1].posten.push({ id: 'nur27', name: 'Messe', von: '2027-05', bis: '2027-05' }); k.plan['2027-05'].posten.nur27 = 60; saveAllData(); });
       const mitExtras = await g.zahlen(J);
       await p.click('.period-arrow >> nth=1');
@@ -122,7 +123,7 @@ const zahlen = jahre => {
 
       // Der letzte Betrag wird gelöscht: Jahr bleibt. Jahreswechsel unter Fixkosten nimmt die Budgetplanung mit.
       const l = await geraet('Leeren'); await l.ev(() => { const u = allData.users[1]; setStandardEinnahme(2040, 10); flushPendingSave(); currentYear = 2040; jahrAnzeigePruefen(); delete u.einnahmenStandard[2040]; writeAllDataNow(); }); await l.p.reload(); await l.an(); assert.ok((await l.jahre()).includes(2040));
-      await l.p.selectOption('#yearSelect4a', '2024'); await l.p.selectOption('#monthSelect4a', '0'); await l.ev(() => switchTab(1)); await l.p.selectOption('#yearFixkostenSelect', '2027'); await l.ev(() => switchTab(0)); await l.p.waitForTimeout(60);
+      await l.jahr(0, 2024); await l.p.selectOption('#monthSelect4a', '0'); await l.ev(() => switchTab(1)); await l.jahr(1, 2027); await l.ev(() => switchTab(0)); await l.p.waitForTimeout(60);
       const v24 = await l.zahlen([2024]); await l.ev(() => { allData.users[1].plan['2027-01'].posten['k2-0'] = 1; inputsDirty = true; renderInputs(); }); await l.p.waitForTimeout(60); await l.ev(() => { const e = document.getElementById('posten_k1-0'); e.value = 12; e.dispatchEvent(new Event('change', { bubbles: true })); });
       assert.deepEqual(await l.ev(() => [document.getElementById('yearSelect4a').value, planBetrag(2027, 0, 'k1-0'), planBetrag(2027, 0, 'k2-0')]), ['2027', 12, 1]); assert.deepEqual(await l.zahlen([2024]), v24);
       ok('Geleertes Jahr bleibt, Jahreswechsel unter Fixkosten gilt auch in der Budgetplanung');
@@ -165,12 +166,12 @@ const zahlen = jahre => {
     // Entfernen mit Rückfrage, Buchungen schützen das Jahr
     async entfernen() {
       const g = await geraet('Entfernen'), { ev, p } = g; await g.anlegen(2028, 2027);
-      await ev(() => openJahrModal()); await p.click('[aria-label="2028 entfernen"]'); assert.match(await p.textContent('#cloudConfirmBody'), /69 Beträge/); await p.click('#cloudConfirmModal button:text("Abbrechen")'); assert.ok((await g.jahre()).includes(2028));
+      await ev(() => openJahrePop()); await p.click('[aria-label="2028 entfernen"]'); assert.match(await p.textContent('#cloudConfirmBody'), /69 Beträge/); await p.click('#cloudConfirmModal button:text("Abbrechen")'); assert.ok((await g.jahre()).includes(2028));
       await p.click('[aria-label="2028 entfernen"]'); await p.click('#cloudConfirmOk'); assert.deepEqual([await g.jahre(), await ev(() => currentYear), await p.locator('.jahr-zeile').count()], [[2024, 2025, 2026, 2027], 2027, 4]);
       await ev(() => flushPendingSave()); await p.reload(); await g.an(); assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027]);
       await g.anlegen(2028, ''); assert.equal(await ev(() => Object.keys(allData.users[1].plan).filter(k => k.startsWith('2028')).length), 0); await g.entfernen(2028);
       await ev(() => buchungAnlegen({ profil: '1', datum: '2026-04-02', betrag: 5, art: 'ausgabe', ziel: { art: 'posten', id: 'k2-0' } })); await ev(() => jahrEntfernenFragen(2026)); assert.ok(!await p.isVisible('#cloudConfirmModal')); assert.ok((await g.jahre()).includes(2026));
-      for (const y of [2024, 2025, 2027]) await g.entfernen(y); await ev(() => openJahrModal()); assert.deepEqual([await g.jahre(), await p.locator('.jahr-zeile button').count()], [[2026], 0]);
+      for (const y of [2024, 2025, 2027]) await g.entfernen(y); await ev(() => openJahrePop()); assert.deepEqual([await g.jahre(), await p.locator('.jahr-weg').count()], [[2026], 0]);
       ok('Entfernen: nur nach Rückfrage, auch nach Neustart weg, neu anlegbar, geschützt mit Buchungen, das letzte Jahr bleibt');
     },
     // Zwei Geräte und ohne Internet

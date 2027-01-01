@@ -11,8 +11,6 @@ const DOM_CACHE = {
   deleteMonthModal: null,
   
   // Year Selects
-  yearFixkostenSelect: null,
-  yearSparkontenSelect: null,
   
   // Container
   fixkostenCategoryContainer: null,
@@ -35,8 +33,6 @@ function initDOMCache() {
   DOM_CACHE.sparkontenModal = document.getElementById('sparkontenModal');
   DOM_CACHE.deleteAllConfirmModal = document.getElementById('deleteAllConfirmModal');
   DOM_CACHE.deleteMonthModal = document.getElementById('deleteMonthModal');
-  DOM_CACHE.yearFixkostenSelect = document.getElementById('yearFixkostenSelect');
-  DOM_CACHE.yearSparkontenSelect = document.getElementById('yearSparkontenSelect');
   DOM_CACHE.fixkostenCategoryContainer = document.getElementById('fixkostenCategoryContainer');
   DOM_CACHE.sparkontenCategoryContainer = document.getElementById('sparkontenCategoryContainer');
   DOM_CACHE.budgetplanungChartContainer = document.getElementById('budgetplanungChartContainer');
