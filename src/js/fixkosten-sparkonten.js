@@ -457,11 +457,9 @@ function saveFixkostenFromModal() {
   // v4.2.0: Invalidiere Chart Cache damit neue Daten berechnet werden!
   fixkostenChartCache.data = null;
   
-  // ✨ v3.8.0: Re-render both tabs to show changes
+  // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
   renderFixkosten();
   renderInputs();  // Update input tab with new fixkosten items
-  waitForChartJS(() => renderFixkostenChart());
-  updateFixkostenMonthlyDisplay();
   updateSummary();
   
   // Success Message anzeigen
@@ -535,15 +533,13 @@ function saveSparkontenFromModal() {
   // v4.2.0: Invalidiere Chart Cache damit neue Daten berechnet werden!
   sparkontenChartCache.data = null;
   
-  // ✨ v3.8.0: Re-render both tabs to show changes
+  // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
   renderSparkonten();
   // Nur renderInputs() wenn Tab 0 aktiv ist (nicht im Tab 2!)
   const activeTab = document.querySelector('.tab-content.active');
   if (activeTab && activeTab.id === 'tab0') {
     renderInputs();  // Update input tab with new sparkonten items
   }
-  updateSparkontenMonthlyDisplay();
-  waitForChartJS(() => renderSparkontenChart());  // v4.2.0: Render chart!
   updateSummary();
   
   // Success Message anzeigen

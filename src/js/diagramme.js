@@ -1,9 +1,9 @@
 
 function updateFixkostenMonthlyDisplay() {
   const totals = getFixkostenTotal();
-  document.getElementById('monatlicheRuckstellung').textContent = totals.jahresmonatlich.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('monatlicheMonatsausgaben').textContent = totals.monatsausgaben.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('gesamteFixkosten').textContent = totals.total.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('monatlicheRuckstellung').textContent = formatNum(totals.jahresmonatlich);
+  document.getElementById('monatlicheMonatsausgaben').textContent = formatNum(totals.monatsausgaben);
+  document.getElementById('gesamteFixkosten').textContent = formatNum(totals.total);
   
   // v4.1.1 BUGFIX: Sammle tatsächliche Fixkosten-Kategorien statt BUDGET-Kategorien zu nutzen
   if (!allData.users[currentUser].fixkosten) allData.users[currentUser].fixkosten = {};
@@ -34,7 +34,7 @@ function updateFixkostenMonthlyDisplay() {
     const monthly = jahresmonatlich + categoryData.monatsausgabe;
     
     if (monthly > 0) {
-      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #3B82F6;">€${monthly.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></div>`;
+      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #3B82F6;">€${formatNum(monthly)}</div></div>`;
     }
   });
   
@@ -53,9 +53,9 @@ function updateFixkostenMonthlyDisplay() {
 function updateSparkontenMonthlyDisplay() {
   const totals = getSparkontenTotal();
   // v4.6.9.1: totalAll nutzen — zeigt ALLE Sparkonten unabhängig vom Tag
-  document.getElementById('monatlicheRuckstellungSparkonten').textContent = totals.jahresmonatlichAll.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('monatlicheMonatsausgabenSparkonten').textContent = totals.monatsausgabenAll.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('gesamteSparkonten').textContent = totals.totalAll.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('monatlicheRuckstellungSparkonten').textContent = formatNum(totals.jahresmonatlichAll);
+  document.getElementById('monatlicheMonatsausgabenSparkonten').textContent = formatNum(totals.monatsausgabenAll);
+  document.getElementById('gesamteSparkonten').textContent = formatNum(totals.totalAll);
   
   // v4.1.1 BUGFIX: Sammle tatsächliche Sparkonten-Kategorien statt BUDGET-Kategorien zu nutzen
   if (!allData.users[currentUser].sparkonten) allData.users[currentUser].sparkonten = {};
@@ -86,7 +86,7 @@ function updateSparkontenMonthlyDisplay() {
     const monthly = jahresmonatlich + categoryData.monatsausgabe;
     
     if (monthly > 0) {
-      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #16a34a;">€${monthly.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></div>`;
+      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #16a34a;">€${formatNum(monthly)}</div></div>`;
     }
   });
   
@@ -103,6 +103,14 @@ function updateSparkontenMonthlyDisplay() {
   waitForChartJS(() => renderSparkontenChart());
 }
 
+// v5.0.2: Diagramme nur zeichnen, wenn ihr Tab offen ist. Beim Öffnen zeichnet switchTab sie ohnehin neu,
+// die geleerte Zwischenablage sorgt dafür, dass dann mit dem aktuellen Stand gerechnet wird.
+function diagrammSichtbar(tabId, cache) {
+  if (document.getElementById(tabId).classList.contains('active')) return true;
+  cache.data = null;
+  return false;
+}
+
 function renderSparkontenChart() {
   try {
     // Prüfe ob Chart.js geladen ist
@@ -110,6 +118,8 @@ function renderSparkontenChart() {
       console.warn('Chart.js not loaded yet, skipping charts');
       return;
     }
+    
+    if (!diagrammSichtbar('tab2', sparkontenChartCache)) return;
     
     // v4.2.0: Nutze precomputed data statt neu zu berechnen!
     const chartData = precomputeSparkontenChartData();
@@ -145,15 +155,15 @@ function renderSparkontenChart() {
     }
 
     // ✨ v4.0.7.7.5: Render Fullscreen Charts (NEU!)
-    if (chartData.jahresLabels.length > 0) {
+    if (isSparkontenChartFullscreen && chartData.jahresLabels.length > 0) {
       createFixkostenChart('sparkontenChartJahresFullscreen', chartData.jahresLabels, chartData.jahresValues, colors, chartData.jahresTotal);
     }
     
-    if (chartData.monatsLabels.length > 0) {
+    if (isSparkontenChartFullscreen && chartData.monatsLabels.length > 0) {
       createFixkostenChart('sparkontenChartMonatsFullscreen', chartData.monatsLabels, chartData.monatsValues, colors, chartData.monatsTotal);
     }
 
-    if (chartData.gesamtLabels.length > 0) {
+    if (isSparkontenChartFullscreen && chartData.gesamtLabels.length > 0) {
       createFixkostenChart('sparkontenChartGesamtFullscreen', chartData.gesamtLabels, chartData.gesamtValues, colors, chartData.gesamtTotal);
     }
 
@@ -201,6 +211,8 @@ function renderFixkostenChart() {
       return;
     }
     
+    if (!diagrammSichtbar('tab1', fixkostenChartCache)) return;
+    
     // v4.2.0: Nutze precomputed data statt neu zu berechnen!
     const chartData = precomputeFixkostenChartData();
     
@@ -236,15 +248,15 @@ function renderFixkostenChart() {
     }
 
     // Render Fullscreen Charts
-    if (chartData.jahresLabels.length > 0) {
+    if (isFixkostenChartFullscreen && chartData.jahresLabels.length > 0) {
       createFixkostenChart('fixkostenChartJahresFullscreen', chartData.jahresLabels, chartData.jahresValues, colors, chartData.jahresTotal);
     }
     
-    if (chartData.monatsLabels.length > 0) {
+    if (isFixkostenChartFullscreen && chartData.monatsLabels.length > 0) {
       createFixkostenChart('fixkostenChartMonatsFullscreen', chartData.monatsLabels, chartData.monatsValues, colors, chartData.monatsTotal);
     }
 
-  if (chartData.gesamtLabels.length > 0) {
+  if (isFixkostenChartFullscreen && chartData.gesamtLabels.length > 0) {
     createFixkostenChart('fixkostenChartGesamtFullscreen', chartData.gesamtLabels, chartData.gesamtValues, colors, chartData.gesamtTotal);
   }
 

@@ -148,7 +148,7 @@ function renderInputs() {
 // v4.9.0: KATEGORIE CARD → MODAL
 // ============================================================
 function formatKatEuro(value) {
-  return '€' + value.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return '€' + formatNum(value);
 }
 
 // Summe aller Eingabefelder einer Kategorie (egal ob Grid in der Card oder im Modal liegt)

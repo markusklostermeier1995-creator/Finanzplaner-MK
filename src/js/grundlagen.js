@@ -3,8 +3,10 @@
 // ============================================================
 // Ersetzt: x.toFixed(2).toLocaleString('de-DE') (toLocaleString auf String = No-op!)
 // Korrekt:  Intl.NumberFormat formatiert Zahl direkt mit DE-Locale
+let zahlenFormat = null;   // v5.0.2: einmal anlegen und behalten, das Anlegen ist der teure Teil
 function formatNum(value) {
-  return (+value).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!zahlenFormat) zahlenFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return zahlenFormat.format(+value);
 }
 
 // ============================================================

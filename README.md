@@ -1,2 +1,9 @@
 # Finanzplaner-MK
 Mein eigener Finanzplaner 
+
+
+## Code ändern
+- Der Quellcode liegt in `src/`: `seite.html` ist das Gerüst, dazu `app.css`, `release-notes.html` und der Code nach Themen in `js/`.
+- `node bauen.js` baut daraus die eine Datei `index.html`, die veröffentlicht und ausgeliefert wird. `index.html` nie von Hand ändern.
+- Die Versionsnummer steht zweimal in `src/seite.html`: im `<title>` und in `<div class="version">`.
+- Tests: `node tests/v5_0_2.js` (prüft auch, ob `index.html` zu `src/` passt), Geschwindigkeit messen mit `tests/leistung.js`.

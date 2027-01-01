@@ -39,14 +39,14 @@ function updateSummary() {
     const saverate = income > 0 ? Math.round((totalSavings / income) * 100) : 0;   // v4.20.0: Einkommen kann 0 sein (neuer Benutzer)
     
     // v4.7.1: Batch DOM updates via DOM_CACHE (kein getElementById mehr in Hot-Path)
-    if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = '€' + Math.round(income).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = '€' + formatNum(Math.round(income));
     updateIncomeHint();
-    if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = '€' + Math.round(ausgaben).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = '€' + Math.round(totalSavings).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = '€' + formatNum(Math.round(ausgaben));
+    if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = '€' + formatNum(Math.round(totalSavings));
     if (DOM_CACHE.kpiSaverate) DOM_CACHE.kpiSaverate.textContent = saverate + '%';
     
     // v4.5.7: Fixkosten KPI = Gesamte Fixkosten (zur Anzeige)
-    if (DOM_CACHE.kpiFixkosten) DOM_CACHE.kpiFixkosten.textContent = '€' + fixkostenTotals.totalGesamt.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (DOM_CACHE.kpiFixkosten) DOM_CACHE.kpiFixkosten.textContent = '€' + formatNum(fixkostenTotals.totalGesamt);
     
     if (DOM_CACHE.kpiSaldo && DOM_CACHE.kpiSaldoBox) {
       // Conditional styling - nur wenn nötig updaten
@@ -56,12 +56,12 @@ function updateSummary() {
       
       if (shouldUpdate) {
         if (isPositive) {
-          DOM_CACHE.kpiSaldo.textContent = '€' + Math.round(saldo).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          DOM_CACHE.kpiSaldo.textContent = '€' + formatNum(Math.round(saldo));
           DOM_CACHE.kpiSaldo.style.color = '#10B981';
           DOM_CACHE.kpiSaldoBox.style.background = '#f0fdf4';
           DOM_CACHE.kpiSaldoBox.style.borderColor = '#10B981';
         } else {
-          DOM_CACHE.kpiSaldo.textContent = '-€' + Math.round(Math.abs(saldo)).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          DOM_CACHE.kpiSaldo.textContent = '-€' + formatNum(Math.round(Math.abs(saldo)));
           DOM_CACHE.kpiSaldo.style.color = '#EF4444';
           DOM_CACHE.kpiSaldoBox.style.background = '#fef2f2';
           DOM_CACHE.kpiSaldoBox.style.borderColor = '#EF4444';
@@ -69,9 +69,9 @@ function updateSummary() {
       } else {
         // Just update text even if styles don't change
         if (isPositive) {
-          DOM_CACHE.kpiSaldo.textContent = '€' + Math.round(saldo).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          DOM_CACHE.kpiSaldo.textContent = '€' + formatNum(Math.round(saldo));
         } else {
-          DOM_CACHE.kpiSaldo.textContent = '-€' + Math.round(Math.abs(saldo)).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          DOM_CACHE.kpiSaldo.textContent = '-€' + formatNum(Math.round(Math.abs(saldo)));
         }
       }
     }

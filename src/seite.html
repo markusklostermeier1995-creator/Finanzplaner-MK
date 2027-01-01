@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
+  <!-- index.html wird mit "node bauen.js" aus den Dateien in src/ gebaut: nur dort ändern -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -10,9 +11,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.0.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.0.2 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
-    // Async load Chart.js with fallback
+    // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js';
     script.async = true;
@@ -22,7 +23,7 @@
         doughnut: function() { return null; }
       };
     };
-    document.head.appendChild(script);
+    window.addEventListener('load', () => document.head.appendChild(script));
   </script>
   <style>
 @@ app.css
@@ -345,7 +346,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.0.1</div>
+        <div class="version">v5.0.2</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -863,10 +864,7 @@
     </div>
     <div id="tab4" class="tab-content">
       <div id="releaseNotesHost"></div>
-      <!-- v4.20.1: Inhalt wird erst beim ersten Oeffnen des Tabs eingesetzt (ensureReleaseNotes) -->
-      <script type="text/html" id="releaseNotesSrc">
-@@ release-notes.html
-      </script>
+      <!-- v4.20.1: Inhalt wird erst beim ersten Oeffnen des Tabs eingesetzt (ensureReleaseNotes). v5.0.2: Er steht am Ende der Datei. -->
     </div>
 
     <!-- v4.23.0: Seite Benutzerverwaltung -->
@@ -1228,6 +1226,11 @@
 @@ js/export-import.js
 @@ js/app-update.js
 @@ js/start.js
+</script>
+
+<!-- v5.0.2: Release Notes erst nach dem Startcode, sie sind gut ein Drittel der Datei -->
+<script type="text/html" id="releaseNotesSrc">
+@@ release-notes.html
 </script>
 
 </body>
