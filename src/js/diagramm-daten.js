@@ -4,39 +4,19 @@ let activeKatIdx = null;  // v4.9.0: Index der Kategorie, die gerade im Modal ge
 let updateSummaryTimeout = null;  // Debounce für updateSummary
 
 // ============================================================
-// v4.2.0 PHASE 3: CHART DATA CACHE - Loop Optimization
+// DATEN FÜR DIE DIAGRAMME
 // ============================================================
-// Cache für vorberechnete Fixkosten/Sparkonten-Daten
-// Verhindert teure Neuberechnungen bei jedem render!
-
-let fixkostenChartCache = {
-  data: null,
-  timestamp: 0,
-  currentYear: null
-};
-
-let sparkontenChartCache = {
-  data: null,
-  timestamp: 0,
-  currentYear: null
-};
+// v5.0.2.1: Ohne Zwischenspeicher. Er zeigte nach dem Löschen den alten Stand, und das Rechnen dauert neben dem Zeichnen praktisch nichts.
 
 // Precompute Fixkosten Chart Daten (EINMAL statt mehrmals!)
 function precomputeFixkostenChartData() {
-  // Cache Check - nur neu berechnen wenn Jahr sich geändert hat
-  if (fixkostenChartCache.currentYear === currentYear && fixkostenChartCache.currentMonth === currentMonth && fixkostenChartCache.data) {
-    return fixkostenChartCache.data;
-  }
-  
   if (!allData.users[currentUser].fixkosten) {
-    fixkostenChartCache.data = null;
     return null;
   }
   
   const fixkosten = serienActive('fixkosten');
   
   if (fixkosten.length === 0) {
-    fixkostenChartCache.data = null;
     return null;
   }
 
@@ -63,7 +43,6 @@ function precomputeFixkostenChartData() {
     }
   });
 
-  // Cache speichern
   const result = {
     jahresdaten,
     monatsdaten,
@@ -81,30 +60,18 @@ function precomputeFixkostenChartData() {
   result.monatsTotal = result.monatsValues.reduce((a, b) => a + b, 0);
   result.gesamtTotal = result.gesamtValues.reduce((a, b) => a + b, 0);
   
-  fixkostenChartCache.data = result;
-  fixkostenChartCache.currentYear = currentYear;
-  fixkostenChartCache.currentMonth = currentMonth;
-  fixkostenChartCache.timestamp = Date.now();
-  
   return result;
 }
 
 // Precompute Sparkonten Chart Daten (EINMAL statt mehrmals!)
 function precomputeSparkontenChartData() {
-  // Cache Check - nur neu berechnen wenn Jahr sich geändert hat
-  if (sparkontenChartCache.currentYear === currentYear && sparkontenChartCache.currentMonth === currentMonth && sparkontenChartCache.data) {
-    return sparkontenChartCache.data;
-  }
-  
   if (!allData.users[currentUser].sparkonten) {
-    sparkontenChartCache.data = null;
     return null;
   }
   
   const sparkonten = serienActive('sparkonten');
   
   if (sparkonten.length === 0) {
-    sparkontenChartCache.data = null;
     return null;
   }
 
@@ -131,7 +98,6 @@ function precomputeSparkontenChartData() {
     }
   });
 
-  // Cache speichern
   const result = {
     jahresdaten,
     monatsdaten,
@@ -148,11 +114,6 @@ function precomputeSparkontenChartData() {
   result.jahresTotal = result.jahresValues.reduce((a, b) => a + b, 0);
   result.monatsTotal = result.monatsValues.reduce((a, b) => a + b, 0);
   result.gesamtTotal = result.gesamtValues.reduce((a, b) => a + b, 0);
-  
-  sparkontenChartCache.data = result;
-  sparkontenChartCache.currentYear = currentYear;
-  sparkontenChartCache.currentMonth = currentMonth;
-  sparkontenChartCache.timestamp = Date.now();
   
   return result;
 }

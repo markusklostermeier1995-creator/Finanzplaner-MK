@@ -176,8 +176,6 @@ function confirmDeleteKategorie() {
   renderKategorienTab();
   // Charts + Summary aktualisieren
   updateSummary();
-  sparkontenChartCache.data = null;
-  fixkostenChartCache.data = null;
   inputsDirty = true;  // v4.7.3: Kategorie gelöscht → Tab 0 neu rendern
   lastActiveTab = -1; // v4.7.2.2: Force Re-Render aller Tabs nach Kategorie-Löschen
 }

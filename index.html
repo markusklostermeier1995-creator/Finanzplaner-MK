@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.0.2 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.0.2.1 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -1608,7 +1608,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.0.2</div>
+        <div class="version">v5.0.2.1</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2862,39 +2862,19 @@ let activeKatIdx = null;  // v4.9.0: Index der Kategorie, die gerade im Modal ge
 let updateSummaryTimeout = null;  // Debounce für updateSummary
 
 // ============================================================
-// v4.2.0 PHASE 3: CHART DATA CACHE - Loop Optimization
+// DATEN FÜR DIE DIAGRAMME
 // ============================================================
-// Cache für vorberechnete Fixkosten/Sparkonten-Daten
-// Verhindert teure Neuberechnungen bei jedem render!
-
-let fixkostenChartCache = {
-  data: null,
-  timestamp: 0,
-  currentYear: null
-};
-
-let sparkontenChartCache = {
-  data: null,
-  timestamp: 0,
-  currentYear: null
-};
+// v5.0.2.1: Ohne Zwischenspeicher. Er zeigte nach dem Löschen den alten Stand, und das Rechnen dauert neben dem Zeichnen praktisch nichts.
 
 // Precompute Fixkosten Chart Daten (EINMAL statt mehrmals!)
 function precomputeFixkostenChartData() {
-  // Cache Check - nur neu berechnen wenn Jahr sich geändert hat
-  if (fixkostenChartCache.currentYear === currentYear && fixkostenChartCache.currentMonth === currentMonth && fixkostenChartCache.data) {
-    return fixkostenChartCache.data;
-  }
-  
   if (!allData.users[currentUser].fixkosten) {
-    fixkostenChartCache.data = null;
     return null;
   }
   
   const fixkosten = serienActive('fixkosten');
   
   if (fixkosten.length === 0) {
-    fixkostenChartCache.data = null;
     return null;
   }
 
@@ -2921,7 +2901,6 @@ function precomputeFixkostenChartData() {
     }
   });
 
-  // Cache speichern
   const result = {
     jahresdaten,
     monatsdaten,
@@ -2939,30 +2918,18 @@ function precomputeFixkostenChartData() {
   result.monatsTotal = result.monatsValues.reduce((a, b) => a + b, 0);
   result.gesamtTotal = result.gesamtValues.reduce((a, b) => a + b, 0);
   
-  fixkostenChartCache.data = result;
-  fixkostenChartCache.currentYear = currentYear;
-  fixkostenChartCache.currentMonth = currentMonth;
-  fixkostenChartCache.timestamp = Date.now();
-  
   return result;
 }
 
 // Precompute Sparkonten Chart Daten (EINMAL statt mehrmals!)
 function precomputeSparkontenChartData() {
-  // Cache Check - nur neu berechnen wenn Jahr sich geändert hat
-  if (sparkontenChartCache.currentYear === currentYear && sparkontenChartCache.currentMonth === currentMonth && sparkontenChartCache.data) {
-    return sparkontenChartCache.data;
-  }
-  
   if (!allData.users[currentUser].sparkonten) {
-    sparkontenChartCache.data = null;
     return null;
   }
   
   const sparkonten = serienActive('sparkonten');
   
   if (sparkonten.length === 0) {
-    sparkontenChartCache.data = null;
     return null;
   }
 
@@ -2989,7 +2956,6 @@ function precomputeSparkontenChartData() {
     }
   });
 
-  // Cache speichern
   const result = {
     jahresdaten,
     monatsdaten,
@@ -3006,11 +2972,6 @@ function precomputeSparkontenChartData() {
   result.jahresTotal = result.jahresValues.reduce((a, b) => a + b, 0);
   result.monatsTotal = result.monatsValues.reduce((a, b) => a + b, 0);
   result.gesamtTotal = result.gesamtValues.reduce((a, b) => a + b, 0);
-  
-  sparkontenChartCache.data = result;
-  sparkontenChartCache.currentYear = currentYear;
-  sparkontenChartCache.currentMonth = currentMonth;
-  sparkontenChartCache.timestamp = Date.now();
   
   return result;
 }
@@ -3253,8 +3214,6 @@ function confirmDeleteKategorie() {
   renderKategorienTab();
   // Charts + Summary aktualisieren
   updateSummary();
-  sparkontenChartCache.data = null;
-  fixkostenChartCache.data = null;
   inputsDirty = true;  // v4.7.3: Kategorie gelöscht → Tab 0 neu rendern
   lastActiveTab = -1; // v4.7.2.2: Force Re-Render aller Tabs nach Kategorie-Löschen
 }
@@ -6742,9 +6701,6 @@ function saveFixkostenFromModal() {
   saveAllData();
   closeFixkostenModal();
   
-  // v4.2.0: Invalidiere Chart Cache damit neue Daten berechnet werden!
-  fixkostenChartCache.data = null;
-  
   // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
   renderFixkosten();
   renderInputs();  // Update input tab with new fixkosten items
@@ -6817,9 +6773,6 @@ function saveSparkontenFromModal() {
   
   saveAllData();
   closeSparkontenModal();
-  
-  // v4.2.0: Invalidiere Chart Cache damit neue Daten berechnet werden!
-  sparkontenChartCache.data = null;
   
   // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
   renderSparkonten();
@@ -7091,12 +7044,19 @@ function updateSparkontenMonthlyDisplay() {
   waitForChartJS(() => renderSparkontenChart());
 }
 
-// v5.0.2: Diagramme nur zeichnen, wenn ihr Tab offen ist. Beim Öffnen zeichnet switchTab sie ohnehin neu,
-// die geleerte Zwischenablage sorgt dafür, dass dann mit dem aktuellen Stand gerechnet wird.
-function diagrammSichtbar(tabId, cache) {
-  if (document.getElementById(tabId).classList.contains('active')) return true;
-  cache.data = null;
-  return false;
+// v5.0.2: Diagramme nur zeichnen, wenn ihr Tab offen ist. Beim Öffnen zeichnet switchTab sie ohnehin neu.
+function diagrammSichtbar(tabId) { return document.getElementById(tabId).classList.contains('active'); }
+
+// v5.0.2.1: Diagramme ohne Werte entfernen, sonst bleibt das alte Bild stehen. art = 'fixkosten' oder 'sparkonten'
+function diagrammeOhneWerteLeeren(art, chartData) {
+  ['Jahres', 'Monats', 'Gesamt'].forEach(teil => {
+    if (chartData && chartData[teil.toLowerCase() + 'Labels'].length > 0) return;
+    ['', 'Fullscreen'].forEach(groesse => {
+      const canvas = document.getElementById(art + 'Chart' + teil + groesse);
+      if (canvas && canvas.chart) { canvas.chart.destroy(); canvas.chart = null; }
+      if (!chartData) document.getElementById(art + 'ChartLegend' + teil + groesse).innerHTML = '<p style="color: #999;">Noch keine ' + (art === 'fixkosten' ? 'Fixkosten' : 'Sparkonten') + ' eingegeben</p>';
+    });
+  });
 }
 
 function renderSparkontenChart() {
@@ -7107,17 +7067,12 @@ function renderSparkontenChart() {
       return;
     }
     
-    if (!diagrammSichtbar('tab2', sparkontenChartCache)) return;
+    if (!diagrammSichtbar('tab2')) return;
     
     // v4.2.0: Nutze precomputed data statt neu zu berechnen!
     const chartData = precomputeSparkontenChartData();
-    
-    if (!chartData) {
-      document.getElementById('sparkontenChartLegendJahres').innerHTML = '<p style="color: #999;">Noch keine Sparkonten eingegeben</p>';
-      document.getElementById('sparkontenChartLegendMonats').innerHTML = '<p style="color: #999;">Noch keine Sparkonten eingegeben</p>';
-      document.getElementById('sparkontenChartLegendGesamt').innerHTML = '<p style="color: #999;">Noch keine Sparkonten eingegeben</p>';
-      return;
-    }
+    diagrammeOhneWerteLeeren('sparkonten', chartData);
+    if (!chartData) return;
 
     const colors = [
       '#16a34a', '#22c55e', '#4ade80', '#86efac', '#bbf7d0', '#d1fae5',
@@ -7199,17 +7154,12 @@ function renderFixkostenChart() {
       return;
     }
     
-    if (!diagrammSichtbar('tab1', fixkostenChartCache)) return;
+    if (!diagrammSichtbar('tab1')) return;
     
     // v4.2.0: Nutze precomputed data statt neu zu berechnen!
     const chartData = precomputeFixkostenChartData();
-    
-    if (!chartData) {
-      document.getElementById('fixkostenChartLegendJahres').innerHTML = '<p style="color: #999;">Noch keine Fixkosten eingegeben</p>';
-      document.getElementById('fixkostenChartLegendMonats').innerHTML = '<p style="color: #999;">Noch keine Fixkosten eingegeben</p>';
-      document.getElementById('fixkostenChartLegendGesamt').innerHTML = '<p style="color: #999;">Noch keine Fixkosten eingegeben</p>';
-      return;
-    }
+    diagrammeOhneWerteLeeren('fixkosten', chartData);
+    if (!chartData) return;
 
     const colors = [
       '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899',
@@ -8250,9 +8200,20 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.0.2.1: BUGFIX - DIAGRAMM NACH DEM LÖSCHEN -->
+      <div class="settings-card" style="background: #fee2e2; border-color: #fca5a5; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 0.5rem;">🐛 v5.0.2.1 - Bugfix: Diagramm stimmt nach dem Löschen (aktuell)</p>
+        <p style="font-size: 12px; color: #b91c1c; line-height: 1.6; margin: 0;">
+          <strong>Problem:</strong> Nach dem Löschen eines Fixkosten- oder Sparkonto-Eintrags zeigte das Diagramm ihn weiter an, bis du den Monat gewechselt oder etwas gespeichert hast. Liste und Beträge waren immer richtig.<br>
+          <strong>Lösung:</strong> Das Diagramm wird jetzt jedes Mal aus dem aktuellen Stand berechnet. Gibt es nichts mehr anzuzeigen, verschwindet es. Das gilt auch für "Alle löschen" und die Großansicht.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> Unter Fixkosten und Sparkonten je einen Probe-Eintrag anlegen und wieder löschen. Das Diagramm muss sich beide Male sofort ändern.
+        </p>
+      </div>
+
       <!-- v5.0.2: PERFORMANCE - SCHNELLER ANMELDEN UND BLÄTTERN -->
-      <div class="settings-card" style="background: #fefce8; border-color: #fde047; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #713f12; margin-bottom: 0.5rem;">⚡ v5.0.2 - Performance: Schneller anmelden und blättern (aktuell)</p>
+      <div class="settings-card" style="background: #fefce8; border-color: #fde047;">
+        <p style="font-size: 13px; font-weight: 700; color: #713f12; margin-bottom: 0.5rem;">⚡ v5.0.2 - Performance: Schneller anmelden und blättern</p>
         <p style="font-size: 12px; color: #854d0e; line-height: 1.6; margin: 0;">
           <strong>Anmelden und Monat wechseln:</strong> Die App steht dabei rund 60 % kürzer. Bisher hat sie jedes Mal bis zu zwölf Diagramme gezeichnet, die gerade gar nicht zu sehen waren. Jetzt zeichnet sie Diagramme erst, wenn du den Tab Fixkosten oder Sparkonten öffnest.<br>
           <strong>Start:</strong> Je nach Datenmenge 10 bis 30 % schneller bedienbar. Diagramm-Bibliothek und Release Notes werden erst danach geladen.<br>
