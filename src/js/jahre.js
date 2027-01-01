@@ -87,7 +87,6 @@ function jahrHinweisZeigen() {
 
 // ---- ANLEGEN ----
 let jahrZielMonat = 0;
-function planHatBetraege(y) { return MONTHS.some((_, m) => Object.keys(planMonat(y, m).posten).length > 0); }
 // Beträge eines Monats für einen anderen: nur Posten, die dort gelten (v4.25.0). Galt im Quellmonat ein anderer Posten mit demselben Namen
 // (z. B. je Monat neu angelegt), kommt der Betrag von dort.
 function postenUebernahme(quelleJ, quelleM, zielJ, zielM) {
@@ -130,14 +129,16 @@ function openJahrModal(jahr, monat) {
   document.getElementById('jahrModal').classList.add('active');
 }
 function closeJahrModal() { document.getElementById('jahrModal').classList.remove('active'); }
-// Anderes Zieljahr: als Vorlage das nächste frühere Jahr mit Werten vorschlagen, sonst das nächste spätere
+// Anderes Zieljahr: Alle Jahre stehen als Vorlage zur Wahl (v5.1.4). Vorgeschlagen wird das nächste frühere, in dem es etwas zu übernehmen gibt,
+// sonst das nächste spätere. Gibt es nirgends etwas, das nächste Jahr davor, damit der Grund dabeisteht.
 function jahrNeuGewaehlt() {
   const ziel = parseInt(document.getElementById('jahrNeu').value), feld = document.getElementById('jahrQuelle');
-  const quellen = jahreListe().filter(y => planHatBetraege(y) || ['fixkosten', 'sparkonten'].some(k => einzelEintraege(k, y, ziel).length));
+  const jahre = jahreListe(), mitWerten = jahre.filter(y => { const v = jahrVorschau(y, ziel); return v.betraege || v.einkommen.length || v.einzeln.length; });
+  const naechstes = liste => liste.filter(y => y < ziel).pop() || liste[0];
   feld.innerHTML = '';
-  quellen.forEach(y => feld.add(new Option('Werte aus ' + y + ' übernehmen', y)));
+  jahre.forEach(y => feld.add(new Option(mitWerten.includes(y) ? 'Werte aus ' + y + ' übernehmen' : y + ' (nichts zu übernehmen)', y)));
   feld.add(new Option('Leer beginnen', ''));
-  feld.value = quellen.filter(y => y < ziel).pop() || quellen[0] || '';
+  feld.value = naechstes(mitWerten) || naechstes(jahre);
   jahrVorschauZeigen();
 }
 function jahrVorschauZeigen() {
@@ -145,8 +146,10 @@ function jahrVorschauZeigen() {
   const text = (id, t) => { document.getElementById(id).textContent = t; }, zeige = (id, an) => { document.getElementById(id).style.display = an ? 'flex' : 'none'; };
   const v = quelle ? jahrVorschau(quelle, ziel) : null, liste = [...new Set(v ? v.einzeln : [])];
   const reihen = ['fixkosten', 'sparkonten'].reduce((n, k) => n + serienVorlage(k, ziel).length, 0), standard = getStandardInfo(ziel).value;
-  text('jahrInfoWerte', v
-    ? (v.betraege ? v.betraege + (v.betraege === 1 ? ' Betrag wird' : ' Beträge werden') + ' übernommen, jeder in denselben Monat.' : 'Keine Beträge zu übernehmen.') + (v.fehlen.size ? ' Nicht dabei, weil sie ' + ziel + ' nicht gelten: ' + [...v.fehlen].join(', ') + '.' : '')
+  const ohneBetraege = v && !v.betraege && !v.fehlen.size;
+  text('jahrInfoWerte', ohneBetraege
+    ? 'In der Budgetplanung ' + quelle + ' stehen keine Beträge' + (v.einkommen.length || liste.length ? '. Übernehmen kannst du, was unten zum Ankreuzen steht.' : ', deshalb gibt es nichts zu übernehmen.')
+    : v ? (v.betraege ? v.betraege + (v.betraege === 1 ? ' Betrag wird' : ' Beträge werden') + ' übernommen, jeder in denselben Monat.' : 'Keine Beträge zu übernehmen.') + (v.fehlen.size ? ' Nicht dabei, weil sie ' + ziel + ' nicht gelten: ' + [...v.fehlen].join(', ') + '.' : '')
     : 'Alle zwölf Monate beginnen ohne Beträge.');
   text('jahrInfoReihen', 'Von selbst gelten: ' + (reihen ? reihen + (reihen === 1 ? ' Eintrag' : ' Einträge') + ' aus Fixkosten und Sparkonten' : 'keine Fixkosten oder Sparkonten') + ', ' + (standard ? 'Einkommen ' + formatNum(standard) + ' € im Monat.' : 'noch kein Standard-Einkommen.'));
   zeige('jahrEinkommenZeile', v && v.einkommen.length);

@@ -132,7 +132,7 @@ const zahlen = jahre => {
       const b = await geraet('Neujahr', { datum: '2028-02-01T09:00:00' }); assert.deepEqual(await b.ev(() => [currentYear, currentMonth]), [2027, 1]); await b.p.click('#jahrHinweis button'); await b.p.click('#jahrAnlegenKnopf');
       assert.deepEqual(await b.ev(() => [currentYear, currentMonth, document.getElementById('jahrHinweis').style.display]), [2028, 1, 'none']);
       await b.ev(() => { currentYear = 2025; document.getElementById('newUserName').value = 'Neu'; createUser(); }); assert.deepEqual([await b.jahre(), await b.ev(() => currentYear)], [[2028], 2028]);
-      await b.ev(() => openJahrModal()); assert.deepEqual(await b.ev(() => [...document.getElementById('jahrQuelle').options].map(o => o.text)), ['Leer beginnen']); await b.p.click('#jahrAnlegenKnopf'); await b.ev(() => flushPendingSave()); assert.deepEqual(await b.jahre(), [2028, 2029]);
+      await b.ev(() => openJahrModal()); assert.deepEqual(await b.ev(() => [...document.getElementById('jahrQuelle').options].map(o => o.text)), ['2028 (nichts zu übernehmen)', 'Leer beginnen']); await b.p.click('#jahrAnlegenKnopf'); await b.ev(() => flushPendingSave()); assert.deepEqual(await b.jahre(), [2028, 2029]);
       await b.an(); assert.deepEqual(await b.jahre(), [2024, 2025, 2026, 2027, 2028]);
       ok('Neues Kalenderjahr wird angeboten, neuer Benutzer beginnt mit dem laufenden Jahr, Benutzer haben eigene Jahre');
     },
@@ -189,8 +189,8 @@ const zahlen = jahre => {
       // Verschieden angelegt: Rückfrage, beide Stände bleiben
       mac.offline = iphone.offline = true; await mac.anlegen(2030, 2029); await iphone.anlegen(2030, '');
       mac.offline = iphone.offline = false; await mac.sichern(); const c1 = JSON.stringify(cloud); await iphone.zurueck(); await iphone.sichern();
-      assert.equal(await zustand(iphone), 'conflict'); assert.equal(JSON.stringify(cloud), c1); assert.ok(await iphone.p.isVisible('#cloudSyncBanner')); assert.ok(await iphone.ev(() => jahreListe().includes(2030) && !planHatBetraege(2030)));
-      await iphone.ev(() => cloudDownloadStart()); await Promise.all([iphone.p.waitForNavigation(), iphone.p.click('#cloudConfirmOk')]); await iphone.p.waitForTimeout(700); await iphone.an(); assert.ok(await iphone.ev(() => planHatBetraege(2030)));
+      assert.equal(await zustand(iphone), 'conflict'); assert.equal(JSON.stringify(cloud), c1); assert.ok(await iphone.p.isVisible('#cloudSyncBanner')); assert.ok(await iphone.ev(() => jahreListe().includes(2030) && !MONTHS.some((_, m) => Object.keys(planMonat(2030, m).posten).length)));
+      await iphone.ev(() => cloudDownloadStart()); await Promise.all([iphone.p.waitForNavigation(), iphone.p.click('#cloudConfirmOk')]); await iphone.p.waitForTimeout(700); await iphone.an(); assert.ok(await iphone.ev(() => MONTHS.some((_, m) => Object.keys(planMonat(2030, m).posten).length)));
       // Mac entfernt das Jahr, das am iPhone gerade offen ist
       await iphone.ev(() => { document.getElementById('yearSelect4a').value = 2030; switchYear(); }); await mac.entfernen(2030); await mac.sichern(); await iphone.zurueck(); await kommt(iphone, 2030, false);
       assert.deepEqual(await iphone.ev(() => [currentYear, document.getElementById('yearSelect4a').value]), [2029, '2029']);
