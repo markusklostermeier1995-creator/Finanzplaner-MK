@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.1.3 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.1.5 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -188,7 +188,7 @@
     </div>
   </div>
 
-  <!-- v5.1.3: Deine Jahre (öffnen, anlegen, entfernen), über die Jahreszahl -->
+  <!-- v5.1.3: Deine Jahre (öffnen, entfernen), über die Jahreszahl. Angelegt wird über den Hauptknopf (v5.1.5) -->
   <div class="modal" id="jahrePop" style="z-index: 99996;" onclick="if (event.target === this) closeJahrePop()">
     <div class="modal-content" style="max-width: 400px; width: 92%;" role="dialog" aria-labelledby="jahrePopTitel">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -197,7 +197,6 @@
       </div>
       <p class="schritt-hint" style="margin: 0 0 0.75rem 0;">Tippe auf ein Jahr, um es zu öffnen.</p>
       <div id="jahreListe"></div>
-      <button type="button" class="jahr-neu-knopf" style="margin: 0.75rem 0 0 0;" onclick="closeJahrePop(); openJahrModal()">+ Neues Jahr anlegen</button>
     </div>
   </div>
 
@@ -388,7 +387,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.1.3</div>
+        <div class="version">v5.1.5</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>

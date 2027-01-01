@@ -119,7 +119,8 @@ const essen = { profil: '1', datum: '2027-01-02', betrag: 12.5, art: 'ausgabe', 
     ok('Löschen und Ändern gleichzeitig: die spätere Handlung gilt auf beiden Geräten');
 
     // 5. Automatisch: 3 Sekunden nach der Buchung in der Cloud; Automatik aus: nur auf Knopfdruck
-    await mac.anlegen({ betrag: 5 }); await mac.p.waitForFunction(() => !buchungenWarten(), null, { timeout: 8000 }); assert.deepEqual(liegt(), [5, 10, 20]);
+    await mac.anlegen({ betrag: 5 }); await mac.p.waitForFunction(() => !buchungenWarten() && !buchungenLaeuft, null, { timeout: 8000 });   // ein laufender Abgleich nähme die nächste Buchung noch mit
+    assert.deepEqual(liegt(), [5, 10, 20]);
     await mac.p.evaluate(() => cloudSetAuto(false)); await mac.anlegen({ betrag: 6 }); await mac.zurueck(); await mac.p.waitForTimeout(500); assert.deepEqual(liegt(), [5, 10, 20]);
     await mac.hochladen(); assert.deepEqual(liegt(), [5, 6, 10, 20]);
     await iphone.abgleich(); await iphone.anlegen({ betrag: 7 }); await iphone.abgleich();
