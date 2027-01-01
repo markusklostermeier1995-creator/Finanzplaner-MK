@@ -165,12 +165,12 @@ const zahlen = jahre => {
     // Entfernen mit Rückfrage, Buchungen schützen das Jahr
     async entfernen() {
       const g = await geraet('Entfernen'), { ev, p } = g; await g.anlegen(2028, 2027);
-      await ev(() => goSection('settings')); await p.click('[aria-label="2028 entfernen"]'); assert.match(await p.textContent('#cloudConfirmBody'), /69 Beträge/); await p.click('#cloudConfirmModal button:text("Abbrechen")'); assert.ok((await g.jahre()).includes(2028));
+      await ev(() => openJahrModal()); await p.click('[aria-label="2028 entfernen"]'); assert.match(await p.textContent('#cloudConfirmBody'), /69 Beträge/); await p.click('#cloudConfirmModal button:text("Abbrechen")'); assert.ok((await g.jahre()).includes(2028));
       await p.click('[aria-label="2028 entfernen"]'); await p.click('#cloudConfirmOk'); assert.deepEqual([await g.jahre(), await ev(() => currentYear), await p.locator('.jahr-zeile').count()], [[2024, 2025, 2026, 2027], 2027, 4]);
       await ev(() => flushPendingSave()); await p.reload(); await g.an(); assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027]);
       await g.anlegen(2028, ''); assert.equal(await ev(() => Object.keys(allData.users[1].plan).filter(k => k.startsWith('2028')).length), 0); await g.entfernen(2028);
       await ev(() => buchungAnlegen({ profil: '1', datum: '2026-04-02', betrag: 5, art: 'ausgabe', ziel: { art: 'posten', id: 'k2-0' } })); await ev(() => jahrEntfernenFragen(2026)); assert.ok(!await p.isVisible('#cloudConfirmModal')); assert.ok((await g.jahre()).includes(2026));
-      for (const y of [2024, 2025, 2027]) await g.entfernen(y); await ev(() => jahreKarteZeigen()); assert.deepEqual([await g.jahre(), await p.locator('.jahr-zeile button').count()], [[2026], 0]);
+      for (const y of [2024, 2025, 2027]) await g.entfernen(y); await ev(() => openJahrModal()); assert.deepEqual([await g.jahre(), await p.locator('.jahr-zeile button').count()], [[2026], 0]);
       ok('Entfernen: nur nach Rückfrage, auch nach Neustart weg, neu anlegbar, geschützt mit Buchungen, das letzte Jahr bleibt');
     },
     // Zwei Geräte und ohne Internet

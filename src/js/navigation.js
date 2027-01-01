@@ -265,7 +265,6 @@ function switchTab(i) {
   if (i === 4) {
     ensureReleaseNotes();   // v4.20.1: Release Notes erst beim ersten Oeffnen aufbauen
   }
-  if (i === 6) jahreKarteZeigen();
   if (i === 7) {
     renderSzenarien();      // v4.26.0: Budget-Schnellrechner
   }

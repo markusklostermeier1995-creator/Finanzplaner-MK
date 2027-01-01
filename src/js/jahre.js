@@ -117,6 +117,7 @@ function openJahrModal(jahr, monat) {
   wahl.value = jahr;
   document.getElementById('jahrMitEinkommen').checked = document.getElementById('jahrMitEinzelnen').checked = false;
   jahrNeuGewaehlt();
+  jahreListeZeigen();
   document.getElementById('jahrModal').classList.add('active');
 }
 function closeJahrModal() { document.getElementById('jahrModal').classList.remove('active'); }
@@ -184,10 +185,10 @@ function jahrNeuZeichnen() {
   saveAllData();
   jahrAnzeigePruefen();
   updateYearDisplay();
-  renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary(); jahreKarteZeigen();
+  renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary();
 }
 
-// ---- ÜBERSICHT UND ENTFERNEN (Einstellungen) ----
+// ---- ÜBERSICHT UND ENTFERNEN (im Fenster "Jahr anlegen", bis 5.1.1 in den Einstellungen) ----
 function jahrInhaltText(y) {
   const u = allData.users[currentUser], teile = [];
   const betraege = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).posten).length, 0);
@@ -196,17 +197,16 @@ function jahrInhaltText(y) {
   if (eintraege) teile.push(eintraege + ' Fixkosten/Sparkonten');
   return teile.join(', ') || 'noch leer';
 }
-function jahreKarteZeigen() {
-  const host = document.getElementById('jahreListe'), jahre = jahreListe();
-  document.getElementById('jahreKarte').style.display = jahre.length ? 'block' : 'none';
-  host.innerHTML = jahre.map(y => '<div class="jahr-zeile"><span><strong>' + y + '</strong> · ' + jahrInhaltText(y) + '</span>'
+function jahreListeZeigen() {
+  const jahre = jahreListe();
+  document.getElementById('jahreListe').innerHTML = jahre.map(y => '<div class="jahr-zeile"><span><strong>' + y + '</strong> · ' + jahrInhaltText(y) + '</span>'
     + (jahre.length > 1 ? '<button type="button" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
 }
 function jahrEntfernenFragen(y) {
   const n = jahrBuchungen(y);
   if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
   openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und das Einkommen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
-    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
+    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); if (document.getElementById('jahrModal').classList.contains('active')) openJahrModal(); showSuccessMessage('✅ ' + y + ' entfernt'); });
 }
 // Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen
 function jahrEntfernen(y) {
@@ -222,5 +222,6 @@ function jahrEntfernen(y) {
   u.jahre = Object.assign({}, u.jahre, { [y]: false });
   jahreGesehen[currentUser].delete(y);
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeJahrModal(); });
+// Ist die Rückfrage zum Entfernen offen, schließt Escape nur diese (capture: vor deren eigenem Schließen)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('cloudConfirmModal').classList.contains('active')) closeJahrModal(); }, true);
 
