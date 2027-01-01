@@ -59,7 +59,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
-      kopie.querySelectorAll('[id*="ChartLegend"], #jahrHinweis, #jahreKarte, #yearSelect4a option, #yearFixkostenSelect option, #yearSparkontenSelect option').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
+      kopie.querySelectorAll('[id*="ChartLegend"], #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a option, #yearFixkostenSelect option, #yearSparkontenSelect option').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
       return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
     const aktionen = {

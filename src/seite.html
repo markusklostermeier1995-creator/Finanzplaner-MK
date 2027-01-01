@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.1.0 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.1.1 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -375,7 +375,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.1.0</div>
+        <div class="version">v5.1.1</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -443,6 +443,8 @@
         <select id="yearSelect4a" onchange="switchYear()" class="period-select period-year" aria-label="Jahr"></select>
         <button type="button" class="period-arrow" onclick="stepMonth(1)" aria-label="Nächster Monat">&#8250;</button>
       </div>
+      <!-- v5.1.1: eigener Knopf statt Eintrag in der Jahresauswahl, ebenso unter Fixkosten und Sparkonten -->
+      <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
       <!-- v5.1.0: Erinnerung, wenn es das laufende Kalenderjahr noch nicht gibt -->
       <div id="jahrHinweis" class="empty-hint" style="display: none;"></div>
@@ -483,6 +485,7 @@
         <label class="settings-label">Jahr auswählen:</label>
         <select id="yearFixkostenSelect" onchange="updateYearFixkosten()" style="margin-bottom: 0;"></select>
       </div>
+      <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
       <!-- v4.22.0.2: "Aus vorherigem Jahr" entfernt (Serienmodell fuellt Folgejahre automatisch) -->
       <div class="settings-card" style="display: flex; gap: 1rem;">
@@ -651,6 +654,7 @@
         <label class="settings-label">Jahr auswählen:</label>
         <select id="yearSparkontenSelect" onchange="updateYearSparkonten()" style="margin-bottom: 0;"></select>
       </div>
+      <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
       <!-- v4.0.9.5 COPY + DELETE BUTTONS (SIDE BY SIDE) -->
       <div class="settings-card" style="display: flex; gap: 1rem;">

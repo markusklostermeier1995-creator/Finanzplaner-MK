@@ -46,11 +46,10 @@ function jahreFesthalten() {
 }
 
 const JAHR_FELDER = ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect'];
-function fuelleJahre(select, mitNeu) {
+function fuelleJahre(select) {
   if (!select) return;
   select.innerHTML = '';
   jahreListe().forEach(y => select.add(new Option(y, y)));
-  if (mitNeu) select.add(new Option('➕ Jahr anlegen …', 'neu'));
   select.value = currentYear;
 }
 // Nach Anmelden, Laden, Anlegen und Entfernen: gibt es das angezeigte Jahr nicht, zum letzten davor wechseln (sonst zum ersten)
@@ -58,19 +57,16 @@ function jahrAnzeigePruefen() {
   const jahre = jahreListe();
   if (!jahre.length) return;
   if (!jahre.includes(currentYear)) currentYear = jahre.filter(y => y < currentYear).pop() || jahre[0];
-  JAHR_FELDER.forEach(id => fuelleJahre(document.getElementById(id), true));
+  JAHR_FELDER.forEach(id => fuelleJahre(document.getElementById(id)));
   document.getElementById('monthSelect4a').value = currentMonth;
   inputsDirty = true;
 }
-// Auswahl in einem Jahresfeld. false = "Jahr anlegen" gewählt, dann bleibt das bisherige Jahr stehen
+// Auswahl in einem Jahresfeld gilt für alle drei Ansichten
 function jahrGewaehlt(id) {
-  const select = document.getElementById(id);
-  if (select.value === 'neu') { select.value = currentYear; openJahrModal(); return false; }
-  currentYear = parseInt(select.value);
+  currentYear = parseInt(document.getElementById(id).value);
   JAHR_FELDER.forEach(f => { document.getElementById(f).value = currentYear; });
   inputsDirty = true;   // sonst stünden in der Budgetplanung noch die Beträge des vorigen Jahres und würden im neuen gespeichert
   updateYearDisplay();
-  return true;
 }
 // Im neuen Kalenderjahr daran erinnern, solange es noch nicht angelegt ist
 function jahrHinweisZeigen() {
