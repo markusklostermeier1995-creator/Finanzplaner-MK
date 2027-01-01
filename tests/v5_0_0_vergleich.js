@@ -68,7 +68,7 @@ function anzeige(jahre) {
       rechner: (b => { const t = szTotals(b.income, b.lines); return [t.income, t.aus.toFixed(2), t.spar.toFixed(2), t.quote, b.lines.length]; })(szBasisFromMonth(y, m))
     };
   }
-  aus.szenario = szList().map(s => { const t = szTotals(s.income, s.lines); const d = document.createElement('div'); d.innerHTML = szEditorHtml(s); return [t, d.textContent.replace(/\s+/g, ' ')]; });
+  aus.szenario = szList().map(s => { const t = szTotals(s.income, s.lines); const d = document.createElement('div'); d.innerHTML = szEditorHtml(s); return [t, d.textContent.replace(/\s+/g, ' ').replace('Einkommen', 'Einnahmen')]; });   // heißt seit 5.2.0 Einnahmen
   aus.namen = kats.map(k => [k.name, k.tag, k.posten.map(p => p.name + postenRangeText(p))]);
   return aus;
 }
@@ -97,7 +97,7 @@ function schritt([art, a, b, c, d, n]) {
     case 4: if (kat) { openPostenModal(kat.id); set('postenModalName', b % 3 ? 'Posten neu ' + n : 'Monatlich'); postenScopePreset(['month', 'year', 'from'][b % 3]); savePostenFromModal(); } return 'Posten neu';
     case 5: if (pp) { deletePosten(kat.id, pp.id); set('postenDeleteScope', ['month', 'year', 'from', 'all'][d % 4]); confirmDeletePosten(); } return 'Posten löschen';
     case 6: budgetCopyPending = { sourceMonth: a % 12, sourceYear: 2025 + b % 3, copyIncome: !!(d % 2) }; performBudgetCopy(); return 'Monat kopieren';
-    case 7: set('monthlyIncome', a % 3 ? 1000 + b : ''); setMonthlyIncome(); return 'Einkommen Monat';
+    case 7: set('monthlyIncome', a % 3 ? 1000 + b : ''); window.setMonthlyIncome ? setMonthlyIncome() : einnahmeGeaendert(document.getElementById('monthlyIncome')); return 'Einkommen Monat';
     case 8: set('standardGehaltInput', 2000 + a); saveStandardGehaltInline(); return 'Standard';
     case 9: serieDialog(-1); return kind + ' neu';
     case 10: if (liste.length) serieDialog(a % liste.length); return kind + ' ändern';

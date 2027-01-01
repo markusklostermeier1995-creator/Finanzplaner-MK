@@ -27,7 +27,7 @@ const zahlen = jahre => {
 };
 
 (async () => {
-  assert.equal(bauen(), neu, 'bitte "node bauen.js" ausführen'); assert.ok(neu.includes('const DATA_FORMAT = 3;'));
+  assert.equal(bauen(), neu, 'bitte "node bauen.js" ausführen'); assert.ok(neu.includes('const DATA_FORMAT = 4;'));
   let served = neu, netz = true, n = 0;
   const srv = http.createServer((q, r) => {
     if (!netz) return q.socket.destroy();
@@ -38,7 +38,7 @@ const zahlen = jahre => {
   const stempel = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++n)).toISOString();
   const cloud = { data: null, updated_at: stempel() };
   // Ein Gerät; mitCloud: schon einmal mit der Cloud abgeglichen
-  async function geraet(name, { ort = '/', mitCloud, daten = stand, datum } = {}) {
+  async function geraet(name, { ort = '/', mitCloud, angemeldet, daten = stand, datum } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' }), g = { name, offline: false };
     await ctx.route(u => !u.href.startsWith(basis), r => {
       const q = r.request(), u = new URL(q.url());
@@ -60,7 +60,7 @@ const zahlen = jahre => {
     p.on('pageerror', e => fehler.push(name + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load|MIME/.test(m.text())) fehler.push(name + ': ' + m.text()); });
     p.on('dialog', d => { fehler.push(name + ': Dialog ' + d.message()); d.accept(); });
     await p.goto(basis + ort);
-    await p.evaluate(([d, t]) => { clearTimeout(saveTimeout); savePending = false; localStorage.clear(); localStorage.setItem('haushaltsbuch_multiuser', d); if (t) localStorage.setItem('gp_cloud_session', JSON.stringify({ access_token: t, refresh_token: 'r', expires_at: 9999999999, email: 'test@example.com' })); }, [JSON.stringify(daten), mitCloud ? token : '']);
+    await p.evaluate(([d, t]) => { clearTimeout(saveTimeout); savePending = false; localStorage.clear(); localStorage.setItem('haushaltsbuch_multiuser', d); if (t) localStorage.setItem('gp_cloud_session', JSON.stringify({ access_token: t, refresh_token: 'r', expires_at: 9999999999, email: 'test@example.com' })); }, [JSON.stringify(daten), mitCloud || angemeldet ? token : '']);
     await p.reload();
     if (mitCloud) {
       if (!cloud.data) cloud.data = jsonb({ dataFormat: 3, data: await p.evaluate(() => allData) });
@@ -196,11 +196,11 @@ const zahlen = jahre => {
       assert.deepEqual(await iphone.ev(() => [currentYear, document.getElementById('yearSelect4a').value]), [2029, '2029']);
       ok('Zwei Geräte: gleiches Jahr gleichzeitig offline ohne Konflikt, verschieden angelegt mit Rückfrage, entferntes Jahr verschwindet sauber');
 
-      // 5.0.2.1 daneben: ändert etwas und lässt die Jahre stehen
-      const altes = await geraet('5.0.2.1', { ort: '/alt/', mitCloud: true }); await altes.ev(() => { allData.users[1].plan['2024-01'].posten['k1-0'] = 55; saveAllData(); }); await altes.sichern();
-      await mac.p.waitForTimeout(2100); await mac.ev(() => document.activeElement.blur()); await mac.zurueck(); await mac.p.waitForFunction(() => typeof allData !== 'undefined' && planBetrag && currentUser && planBetrag(2024, 0, 'k1-0') === 55, null, { timeout: 8000 });
-      assert.deepEqual((await mac.jahre()).slice(-2), [2028, 2029]); assert.deepEqual(await mac.ev(() => allData.users[1].jahre), { 2028: true, 2029: true, 2030: false });
-      ok('5.0.2.1 auf dem anderen Gerät: Abgleich läuft weiter, angelegte und entfernte Jahre bleiben so');
+      // 5.0.2.1 daneben: pausiert seit dem Pflicht-Update 5.2.0 und überschreibt nichts
+      const altes = await geraet('5.0.2.1', { ort: '/alt/', angemeldet: true }); const c2 = JSON.stringify(cloud);
+      await altes.an(); await altes.ev(() => { allData.users[1].plan['2024-01'].posten['k1-0'] = 55; saveAllData(); }); await altes.sichern(); await altes.ev(() => cloudDownloadStart());
+      assert.equal(await zustand(altes), 'outdated'); assert.equal(JSON.stringify(cloud), c2); assert.ok(!await altes.p.isVisible('#cloudConfirmOk'));
+      ok('5.0.2.1 auf dem anderen Gerät: Abgleich pausiert mit "Update nötig", die Cloud bleibt unverändert');
     },
     // Update über "Installieren", danach ohne Internet starten und ein Jahr anlegen
     async update() {
@@ -208,7 +208,7 @@ const zahlen = jahre => {
       await p.waitForFunction(() => /^✓/.test(document.getElementById('appOfflineStatus').textContent)); const vorher = await ev(k => { writeAllDataNow(); return localStorage.getItem(k); }, KEY);
       served = neu; await ev(() => checkForAppUpdate(false)); await p.click('#appUpdateBannerBtn'); await Promise.all([p.waitForEvent('load'), p.click('#cloudConfirmOk')]);
       await p.waitForFunction(() => /^✓/.test(document.getElementById('appOfflineStatus').textContent)); await p.waitForTimeout(600);
-      netz = false; await p.reload(); assert.match(await p.title(), /v5\.1\.\d/); assert.equal(await ev(k => localStorage.getItem(k), KEY), vorher);
+      netz = false; await p.reload(); assert.match(await p.title(), /v5\.\d\.\d/); assert.equal(await ev(k => localStorage.getItem(k), KEY), vorher);
       await g.an(); await g.anlegen(2028, 2027); await ev(() => flushPendingSave()); await p.reload(); await g.an(); assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027, 2028]); netz = true;
       ok('Update von 5.0.2.1 installiert, Daten gleich, ohne Internet gestartet und ein Jahr angelegt');
     }

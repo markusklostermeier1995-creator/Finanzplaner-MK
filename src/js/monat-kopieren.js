@@ -81,7 +81,8 @@ function performBudgetCopy() {
   const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
   const posten = postenUebernahme(sourceYear, sourceMonth, currentYear, currentMonth);
-  const einkommen = copyIncome ? monatsEinnahme(sourceYear, sourceMonth) : monatsEinnahme(currentYear, currentMonth);   // v4.22.0
+  const [qJ, qM] = copyIncome ? [sourceYear, sourceMonth] : [currentYear, currentMonth];   // v4.22.0
+  const einkommen = gehaltAbweichend(qJ, qM) ? monatsEinnahme(qJ, qM) : null;
   planMonatAnlegen(currentYear, currentMonth).posten = posten;
   setMonatsEinnahme(currentYear, currentMonth, einkommen);
 
@@ -93,7 +94,7 @@ function performBudgetCopy() {
 
 function showDeleteWarning() {
   const monthKey = MONTHS[currentMonth];
-  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?`;
+  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?` + (Object.keys(planMonat(currentYear, currentMonth).einnahmen || {}).length ? ' Auch die Einnahmen, die du für diesen Monat eingetragen hast, werden gelöscht.' : '');
   document.getElementById('deleteMonthModal').classList.add('active');
 }
 

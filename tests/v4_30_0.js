@@ -1,5 +1,5 @@
 // Browser-Test für v4.30.0: Schutz vor zu alten Versionen. Start: node tests/v4_30_0.js [Bilderordner]
-// Nachgebauter Server und nachgebaute Cloud. "Neue App" = dieselbe Seite mit höherer Versionsnummer und DATA_FORMAT 4.
+// Nachgebauter Server und nachgebaute Cloud. "Neue App" = dieselbe Seite mit höherer Versionsnummer und DATA_FORMAT 5.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
@@ -8,8 +8,8 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const daten = JSON.parse(fs.readFileSync(path.join(__dirname, 'testdaten.json'), 'utf8')).data;
 const V = /<title>Gehaltsplaner Pro v([0-9.]+) /.exec(html)[1], NEU = V + '.9';
-const neu = html.replace(`<title>Gehaltsplaner Pro v${V} `, `<title>Gehaltsplaner Pro v${NEU} `).replace('const DATA_FORMAT = 3;', 'const DATA_FORMAT = 4;');
-assert.ok(neu.includes('const DATA_FORMAT = 4;'));
+const neu = html.replace(`<title>Gehaltsplaner Pro v${V} `, `<title>Gehaltsplaner Pro v${NEU} `).replace('const DATA_FORMAT = 4;', 'const DATA_FORMAT = 5;');
+assert.ok(neu.includes('const DATA_FORMAT = 5;'));
 // Echte 4.29.0 aus Git (Veröffentlichung, PR #3)
 const alt = execFileSync('git', ['show', 'ec80de7:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
 const shots = process.argv[2], ok = t => console.log('ok  ' + t);
@@ -77,7 +77,7 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     if (shots) await p.screenshot({ path: shots + '/normal.png' });
     await installieren(); assert.deepEqual([await version(), await betrag()], [V, 202]);
     await p.waitForTimeout(800); await p.evaluate(() => { cloudDirty = true; return cloudAutoUploadRun(); });
-    assert.deepEqual([cloudBetrag(), cloud.data.dataFormat], [202, 3]);
+    assert.deepEqual([cloudBetrag(), cloud.data.dataFormat], [202, 4]);
     ok('4.29.0 -> ' + V + ' über "Installieren", ungesicherte Änderung kommt danach an, Datenversion steht in der Cloud');
 
     // 2. Cloud ohne Angabe (von 4.29.0 gesichert) lädt weiter automatisch
@@ -89,7 +89,7 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     // 3. Cloud zu neu, auch mitten in der Prüfung: nichts lesen, nichts schreiben
     served = html; await aendern(204);
     let w = schreiben, m = await meta();
-    beimPruefen = null; fremd(4, 900);
+    beimPruefen = null; fremd(5, 900);
     await p.evaluate(() => cloudAutoUploadRun()); await state('outdated');
     await aendern(205); await zurueck(); await p.waitForTimeout(500);
     await p.evaluate(() => cloudAutoUploadRun());
@@ -113,9 +113,9 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     // 5. Datei-Export trägt die Datenversion, zu neue Datei wird abgelehnt, alte geht
     const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => exportDataJSON())]);
     const exp = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    assert.deepEqual([exp.dataFormat, testBetrag(exp.data.users[1])], [3, 205]);
+    assert.deepEqual([exp.dataFormat, testBetrag(exp.data.users[1])], [4, 205]);
     const importieren = o => p.evaluate(t => { const d = new DataTransfer(); d.items.add(new File([t], 'x.json')); const i = document.createElement('input'); i.type = 'file'; i.files = d.files; importDataJSON(i); }, JSON.stringify(o));
-    await importieren({ app: 'x', appVersion: '5.0', dataFormat: 4, data: { anders: 1 } });
+    await importieren({ app: 'x', appVersion: '5.0', dataFormat: 5, data: { anders: 1 } });
     await p.locator('#cloudConfirmTitle:text("Update nötig")').waitFor();
     if (shots) await p.screenshot({ path: shots + '/import.png' });
     await p.evaluate(() => closeCloudConfirm()); assert.equal(await gespeichert(), 205);
@@ -136,7 +136,7 @@ const kopie = v => JSON.parse(JSON.stringify(v));
 
     // 7. Während des Hochladens wird die Cloud zu neu: Schreiben greift ins Leere
     await p.evaluate(() => cloudUploadStart()); await p.click('#cloudConfirmOk'); await state('idle');
-    await aendern(207); beimPruefen = () => fremd(5, 901);
+    await aendern(207); beimPruefen = () => fremd(6, 901);
     await p.evaluate(() => cloudAutoUploadRun()); assert.equal(cloudBetrag(), 901);
     await zurueck(); await state('outdated');
     // Abmelden räumt den Hinweis weg

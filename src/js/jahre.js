@@ -111,7 +111,7 @@ function jahrVorschau(quelle, ziel) {
       const dort = activePosten(kat, ziel, m).map(p => p.name);
       activePosten(kat, quelle, m).forEach(p => { if (planBetrag(quelle, m, p.id) && !dort.includes(p.name)) v.fehlen.add(p.name); });
     });
-    if (monatsEinnahme(quelle, m)) v.einkommen.push(name);
+    if (gehaltAbweichend(quelle, m)) v.einkommen.push(name);
   });
   ['fixkosten', 'sparkonten'].forEach(k => einzelEintraege(k, quelle, ziel).forEach(it => v.einzeln.push(it.name)));
   return v;
@@ -151,11 +151,11 @@ function jahrVorschauZeigen() {
     ? 'In der Budgetplanung ' + quelle + ' stehen keine Beträge' + (v.einkommen.length || liste.length ? '. Übernehmen kannst du, was unten zum Ankreuzen steht.' : ', deshalb gibt es nichts zu übernehmen.')
     : v ? (v.betraege ? v.betraege + (v.betraege === 1 ? ' Betrag wird' : ' Beträge werden') + ' übernommen, jeder in denselben Monat.' : 'Keine Beträge zu übernehmen.') + (v.fehlen.size ? ' Nicht dabei, weil sie ' + ziel + ' nicht gelten: ' + [...v.fehlen].join(', ') + '.' : '')
     : 'Alle zwölf Monate beginnen ohne Beträge.');
-  text('jahrInfoReihen', 'Von selbst gelten: ' + (reihen ? reihen + (reihen === 1 ? ' Eintrag' : ' Einträge') + ' aus Fixkosten und Sparkonten' : 'keine Fixkosten oder Sparkonten') + ', ' + (standard ? 'Einkommen ' + formatNum(standard) + ' € im Monat.' : 'noch kein Standard-Einkommen.'));
+  text('jahrInfoReihen', 'Von selbst gelten: ' + (reihen ? reihen + (reihen === 1 ? ' Eintrag' : ' Einträge') + ' aus Fixkosten und Sparkonten' : 'keine Fixkosten oder Sparkonten') + ', ' + (standard ? 'Gehalt ' + formatNum(standard) + ' € im Monat.' : 'noch kein Standard-Gehalt.'));
   zeige('jahrEinkommenZeile', v && v.einkommen.length);
   zeige('jahrEinzelnZeile', liste.length);
   if (v) {
-    text('jahrEinkommenText', 'Auch abweichendes Einkommen: ' + v.einkommen.join(', '));
+    text('jahrEinkommenText', 'Auch abweichendes Gehalt: ' + v.einkommen.join(', '));
     text('jahrEinzelnText', 'Auch Fixkosten und Sparkonten, die nur für ' + quelle + ' eingetragen sind: ' + liste.join(', '));
   }
   text('jahrAnlegenKnopf', ziel + ' anlegen');
@@ -176,10 +176,10 @@ function jahrAnlegen(ziel, quelle, mitEinkommen, mitEinzelnen) {
     }));
   });
   if (quelle) MONTHS.forEach((_, m) => {
-    const posten = postenUebernahme(quelle, m, ziel, m), einnahmen = mitEinkommen && planMonat(quelle, m).einnahmen;
+    const posten = postenUebernahme(quelle, m, ziel, m), gehalt = mitEinkommen && gehaltAbweichend(quelle, m);   // v5.2.0: Zinsen, Dividenden und andere Erträge sind nicht planbar und bleiben im alten Jahr
     betraege += Object.keys(posten).length;
     if (Object.keys(posten).length) planMonatAnlegen(ziel, m).posten = posten;
-    if (einnahmen) planMonatAnlegen(ziel, m).einnahmen = Object.assign({}, einnahmen);
+    if (gehalt) setMonatsEinnahme(ziel, m, monatsEinnahme(quelle, m));
   });
   u.jahre = Object.assign({}, u.jahre, { [ziel]: true });
   return betraege;
@@ -207,7 +207,9 @@ function jahrInhaltText(y) {
   const u = allData.users[currentUser], teile = [];
   const betraege = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).posten).length, 0);
   const eintraege = ['fixkosten', 'sparkonten'].reduce((n, k) => n + ((u[k] || {})[y] || serienVorlage(k, y)).length, 0);
+  const einnahmen = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).einnahmen || {}).length, 0);   // v5.2.0
   if (betraege) teile.push(betraege + (betraege === 1 ? ' Betrag' : ' Beträge'));
+  if (einnahmen) teile.push(einnahmen + (einnahmen === 1 ? ' Einnahme' : ' Einnahmen'));
   if (eintraege) teile.push(eintraege + ' Fixkosten/Sparkonten');
   return teile.join(', ') || 'noch leer';
 }
@@ -219,7 +221,7 @@ function jahreListeZeigen() {
 function jahrEntfernenFragen(y) {
   const n = jahrBuchungen(y);
   if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
-  openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und das Einkommen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
+  openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und die Einnahmen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
     y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
 }
 // Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen

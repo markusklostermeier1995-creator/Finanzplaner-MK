@@ -3,8 +3,8 @@ function getStandardInfo(year) {
   const u = allData.users[currentUser];
   const ms = {};
   Object.keys(u.einnahmenStandard || {}).forEach(y => { ms[y] = u.einnahmenStandard[y][EINNAHME_GEHALT]; });
-  if (ms[year] > 0) return { value: ms[year], from: year, legacy: false };
-  const earlier = Object.keys(ms).map(Number).filter(y => y < year && ms[y] > 0).sort((a, b) => b - a);
+  if (ms[year] >= 0) return { value: ms[year], from: year, legacy: false };
+  const earlier = Object.keys(ms).map(Number).filter(y => y < year && ms[y] >= 0).sort((a, b) => b - a);
   if (earlier.length) return { value: ms[earlier[0]], from: earlier[0], legacy: false };
   if (u.income > 0) return { value: u.income, from: null, legacy: true };
   return { value: 0, from: null, legacy: false };
@@ -14,7 +14,7 @@ function getMonthlyStandard() {
 }
 
 function getMonthIncome() {
-  return monatsEinnahme(currentYear, currentMonth) || getMonthlyStandard();
+  return monatsEinnahmen(currentYear, currentMonth);
 }
 
 
@@ -88,33 +88,50 @@ function getSparkontenTotal() {
 }
 
 // ✨ NEW v3.8: Sync input data to Fixkosten as standard expenses
-function setMonthlyIncome() {
-  const monthKey = MONTHS[currentMonth];
-  const income = parseFloat(document.getElementById('monthlyIncome').value);
-  let msg;
-  if (income && income > 0) {
-    setMonatsEinnahme(currentYear, currentMonth, income);
-    msg = `Einkommen ${monthKey} ${currentYear}: ${income.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (abweichend)`;
-  } else {
-    setMonatsEinnahme(currentYear, currentMonth, 0);
-    msg = `${monthKey} ${currentYear} nutzt wieder den Standard`;
-  }
-  saveAllData();      // v4.19.0.1: sofort speichern
-  updateSummary();
-  closeIncomeModal();
-  showSuccessMessage(msg);  // v4.19.0.1: Meldung statt alert()
+// v5.2.0: Einnahmen-Fenster. Ein Feld je Posten, gespeichert wird beim Verlassen des Felds wie in der Budgetplanung.
+const einnahmeFeldId = id => id === EINNAHME_GEHALT ? 'monthlyIncome' : 'einnahme_' + id;
+const einnahmeFeldWert = id => monatsEinnahme(currentYear, currentMonth, id) || (id === EINNAHME_GEHALT && gehaltAbweichend(currentYear, currentMonth) ? 0 : '');
+function renderEinnahmen() {
+  document.getElementById('einnahmenListe').innerHTML = einnahmenKategorien().map(kat => {
+    const einzeln = kat.posten.length === 1 && kat.posten[0].name === kat.name;   // "Gehalt > Gehalt" nicht doppelt zeigen
+    return (einzeln ? '' : '<div class="ein-kat"><span>' + esc(kat.name) + '</span><span data-ein-kat="' + esc(kat.id) + '"></span></div>')
+      + kat.posten.map(p => '<div class="ein-zeile' + (einzeln ? ' ein-haupt' : '') + '"><label for="' + esc(einnahmeFeldId(p.id)) + '">' + esc(p.name) + '</label><input type="number" inputmode="decimal" step="0.01" min="0" class="schritt-input" id="' + esc(einnahmeFeldId(p.id)) + '" data-ein="' + esc(p.id) + '" value="' + einnahmeFeldWert(p.id) + '" placeholder="0,00" onchange="einnahmeGeaendert(this)"></div>'
+        + (p.id === EINNAHME_GEHALT ? '<div class="ein-hinweis"><span id="gehaltHinweis"></span><button type="button" class="link-subtle" id="gehaltStandardKnopf" onclick="resetToStandardIncome()">Standard nutzen</button></div>' : '')).join('');
+  }).join('');
+  updateEinnahmenSummen();
 }
-
+function updateEinnahmenSummen() {
+  const gehalt = document.getElementById('monthlyIncome');
+  if (!gehalt) return;
+  const abweichend = gehaltAbweichend(currentYear, currentMonth), standard = getMonthlyStandard();
+  einnahmenKategorien().forEach(kat => {
+    const el = document.querySelector('[data-ein-kat="' + kat.id + '"]');
+    if (el) el.textContent = '€' + formatNum(kat.posten.reduce((s, p) => s + monatsEinnahme(currentYear, currentMonth, p.id), 0));
+  });
+  gehalt.placeholder = standard ? formatNum(standard) : '0,00';
+  document.getElementById('gehaltHinweis').textContent = abweichend ? 'Abweichend nur in diesem Monat.' : standard ? 'Leer = Standard gilt.' : 'Noch kein Standard festgelegt.';
+  document.getElementById('gehaltStandardKnopf').style.display = abweichend && standard ? '' : 'none';
+  document.getElementById('einnahmenSumme').textContent = '€' + formatNum(getMonthIncome());
+}
+function einnahmeGeaendert(feld) {
+  const id = feld.dataset.ein, betrag = feld.value === '' ? null : parseFloat(feld.value);
+  if (feld.validity.badInput || betrag < 0) {
+    feld.value = einnahmeFeldWert(id);
+    cloudToast('Bitte einen Betrag ab 0 eingeben, z. B. 47,80', true);
+    return;
+  }
+  setMonatsEinnahme(currentYear, currentMonth, betrag, id);
+  feld.value = einnahmeFeldWert(id);
+  saveAllData();
+  updateSummary();
+}
 function resetToStandardIncome() {
-  const monthKey = MONTHS[currentMonth];
-  const monthlyIncome = getMonthlyStandard();
   // v4.19.0.1: Abweichung entfernen (statt den Standardwert fest einzutragen), damit spaetere Aenderungen des Standards wirken
-  setMonatsEinnahme(currentYear, currentMonth, 0);
+  setMonatsEinnahme(currentYear, currentMonth, null);
   document.getElementById('monthlyIncome').value = '';
   saveAllData();
   updateSummary();
-  closeIncomeModal();
-  showSuccessMessage(`${monthKey} ${currentYear} nutzt wieder den Standard (${(monthlyIncome || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`);
+  showSuccessMessage(`${MONTHS[currentMonth]} ${currentYear} nutzt wieder den Standard (€${formatNum(getMonthlyStandard())})`);
 }
 
 function saveMonthlyStandardIncome() {

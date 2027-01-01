@@ -26,7 +26,7 @@ function szBasisFromMonth(y, m) {
   // ensureSerienForYear legt fehlende Jahreslisten an; der Schnellrechner soll echte Daten nie veraendern, also wieder entfernen
   const hadList = {}; ['fixkosten', 'sparkonten'].forEach(k => { hadList[k] = !!(u[k] && u[k][y]); });
   try {
-    const income = monatsEinnahme(y, m) || getStandardInfo(y).value;
+    const income = monatsEinnahmen(y, m);   // v5.2.0: Gehalt, Kapitalerträge und andere Erträge zusammen
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
@@ -109,7 +109,7 @@ function szEditorHtml(sz) {
     <div style="font-size: 16px; font-weight: 700;">${esc(sz.name)}</div>
     <div style="font-size: 12px; color: #9ca3af; margin: 2px 0 1rem 0;">${sz.basis ? 'Start: ' + esc(szMonthLabel(sz.basis)) + ' (Kopie, deine echten Daten bleiben unverändert)' : 'Leer gestartet'}</div>
     <div class="summary-grid" style="margin-bottom: 1rem;">
-      <div class="kpi"><div class="kpi-label">Einkommen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="szEditIncome(this.value)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
+      <div class="kpi"><div class="kpi-label">Einnahmen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="szEditIncome(this.value)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
       <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="szAus">€0</div><div class="sz-delta" id="szDeltaAus"></div></div>
       <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="szSpar">€0</div><div class="sz-delta" id="szDeltaSpar"></div></div>
       <div class="kpi"><div class="kpi-label">Sparquote</div><div class="kpi-value" id="szQuote">0%</div><div class="sz-delta" id="szDeltaQuote"></div></div>
@@ -208,8 +208,8 @@ function szNewStartChanged() {
   const month = document.getElementById('szNewStart').value === 'month';
   document.getElementById('szNewMonthRow').style.display = month ? 'flex' : 'none';
   document.getElementById('szNewHint').textContent = month
-    ? 'Einkommen, Fixkosten, Sparkonten und die Posten-Beträge dieses Monats werden als Kopie übernommen.'
-    : 'Du startest ohne Zahlen und fügst Einkommen und Zeilen selbst hinzu.';
+    ? 'Einnahmen, Fixkosten, Sparkonten und die Posten-Beträge dieses Monats werden als Kopie übernommen.'
+    : 'Du startest ohne Zahlen und fügst Einnahmen und Zeilen selbst hinzu.';
 }
 function closeSzNew() { document.getElementById('szNewModal').style.display = 'none'; szRenameId = null; }
 function saveSzNew() {

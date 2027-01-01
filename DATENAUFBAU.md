@@ -1,6 +1,6 @@
 # Datenaufbau 2 (seit v5.0.0)
 
-Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-Paket und in der Export-Datei. Der Aufbau dieser Daten steht als `format` darin (seit v5.0.0: 2). `dataFormat` daneben (im Code `DATA_FORMAT`, seit v5.0.1: 3) gilt für das Ganze aus Daten und Buchungen und steigt genau bei einem Pflicht-Update. Alle Beispiele sind erfunden.
+Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-Paket und in der Export-Datei. Der Aufbau dieser Daten steht als `format` darin (seit v5.0.0: 2). `dataFormat` daneben (im Code `DATA_FORMAT`, seit v5.2.0: 4) gilt für das Ganze aus Daten und Buchungen und steigt genau bei einem Pflicht-Update. Alle Beispiele sind erfunden.
 
 ```
 { format: 2, users: { "1": {
@@ -8,7 +8,7 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
   kategorien: [{ id: "k1", name: "Wohnen", tag: "ausgaben" | "sparen",
                  posten: [{ id: "k1-0", name: "Strom", von?, bis?, aus? }] }],
   budgetOrder: ["k1", ...],
-  plan: { "2026-01": { posten: { "k1-0": 80 }, einnahmen?: { gehalt: 3100 } } },
+  plan: { "2026-01": { posten: { "k1-0": 80 }, einnahmen?: { gehalt: 3100, zinsen: 12.5 } } },
   einnahmen: [{ id: "gehalt", name: "Gehalt" }],
   einnahmenStandard: { "2026": { gehalt: 3000 } },
   fixkosten:  { "2026": [{ id, katId, name, type: "monatsausgabe" | "jahresausgabe", betrag, bis?, scope?, von?, ov? }] },
@@ -22,11 +22,20 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 
 ## Regeln
 - Verweise laufen nur über IDs, Namen sind reine Anzeige. IDs werden nie geändert oder neu vergeben.
-- `plan` enthält nur Beträge ungleich 0. `einnahmen` im Monat ist die Abweichung vom Standard des Jahres.
+- `plan` enthält nur Beträge ungleich 0, Ausnahme: `einnahmen.gehalt: 0` (Monat ohne Gehalt).
 - Einträge einer Serie (`scope: "from"`) tragen in allen Jahren dieselbe `id`.
 - Ohne `katId` gibt es die Kategorie nicht mehr; dann steht ihr letzter Name als Text in `category` (Fixkosten, Sparkonten) oder `kat` (Szenarien).
 - `altbestand` sind Beträge, die schon vor der Umstellung unsichtbar waren (Kategorie gelöscht). Die App zeigt und rechnet sie nicht.
 - Unbekannte Felder bleiben beim Speichern erhalten.
+
+## Einnahmen (seit v5.2.0)
+- Zwei Ebenen wie bei den Ausgaben: Kategorie und Posten. `plan[Monat].einnahmen` enthält je Posten-ID einen Betrag.
+- Startaufteilung: Gehalt (`gehalt`), Kapitalerträge (`zinsen`, `dividenden`), Andere Erträge (`andere`). Sie steht als `EINNAHMEN_START` im Code. Solange in `einnahmen` nur die alte flache Liste `[{ id: "gehalt", name: "Gehalt" }]` steht, gilt sie. Nichts wird dafür umgeschrieben, sonst sähe der Abgleich auf jedem Gerät eigene Änderungen.
+- Eigene Kategorien (späterer Schritt von 5.2) stehen in `einnahmen` als `[{ id, name, posten: [{ id, name }] }]`. `einnahmenKategorien()` liest diese Form schon.
+- Nur `gehalt` hat einen Standard (`einnahmenStandard`, gilt auch für spätere Jahre). Ein Betrag im Monat ersetzt ihn, auch 0. Ein Standard von 0 heißt: ab diesem Jahr keiner.
+- Summe eines Monats: `monatsEinnahmen()` = (Gehalt des Monats oder Standard) + alle übrigen Beträge.
+- Monat kopieren und Jahr anlegen übernehmen auf Wunsch nur das Gehalt.
+- Pflicht-Update (`DATA_FORMAT` 4), weil ältere Apps nur `gehalt` zählen.
 
 ## Jahre (seit v5.1.0)
 - Ein Jahr gibt es, wenn `jahre[Jahr]` wahr ist oder etwas Eigenes darin steht: Betrag, Einkommen, eigener Fixkosten- oder Sparkonto-Eintrag, Buchung, oder ein Posten beginnt dort (`jahreListe()` in `src/js/jahre.js`). Nur übernommene Reihen zählen nicht.
@@ -60,5 +69,4 @@ Nicht Teil von `allData`, sondern einzeln gespeichert: auf dem Gerät unter `geh
 - **Anderes Konto auf dem Gerät:** Nur Buchungen vorhandener Benutzer gehen mit, der Rest bleibt als Kopie unter `gehaltsplaner_buchungen_vorher`.
 
 ## Anschlüsse für die nächsten Versionen (noch nicht gebaut)
-- **Einnahmen-Kategorien (5.2):** weitere Einträge in `einnahmen`; Standard und Monat haben schon einen Platz je Kategorie.
 - **Pockets (Vorschlag, von Markus noch nicht bestätigt):** eigene Liste mit IDs; Zuführung = Umbuchung, Zahlung = Buchung mit Verweis auf das Pocket.
