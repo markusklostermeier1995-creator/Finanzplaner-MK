@@ -23,7 +23,7 @@ const neu = bauen(), alt = execFileSync('git', ['show', '685cabaa:index.html'], 
       const p = await oeffnen('/neu', w, farbe), vorher = await daten(p);
       for (const [tab, feld] of [[0, 'yearSelect4a'], [1, 'yearFixkostenSelect'], [2, 'yearSparkontenSelect']]) {
         await p.evaluate(t => switchTab(t), tab);
-        assert.deepEqual(await p.evaluate(f => [...document.getElementById(f).options].map(o => o.text), feld), ['2024', '2025', '2026', '2027']);
+        assert.equal(await p.textContent('#' + feld), '2027');
         const knopf = p.locator(`#tab${tab} .jahr-neu-knopf`), k = await knopf.boundingBox(), s = await p.locator('#' + feld).boundingBox();
         assert.ok(k.height >= 44 && k.y > s.y + s.height && k.y - s.y - s.height < 40 && k.x >= 0 && k.x + k.width <= w, `Lage ${w} Tab ${tab}`);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -35,10 +35,10 @@ const neu = bauen(), alt = execFileSync('git', ['show', '685cabaa:index.html'], 
       // Unter Sparkonten angelegt: gilt in allen drei Ansichten
       await p.click('#tab2 .jahr-neu-knopf'); await p.click('#jahrAnlegenKnopf');
       assert.deepEqual(await p.evaluate(() => [lastActiveTab, currentYear, ...JAHR_FELDER.map(f => document.getElementById(f).value)]), [2, 2028, '2028', '2028', '2028']);
-      await p.selectOption('#yearSparkontenSelect', '2025'); await p.evaluate(() => switchTab(1)); await p.selectOption('#yearFixkostenSelect', '2026'); await p.evaluate(() => switchTab(0)); await p.selectOption('#yearSelect4a', '2027');
+      for (const [tab, jahr] of [[2, 2025], [1, 2026], [0, 2027]]) { await p.evaluate(t => switchTab(t), tab); await p.click(`#tab${tab} .jahr-wahl`); await p.click(`#jahreListe .jahr-auf:has-text("${jahr}")`); }
       assert.deepEqual(await p.evaluate(() => [currentYear, ...JAHR_FELDER.map(f => document.getElementById(f).value)]), [2027, '2027', '2027', '2027']);
     }));
-    console.log('ok  Knopf in allen drei Ansichten (320, 390, 1280 Pixel, hell und dunkel), Auswahl zeigt nur Jahre, Abbrechen ändert nichts');
+    console.log('ok  Knopf in allen drei Ansichten (320, 390, 1280 Pixel, hell und dunkel), Abbrechen ändert nichts');
     // Gleiches Ergebnis wie in 5.1.0: dort über den Eintrag in der Jahresauswahl
     const [a, b] = await Promise.all([oeffnen('/alt', 390, 'light'), oeffnen('/neu', 390, 'light')]);
     await a.selectOption('#yearSelect4a', 'neu'); await b.click('#tab0 .jahr-neu-knopf');

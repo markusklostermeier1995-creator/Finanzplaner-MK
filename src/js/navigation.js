@@ -161,8 +161,7 @@ function showSuccessMessage(message = '✅ Erfolgreich gespeichert!') {
 }
 
 function switchYear() {
-  jahrGewaehlt('yearSelect4a');
-  renderInputs();
+  jahrOeffnen(parseInt(document.getElementById('yearSelect4a').value));
 }
 
 function switchMonth() {
@@ -252,11 +251,9 @@ function switchTab(i) {
     // These are now only called when modal opens!
   }
   if (i === 1) {
-    fuelleJahre(DOM_CACHE.yearFixkostenSelect);
     renderFixkosten();
   }
   if (i === 2) {
-    fuelleJahre(DOM_CACHE.yearSparkontenSelect);
     renderSparkonten();
   }
   if (i === 3) {
@@ -265,7 +262,6 @@ function switchTab(i) {
   if (i === 4) {
     ensureReleaseNotes();   // v4.20.1: Release Notes erst beim ersten Oeffnen aufbauen
   }
-  if (i === 6) jahreKarteZeigen();
   if (i === 7) {
     renderSzenarien();      // v4.26.0: Budget-Schnellrechner
   }
@@ -288,14 +284,4 @@ function updateYearDisplay() {
   // v4.4.4: Update year display in button if it exists
   let yearDisplay = document.getElementById('yearDisplay4a');
   if (yearDisplay) yearDisplay.textContent = currentYear;
-}
-
-function updateYearFixkosten() {
-  jahrGewaehlt('yearFixkostenSelect');
-  renderFixkosten();
-}
-
-function updateYearSparkonten() {
-  jahrGewaehlt('yearSparkontenSelect');
-  renderSparkonten();
 }

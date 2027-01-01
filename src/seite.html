@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.1.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.1.3 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -185,6 +185,19 @@
       </div>
 
       <button class="btn-primary" style="width: 100%;" onclick="closeIncomeModal()">Fertig</button>
+    </div>
+  </div>
+
+  <!-- v5.1.3: Deine Jahre (öffnen, anlegen, entfernen), über die Jahreszahl -->
+  <div class="modal" id="jahrePop" style="z-index: 99996;" onclick="if (event.target === this) closeJahrePop()">
+    <div class="modal-content" style="max-width: 400px; width: 92%;" role="dialog" aria-labelledby="jahrePopTitel">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 id="jahrePopTitel" style="margin: 0; font-size: 18px;">📅 Deine Jahre</h2>
+        <button onclick="closeJahrePop()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0; min-width: 44px; min-height: 44px;" aria-label="Schließen">✕</button>
+      </div>
+      <p class="schritt-hint" style="margin: 0 0 0.75rem 0;">Tippe auf ein Jahr, um es zu öffnen.</p>
+      <div id="jahreListe"></div>
+      <button type="button" class="jahr-neu-knopf" style="margin: 0.75rem 0 0 0;" onclick="closeJahrePop(); openJahrModal()">+ Neues Jahr anlegen</button>
     </div>
   </div>
 
@@ -375,7 +388,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.1.1</div>
+        <div class="version">v5.1.3</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -440,7 +453,7 @@
         <select id="monthSelect4a" onchange="switchMonth()" class="period-select" aria-label="Monat">
             <option value="0">Januar</option><option value="1">Februar</option><option value="2">März</option><option value="3">April</option><option value="4">Mai</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">August</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">Dezember</option>
           </select>
-        <select id="yearSelect4a" onchange="switchYear()" class="period-select period-year" aria-label="Jahr"></select>
+        <button type="button" id="yearSelect4a" onclick="openJahrePop()" class="period-select period-year jahr-wahl"></button>
         <button type="button" class="period-arrow" onclick="stepMonth(1)" aria-label="Nächster Monat">&#8250;</button>
       </div>
       <!-- v5.1.1: eigener Knopf statt Eintrag in der Jahresauswahl, ebenso unter Fixkosten und Sparkonten -->
@@ -483,7 +496,7 @@
 
       <div class="settings-card">
         <label class="settings-label">Jahr auswählen:</label>
-        <select id="yearFixkostenSelect" onchange="updateYearFixkosten()" style="margin-bottom: 0;"></select>
+        <button type="button" id="yearFixkostenSelect" onclick="openJahrePop()" class="period-select period-year jahr-wahl"></button>
       </div>
       <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
@@ -652,7 +665,7 @@
 
       <div class="settings-card">
         <label class="settings-label">Jahr auswählen:</label>
-        <select id="yearSparkontenSelect" onchange="updateYearSparkonten()" style="margin-bottom: 0;"></select>
+        <button type="button" id="yearSparkontenSelect" onclick="openJahrePop()" class="period-select period-year jahr-wahl"></button>
       </div>
       <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
@@ -945,14 +958,6 @@
     <!-- v4.23.0: Seite Einstellungen -->
     <div id="tab6" class="tab-content mm-page">
       <h2 style="margin: 0 0 1rem 0; font-size: 18px;">⚙️ Einstellungen</h2>
-      <!-- v5.1.0: Jahre des angemeldeten Benutzers -->
-      <div id="jahreKarte" style="display: none;"><div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
-        <p style="font-size: 12px; font-weight: 600; color: #1e40af; margin: 0 0 0.25rem 0;">📅 Jahre</p>
-        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Diese Jahre stehen in der Budgetplanung zur Auswahl.</p>
-        <div id="jahreListe"></div>
-        <button onclick="openJahrModal()" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px; margin-top: 0.5rem;">➕ Jahr anlegen</button>
-      </div></div>
-
       <!-- v4.8.3: Daten sichern (Export/Import) -->
       <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
         <p style="font-size: 12px; font-weight: 600; color: #166534; margin: 0 0 0.25rem 0;">💾 Daten sichern & übertragen</p>
