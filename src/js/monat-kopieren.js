@@ -12,16 +12,10 @@ function openBudgetCopyModal() {
   const prevM = prevMonthOf(currentYear, currentMonth);   // v4.22.0: Vorgabe = Vormonat
   document.getElementById('budgetCopySourceMonth').value = prevM.month;
 
-  // Quelle-Jahr Dropdown befüllen (3 Jahre zurück + 3 voraus)
+  // Quelle-Jahr: alle Jahre, die es gibt (v5.1.0)
   const yearSelect = document.getElementById('budgetCopySourceYear');
-  yearSelect.innerHTML = '';
-  for (let y = currentYear - 3; y <= currentYear + 3; y++) {
-    const opt = document.createElement('option');
-    opt.value = y;
-    opt.textContent = y;
-    if (y === prevM.year) opt.selected = true;
-    yearSelect.appendChild(opt);
-  }
+  fuelleJahre(yearSelect);
+  if (jahreListe().includes(prevM.year)) yearSelect.value = prevM.year;
 
   // Checkbox zurücksetzen
   document.getElementById('budgetCopyIncomeCheck').checked = false;
@@ -86,14 +80,7 @@ function performBudgetCopy() {
 
   const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
-  // Nur Posten, die im Zielmonat gelten (v4.25.0). Galt im Quellmonat ein anderer Posten mit demselben Namen
-  // (z. B. je Monat neu angelegt), kommt der Betrag wie bisher von dort.
-  const posten = {};
-  getKategorien().forEach(kat => activePosten(kat, currentYear, currentMonth).forEach(pp => {
-    const quelle = activePosten(kat, sourceYear, sourceMonth).find(q => q.name === pp.name);
-    const betrag = quelle ? planBetrag(sourceYear, sourceMonth, quelle.id) : 0;
-    if (betrag) posten[pp.id] = betrag;
-  }));
+  const posten = postenUebernahme(sourceYear, sourceMonth, currentYear, currentMonth);
   const einkommen = copyIncome ? monatsEinnahme(sourceYear, sourceMonth) : monatsEinnahme(currentYear, currentMonth);   // v4.22.0
   planMonatAnlegen(currentYear, currentMonth).posten = posten;
   setMonatsEinnahme(currentYear, currentMonth, einkommen);

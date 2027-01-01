@@ -66,10 +66,14 @@ function deletePostenAmounts(user, p, pred) {
 function fillPostenScopeSelects() {
   const vm = document.getElementById('postenVonMonth'), bm = document.getElementById('postenBisMonth');
   const vy = document.getElementById('postenVonYear'), by = document.getElementById('postenBisYear');
-  if (!vm || vm.options.length) return;
-  MONTHS.forEach((m, i) => { vm.add(new Option(m, i)); bm.add(new Option(m, i)); });
-  bm.insertBefore(new Option('unbegrenzt', ''), bm.firstChild);
-  const years = []; for (let y = Math.min(2024, currentYear); y <= Math.max(2050, currentYear); y++) years.push(y);   // wie die Jahresauswahl der App
+  if (!vm) return;
+  if (!vm.options.length) {
+    MONTHS.forEach((m, i) => { vm.add(new Option(m, i)); bm.add(new Option(m, i)); });
+    bm.insertBefore(new Option('unbegrenzt', ''), bm.firstChild);
+  }
+  // Zeitraum darf über die angelegten Jahre hinausgehen (v5.1.0: jedes Mal neu, weil Jahre dazukommen können)
+  const years = []; for (let y = Math.min(2024, currentYear); y <= Math.max(2050, currentYear); y++) years.push(y);
+  vy.innerHTML = by.innerHTML = '';
   years.forEach(y => { vy.add(new Option(y, y)); by.add(new Option(y, y)); });
 }
 function initPostenScope() {

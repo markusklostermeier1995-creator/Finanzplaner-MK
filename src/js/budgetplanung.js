@@ -13,6 +13,7 @@ function renderInputs() {
       document.getElementById('katModal').classList.remove('active');
     }
 
+    jahrHinweisZeigen();   // v5.1.0
     document.getElementById('monthlyIncome').value = monatsEinnahme(currentYear, currentMonth) || '';
 
     // v4.8.2.2: Input nur mit user.income vorausfüllen wenn kein jahresspezifischer Standard gesetzt

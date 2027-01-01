@@ -13,6 +13,7 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
   einnahmenStandard: { "2026": { gehalt: 3000 } },
   fixkosten:  { "2026": [{ id, katId, name, type: "monatsausgabe" | "jahresausgabe", betrag, bis?, scope?, von?, ov? }] },
   sparkonten: { "2026": [ ... wie fixkosten ... ] },
+  jahre?: { "2028": true, "2029": false },
   serienEnde?: { "<id>": Jahr },
   szenarien?: [{ id, name, income, basis, lines: [{ id, katId | kat, name, betrag, quelle }] }],
   altbestand?: { "2026-01": { "Gelöschte Kategorie": { "Posten": 12.5 } } }
@@ -26,6 +27,14 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Ohne `katId` gibt es die Kategorie nicht mehr; dann steht ihr letzter Name als Text in `category` (Fixkosten, Sparkonten) oder `kat` (Szenarien).
 - `altbestand` sind Beträge, die schon vor der Umstellung unsichtbar waren (Kategorie gelöscht). Die App zeigt und rechnet sie nicht.
 - Unbekannte Felder bleiben beim Speichern erhalten.
+
+## Jahre (seit v5.1.0)
+- Ein Jahr gibt es, wenn `jahre[Jahr]` wahr ist oder etwas Eigenes darin steht: Betrag, Einkommen, eigener Fixkosten- oder Sparkonto-Eintrag, Buchung, oder ein Posten beginnt dort (`jahreListe()` in `src/js/jahre.js`). Nur übernommene Reihen zählen nicht.
+- `false` = bewusst entfernt. Das zählt nur gegen beginnende Posten, nie gegen Beträge.
+- Ein Jahr hat immer zwölf Monate. Monate ohne Werte stehen nicht in `plan`.
+- Beim Start und beim Ansehen wird `jahre` nie geschrieben, sonst sähe der Abgleich auf jedem Gerät eigene Änderungen.
+- Anlegen ist ohne Zeitstempel und Zufall: Zwei Geräte, die dasselbe Jahr gleich anlegen, haben danach denselben Stand. Einzelne Einträge erhalten die Kennung `<alte Kennung>-<Jahr>`.
+- Entfernen trägt geerbte Werte (Reihen, Standard-Einkommen) vorher in den späteren Jahren ein. Ein Jahr mit Buchungen lässt sich nicht entfernen.
 
 ## Umstellung von Aufbau 1
 - `zuAktuellemFormat()` nimmt jeden älteren Stand an (Gerät, Cloud, Import).

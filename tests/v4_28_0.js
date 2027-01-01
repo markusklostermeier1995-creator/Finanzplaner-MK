@@ -84,7 +84,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 
     // 3. Fremdes Jahr nur angesehen: kein Konflikt
     await aendern(iphone, 223); await iphone.waitForTimeout(600);
-    await iphone.evaluate(() => { document.getElementById('yearSelect4a').value = 2030; switchYear(); });
+    await iphone.evaluate(() => { currentYear = 2030; renderInputs(); renderFixkosten(); });
     await iphone.evaluate(() => cloudAutoUploadRun());
     await zurueck(mac); await kommt(mac, 223);
     await aendern(mac, 224); await sichern(mac);

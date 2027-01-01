@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.0.2.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.1.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -39,6 +39,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; c
 .autosave-line { font-size: 11px; color: #999; text-align: center; margin: 0 0 0.75rem 0; }
 .link-subtle { background: none; border: none; padding: 0; font-size: 11px; color: #6b7280; text-decoration: underline; cursor: pointer; font-weight: 500; }
 .empty-hint { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 12px; line-height: 1.5; }
+.jahr-zeile { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; min-height: 44px; border-top: 1px solid #93c5fd; font-size: 13px; color: #1e40af; }
+.jahr-zeile button { min-width: 44px; min-height: 36px; padding: 4px 8px; font-size: 13px; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; flex: none; }
+.jahr-option { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 0.75rem; cursor: pointer; }
+.jahr-option input { flex: none; width: 20px !important; height: 20px; min-height: 0 !important; margin: 0; }
 .empty-hint-title { font-weight: 700; margin-bottom: 0.5rem; }
 .empty-hint-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .empty-hint-actions button { padding: 8px 12px; font-size: 12px; }
@@ -1286,6 +1290,9 @@ small { font-size: 12px; color: #999; }
   #mmUser div div:first-child { color: #bdbdbd !important; }
   .mm-page button { color: #e0e0e0 !important; }
   .mm-page button.btn-primary, .mm-page button.btn-success, .mm-page button.btn-schritt { color: #fff !important; }
+  .jahr-zeile { color: #bcd4f5; border-color: #3b5f85; }
+  .jahr-zeile button { background: #3f1818 !important; border-color: #7f1d1d !important; }
+  .jahr-option { color: #d1d5db; }
   .empty-hint { background-color: #182e3f !important; border-color: #3b5f85 !important; color: #bcd4f5 !important; }
   .link-subtle { background: none !important; border: none !important; color: #9ca3af !important; }
 }
@@ -1450,6 +1457,35 @@ small { font-size: 12px; color: #999; }
     </div>
   </div>
 
+  <!-- v5.1.0: Jahr anlegen -->
+  <div class="modal" id="jahrModal" style="z-index: 99997;" onclick="if (event.target === this) closeJahrModal()">
+    <div class="modal-content" style="max-width: 400px; width: 92%;" role="dialog" aria-labelledby="jahrModalTitel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h2 id="jahrModalTitel" style="margin: 0; font-size: 18px;">📅 Jahr anlegen</h2>
+        <button onclick="closeJahrModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0;" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-input">
+        <label for="jahrNeu">Neues Jahr (alle zwölf Monate)</label>
+        <select id="jahrNeu" style="width: 100%;" onchange="jahrNeuGewaehlt()"></select>
+      </div>
+      <div class="modal-input">
+        <label for="jahrQuelle">Womit soll es beginnen?</label>
+        <select id="jahrQuelle" style="width: 100%;" onchange="jahrVorschauZeigen()"></select>
+      </div>
+      <div class="empty-hint" style="margin: 0.75rem 0;">
+        <p id="jahrInfoWerte" style="margin: 0 0 0.35rem 0;"></p>
+        <p id="jahrInfoReihen" style="margin: 0;"></p>
+      </div>
+      <label class="jahr-option" id="jahrEinkommenZeile"><input type="checkbox" id="jahrMitEinkommen"><span id="jahrEinkommenText"></span></label>
+      <label class="jahr-option" id="jahrEinzelnZeile"><input type="checkbox" id="jahrMitEinzelnen"><span id="jahrEinzelnText"></span></label>
+      <p class="schritt-hint" style="margin: 0 0 0.75rem 0;">Danach kannst du jeden Monat einzeln anpassen. Andere Jahre ändern sich dadurch nicht.</p>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="closeJahrModal()" style="flex: 1; min-height: 44px; background: #f0f0f0; color: #333;">Abbrechen</button>
+        <button onclick="jahrAnlegenBestaetigt()" class="btn-primary" id="jahrAnlegenKnopf" style="flex: 1; min-height: 44px;">Anlegen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- v4.23.0: Hauptmenue (Seitenmenue) -->
   <div id="mainMenu" class="mm-wrap" style="display: none;" onclick="if (event.target === this) closeMainMenu()">
     <div class="mm-panel" role="dialog" aria-label="Menü">
@@ -1608,7 +1644,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.0.2.1</div>
+        <div class="version">v5.1.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -1676,6 +1712,9 @@ small { font-size: 12px; color: #999; }
         <select id="yearSelect4a" onchange="switchYear()" class="period-select period-year" aria-label="Jahr"></select>
         <button type="button" class="period-arrow" onclick="stepMonth(1)" aria-label="Nächster Monat">&#8250;</button>
       </div>
+
+      <!-- v5.1.0: Erinnerung, wenn es das laufende Kalenderjahr noch nicht gibt -->
+      <div id="jahrHinweis" class="empty-hint" style="display: none;"></div>
 
       <!-- KPI ZUSAMMENFASSUNG -->
       <div class="summary-grid" style="margin-bottom: 1.5rem;">
@@ -2171,6 +2210,14 @@ small { font-size: 12px; color: #999; }
     <!-- v4.23.0: Seite Einstellungen -->
     <div id="tab6" class="tab-content mm-page">
       <h2 style="margin: 0 0 1rem 0; font-size: 18px;">⚙️ Einstellungen</h2>
+      <!-- v5.1.0: Jahre des angemeldeten Benutzers -->
+      <div id="jahreKarte" style="display: none;"><div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
+        <p style="font-size: 12px; font-weight: 600; color: #1e40af; margin: 0 0 0.25rem 0;">📅 Jahre</p>
+        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Diese Jahre stehen in der Budgetplanung zur Auswahl.</p>
+        <div id="jahreListe"></div>
+        <button onclick="openJahrModal()" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px; margin-top: 0.5rem;">➕ Jahr anlegen</button>
+      </div></div>
+
       <!-- v4.8.3: Daten sichern (Export/Import) -->
       <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
         <p style="font-size: 12px; font-weight: 600; color: #166534; margin: 0 0 0.25rem 0;">💾 Daten sichern & übertragen</p>
@@ -2526,9 +2573,8 @@ function isSparKategorie(katId) {
 }
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-const YEARS = Array.from({length: 27}, (_, i) => 2024 + i);
 
-let currentUser = null, currentYear = 2024, currentMonth = 0;
+let currentUser = null, currentYear = new Date().getFullYear(), currentMonth = new Date().getMonth();   // v5.1.0: beginnt im heutigen Monat, jahrAnzeigePruefen() wechselt, falls es das Jahr nicht gibt
 let lastActiveTab = -1; // v4.7.2: Guard gegen doppelte Tab-Renders
 let inputsDirty = true; // v4.7.3: Dirty Flag für renderInputs()
 
@@ -2809,6 +2855,7 @@ let saveTimeout;
 let savePending = false;   // v4.21.0: wartet ein Speichern auf den Timer?
 function writeAllDataNow() {
   savePending = false;
+  jahreFesthalten();   // v5.1.0
   const dataString = JSON.stringify(allData);
   localStorage.setItem(STORAGE_KEY, dataString);
   try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(dataString); } catch (e) { console.warn('cloudOnLocalSaved:', e); }
@@ -3286,10 +3333,14 @@ function deletePostenAmounts(user, p, pred) {
 function fillPostenScopeSelects() {
   const vm = document.getElementById('postenVonMonth'), bm = document.getElementById('postenBisMonth');
   const vy = document.getElementById('postenVonYear'), by = document.getElementById('postenBisYear');
-  if (!vm || vm.options.length) return;
-  MONTHS.forEach((m, i) => { vm.add(new Option(m, i)); bm.add(new Option(m, i)); });
-  bm.insertBefore(new Option('unbegrenzt', ''), bm.firstChild);
-  const years = []; for (let y = Math.min(2024, currentYear); y <= Math.max(2050, currentYear); y++) years.push(y);   // wie die Jahresauswahl der App
+  if (!vm) return;
+  if (!vm.options.length) {
+    MONTHS.forEach((m, i) => { vm.add(new Option(m, i)); bm.add(new Option(m, i)); });
+    bm.insertBefore(new Option('unbegrenzt', ''), bm.firstChild);
+  }
+  // Zeitraum darf über die angelegten Jahre hinausgehen (v5.1.0: jedes Mal neu, weil Jahre dazukommen können)
+  const years = []; for (let y = Math.min(2024, currentYear); y <= Math.max(2050, currentYear); y++) years.push(y);
+  vy.innerHTML = by.innerHTML = '';
   years.forEach(y => { vy.add(new Option(y, y)); by.add(new Option(y, y)); });
 }
 function initPostenScope() {
@@ -3701,9 +3752,9 @@ function closeSzenario() { szOpenId = null; renderSzenarien(); window.scrollTo(0
 let szRenameId = null;
 function fillSzNewSelects() {
   const m = document.getElementById('szNewMonth'), y = document.getElementById('szNewYear');
-  if (!m || m.options.length) return;
-  MONTHS.forEach((n, i) => m.add(new Option(n, i)));
-  for (let yy = Math.min(2024, currentYear); yy <= Math.max(2050, currentYear); yy++) y.add(new Option(yy, yy));
+  if (!m) return;
+  fuelleJahre(y);   // v5.1.0
+  if (!m.options.length) MONTHS.forEach((n, i) => m.add(new Option(n, i)));
 }
 function openSzNew() {
   szRenameId = null;
@@ -3817,8 +3868,6 @@ function initUsers() {
       console.log('✓ v4.6.1: Kategorien-Migration abgeschlossen');
     }
     
-    initYearSelect();
-    
     // v4.5.6: IMMER Welcome Screen — kein Auto-Login!
     currentUser = null;
     showWelcomeScreen();
@@ -3883,6 +3932,7 @@ function renderUserUI() {
     
     // Aktualisiere Benutzer-Menü
     renderUserMenuGrid();
+    jahrAnzeigePruefen();   // v5.1.0
     updateYearDisplay();
     
   } catch (err) {
@@ -4256,36 +4306,8 @@ function showSuccessMessage(message = '✅ Erfolgreich gespeichert!') {
   }, 2000);
 }
 
-function initYearSelect() {
-  // v4.4.4: Populate all year selects (both old and new IDs)
-  const yearSelects = [
-    'yearSelect',      // Old (removed from DOM, but keep for compatibility)
-    'yearSelect4a',    // v4.5.2
-    'yearSelect4b',    // v4.4.4.b
-    'yearSettingSelect',
-    'yearFixkostenSelect'
-  ];
-  
-  yearSelects.forEach(id => {
-    const select = document.getElementById(id);
-    if (select) {
-      select.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
-      select.value = currentYear;
-    }
-  });
-}
-
 function switchYear() {
-  // v4.4.4: Support both old (yearSelect) and new (yearSelect4a, yearSelect4b) IDs
-  let yearSelect = document.getElementById('yearSelect') || 
-                   document.getElementById('yearSelect4a') || 
-                   document.getElementById('yearSelect4b');
-  
-  if (yearSelect) {
-    currentYear = parseInt(yearSelect.value);
-    updateYearDisplay();
-    renderInputs();
-  }
+  if (jahrGewaehlt('yearSelect4a')) renderInputs();
 }
 
 function switchMonth() {
@@ -4327,7 +4349,7 @@ function stepMonth(delta) {
   if (m < 0) { m = 11; y -= 1; }
   if (m > 11) { m = 0; y += 1; }
   if (y !== currentYear) {
-    if (![...ys.options].some(o => parseInt(o.value) === y)) { showSuccessMessage('Dieses Jahr ist nicht verfügbar.'); return; }
+    if (!jahreListe().includes(y)) { openJahrModal(y, m); return; }   // v5.1.0: Jahr gibt es noch nicht, Anlegen anbieten
     ys.value = y; ms.value = m; currentMonth = m;
     switchYear();
   } else {
@@ -4375,11 +4397,11 @@ function switchTab(i) {
     // These are now only called when modal opens!
   }
   if (i === 1) {
-    populateFixkostenYearSelect();
+    fuelleJahre(DOM_CACHE.yearFixkostenSelect, true);
     renderFixkosten();
   }
   if (i === 2) {
-    populateSparkontenYearSelect();
+    fuelleJahre(DOM_CACHE.yearSparkontenSelect, true);
     renderSparkonten();
   }
   if (i === 3) {
@@ -4388,6 +4410,7 @@ function switchTab(i) {
   if (i === 4) {
     ensureReleaseNotes();   // v4.20.1: Release Notes erst beim ersten Oeffnen aufbauen
   }
+  if (i === 6) jahreKarteZeigen();
   if (i === 7) {
     renderSzenarien();      // v4.26.0: Budget-Schnellrechner
   }
@@ -4413,85 +4436,12 @@ function updateYearDisplay() {
 }
 
 function updateYearFixkosten() {
-  currentYear = parseInt(document.getElementById('yearFixkostenSelect').value);
-  renderFixkosten();
+  if (jahrGewaehlt('yearFixkostenSelect')) renderFixkosten();
 }
 
 function updateYearSparkonten() {
-  currentYear = parseInt(document.getElementById('yearSparkontenSelect').value);
-  renderSparkonten();
+  if (jahrGewaehlt('yearSparkontenSelect')) renderSparkonten();
 }
-
-function populateFixkostenYearSelect() {
-  const select = document.getElementById('yearFixkostenSelect');
-  if (!select) return;
-  
-  select.innerHTML = '';
-  
-  // Zeige ALLE Jahre von 2020-2030 (nicht nur verfügbare!)
-  for (let year = 2020; year <= 2030; year++) {
-    const option = document.createElement('option');
-    option.value = year;
-    option.textContent = year;
-    if (year === currentYear) {
-      option.selected = true;
-    }
-    select.appendChild(option);
-  }
-  
-  select.value = currentYear;
-}
-
-// v4.4.0: Populate year select for integrated standard gehalt
-// v4.4.1 BUGFIX: Improved year standard select population
-function populateYearStandardSelect() {
-  const select = document.getElementById('yearStandardSelect');
-  if (!select) {
-    console.warn('v4.4.1 BUGFIX: yearStandardSelect not found in DOM');
-    return;
-  }
-  
-  try {
-    select.innerHTML = '';
-    
-    // Zeige ALLE Jahre von 2020-2030
-    for (let year = 2020; year <= 2030; year++) {
-      const option = document.createElement('option');
-      option.value = year;
-      option.textContent = year;
-      if (year === currentYear) {
-        option.selected = true;
-      }
-      select.appendChild(option);
-    }
-    
-    select.value = currentYear;
-    console.log('✓ v4.4.1: Year Standard Select populated with years 2020-2030, current: ' + currentYear);
-  } catch (err) {
-    console.error('❌ v4.4.1: Error in populateYearStandardSelect:', err);
-  }
-}
-
-function populateSparkontenYearSelect() {
-  const select = document.getElementById('yearSparkontenSelect');
-  if (!select) return;
-  
-  select.innerHTML = '';
-  
-  // Zeige ALLE Jahre von 2020-2030 (nicht nur verfügbare!)
-  for (let year = 2020; year <= 2030; year++) {
-    const option = document.createElement('option');
-    option.value = year;
-    option.textContent = year;
-    if (year === currentYear) {
-      option.selected = true;
-    }
-    select.appendChild(option);
-  }
-  
-  select.value = currentYear;
-}
-
 function renderInputs() {
   try {
     // Safety check
@@ -4507,6 +4457,7 @@ function renderInputs() {
       document.getElementById('katModal').classList.remove('active');
     }
 
+    jahrHinweisZeigen();   // v5.1.0
     document.getElementById('monthlyIncome').value = monatsEinnahme(currentYear, currentMonth) || '';
 
     // v4.8.2.2: Input nur mit user.income vorausfüllen wenn kein jahresspezifischer Standard gesetzt
@@ -5311,9 +5262,6 @@ function cloudRestorePlace() {
     sessionStorage.removeItem('gp_cloud_place');
     if (!p || !allData.users[p.user]) return;
     currentUser = p.user; currentYear = p.year; currentMonth = p.month;
-    const ys = document.getElementById('yearSelect4a'), ms = document.getElementById('monthSelect4a');
-    if (ys) ys.value = p.year;
-    if (ms) ms.value = p.month;
     renderUserUI(); renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary(); updateYearDisplay();
     szOpenId = p.sz;
     switchTab(p.budgetTab);
@@ -5855,12 +5803,9 @@ function serienYears(kind) {
   const u = allData.users[currentUser];
   return Object.keys((u && u[kind]) || {}).map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b);
 }
-function ensureSerienForYear(kind, year) {
+// Reihen "ab Jahr", die ein Jahr von den früheren übernimmt
+function serienVorlage(kind, year) {
   const u = allData.users[currentUser];
-  if (!u) return;
-  year = parseInt(year);
-  if (!u[kind]) u[kind] = {};
-  if (Array.isArray(u[kind][year])) return;
   const ende = u.serienEnde || {};
   const latest = {};
   serienYears(kind).filter(y => y < year).forEach(y => {
@@ -5872,6 +5817,15 @@ function ensureSerienForYear(kind, year) {
     if (latest[id].bis && parseInt(String(latest[id].bis).split('-')[0]) < year) return; // v4.18.0: Enddatum liegt vor diesem Jahr
     out.push(Object.assign({}, latest[id]));
   });
+  return out;
+}
+function ensureSerienForYear(kind, year) {
+  const u = allData.users[currentUser];
+  if (!u) return;
+  year = parseInt(year);
+  if (!u[kind]) u[kind] = {};
+  if (Array.isArray(u[kind][year])) return;
+  const out = serienVorlage(kind, year);
   if (out.length) u[kind][year] = out;
 }
 function serienList(kind) {
@@ -5983,6 +5937,236 @@ function fillDeleteScope(boxId, selId, item) {
     box.style.display = 'none';
   }
 }
+
+// ============================================================
+// v5.1.0: JAHRE BEWUSST ANLEGEN
+// ============================================================
+// Ein Jahr gibt es, wenn es angelegt wurde (user.jahre[Jahr] = true) oder wenn schon etwas Eigenes darin steht.
+// Nichts davon wird beim Start geschrieben: Sonst hätte jedes Gerät nach dem Update "eigene Änderungen" und der Abgleich sähe einen Konflikt.
+// user.jahre[Jahr] = false: bewusst entfernt. Zählt nur gegen schwache Hinweise (Posten, die dort beginnen), nie gegen Beträge.
+let jahreGesehen = {};   // je Benutzer: Jahre, die seit dem Start zu sehen waren
+const jahrHeute = () => new Date().getFullYear();
+
+// Steht im Jahr etwas, das nicht von selbst entsteht? Nur übernommene Fixkosten-Reihen zählen nicht, die legt schon das Ansehen eines Jahres an.
+function jahrHatInhalt(y) {
+  const u = allData.users[currentUser];
+  return MONTHS.some((_, m) => {
+    const md = (u.plan || {})[ymStr(y, m)];
+    return !!md && (Object.values(md.posten || {}).some(Boolean) || Object.values(md.einnahmen || {}).some(Boolean));
+  }) || Object.values((u.einnahmenStandard || {})[y] || {}).some(Boolean)
+    || serieJahrEigen('fixkosten', y) || serieJahrEigen('sparkonten', y) || jahrBuchungen(y) > 0;
+}
+function serieJahrEigen(kind, y) {
+  const liste = (allData.users[currentUser][kind] || {})[y];
+  if (!Array.isArray(liste)) return false;
+  const kern = l => l.filter(it => it.scope !== 'from' || it.ov || serieAktiv(it, y, 0)).map(it => cloudCanonical(Object.assign({}, it, { ov: !!it.ov }))).sort().join();
+  return kern(liste) !== kern(serienVorlage(kind, y));
+}
+function jahrBuchungen(y) { return buchungenVon(currentUser).filter(b => b.datum.startsWith(y + '-')).length; }
+
+// Alle Jahre des angemeldeten Benutzers, aufsteigend. Ohne jeden Inhalt (neuer Benutzer) das laufende Jahr.
+function jahreListe() {
+  const u = allData.users[currentUser];
+  if (!u) return [];
+  const merk = u.jahre || {}, gesehen = jahreGesehen[currentUser] || (jahreGesehen[currentUser] = new Set()), kandidaten = new Set();
+  Object.keys(merk).forEach(y => { if (merk[y]) gesehen.add(Number(y)); });
+  Object.keys(u.plan || {}).forEach(key => kandidaten.add(key.slice(0, 4)));
+  ['einnahmenStandard', 'fixkosten', 'sparkonten'].forEach(f => Object.keys(u[f] || {}).forEach(y => kandidaten.add(y)));
+  buchungenVon(currentUser).forEach(b => kandidaten.add(b.datum.slice(0, 4)));
+  kandidaten.forEach(y => { if (/^\d{4}$/.test(y) && !gesehen.has(Number(y)) && jahrHatInhalt(Number(y))) gesehen.add(Number(y)); });
+  getKategorien().forEach(k => k.posten.forEach(p => { const y = p.von && p.von.slice(0, 4); if (y && merk[y] !== false) gesehen.add(Number(y)); }));
+  if (!gesehen.size) gesehen.add(jahrHeute());
+  return [...gesehen].sort((a, b) => a - b);
+}
+// Vor dem Speichern: Wird der letzte Betrag eines Jahres gelöscht, soll das Jahr nicht verschwinden. Dann wird es als angelegt vermerkt.
+function jahreFesthalten() {
+  const u = currentUser && allData.users[currentUser];
+  if (!u) return;
+  jahreListe().filter(y => !(u.jahre || {})[y] && !jahrHatInhalt(y)).forEach(y => { u.jahre = Object.assign({}, u.jahre, { [y]: true }); });
+}
+
+const JAHR_FELDER = ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect'];
+function fuelleJahre(select, mitNeu) {
+  if (!select) return;
+  select.innerHTML = '';
+  jahreListe().forEach(y => select.add(new Option(y, y)));
+  if (mitNeu) select.add(new Option('➕ Jahr anlegen …', 'neu'));
+  select.value = currentYear;
+}
+// Nach Anmelden, Laden, Anlegen und Entfernen: gibt es das angezeigte Jahr nicht, zum letzten davor wechseln (sonst zum ersten)
+function jahrAnzeigePruefen() {
+  const jahre = jahreListe();
+  if (!jahre.length) return;
+  if (!jahre.includes(currentYear)) currentYear = jahre.filter(y => y < currentYear).pop() || jahre[0];
+  JAHR_FELDER.forEach(id => fuelleJahre(document.getElementById(id), true));
+  document.getElementById('monthSelect4a').value = currentMonth;
+  inputsDirty = true;
+}
+// Auswahl in einem Jahresfeld. false = "Jahr anlegen" gewählt, dann bleibt das bisherige Jahr stehen
+function jahrGewaehlt(id) {
+  const select = document.getElementById(id);
+  if (select.value === 'neu') { select.value = currentYear; openJahrModal(); return false; }
+  currentYear = parseInt(select.value);
+  JAHR_FELDER.forEach(f => { document.getElementById(f).value = currentYear; });
+  inputsDirty = true;   // sonst stünden in der Budgetplanung noch die Beträge des vorigen Jahres und würden im neuen gespeichert
+  updateYearDisplay();
+  return true;
+}
+// Im neuen Kalenderjahr daran erinnern, solange es noch nicht angelegt ist
+function jahrHinweisZeigen() {
+  const box = document.getElementById('jahrHinweis'), heute = jahrHeute(), fehlt = !jahreListe().includes(heute);
+  box.style.display = fehlt ? 'block' : 'none';
+  box.innerHTML = fehlt ? '<div class="empty-hint-title">' + heute + ' ist noch nicht angelegt</div><div class="empty-hint-actions"><button type="button" class="btn-primary" onclick="openJahrModal(' + heute + ', new Date().getMonth())">📅 ' + heute + ' anlegen …</button></div>' : '';
+}
+
+// ---- ANLEGEN ----
+let jahrZielMonat = 0;
+function planHatBetraege(y) { return MONTHS.some((_, m) => Object.keys(planMonat(y, m).posten).length > 0); }
+// Beträge eines Monats für einen anderen: nur Posten, die dort gelten (v4.25.0). Galt im Quellmonat ein anderer Posten mit demselben Namen
+// (z. B. je Monat neu angelegt), kommt der Betrag von dort.
+function postenUebernahme(quelleJ, quelleM, zielJ, zielM) {
+  const posten = {};
+  getKategorien().forEach(kat => activePosten(kat, zielJ, zielM).forEach(pp => {
+    const quelle = activePosten(kat, quelleJ, quelleM).find(q => q.name === pp.name);
+    const betrag = quelle ? planBetrag(quelleJ, quelleM, quelle.id) : 0;
+    if (betrag) posten[pp.id] = betrag;
+  }));
+  return posten;
+}
+// Fixkosten und Sparkonten des Quelljahres, die im neuen Jahr nicht von selbst gelten ("Nur 2027")
+function einzelEintraege(kind, quelle, ziel) {
+  const liste = (allData.users[currentUser][kind] || {})[quelle] || serienVorlage(kind, quelle), dabei = new Set(serienVorlage(kind, ziel).map(it => it.id));
+  return liste.filter(it => !dabei.has(it.id) && (it.scope !== 'from' || ziel < quelle) && serieAktiv(it, ziel, 0));
+}
+function jahrVorschau(quelle, ziel) {
+  const v = { betraege: 0, fehlen: new Set(), einkommen: [], einzeln: [] };
+  MONTHS.forEach((name, m) => {
+    v.betraege += Object.keys(postenUebernahme(quelle, m, ziel, m)).length;
+    getKategorien().forEach(kat => {
+      const dort = activePosten(kat, ziel, m).map(p => p.name);
+      activePosten(kat, quelle, m).forEach(p => { if (planBetrag(quelle, m, p.id) && !dort.includes(p.name)) v.fehlen.add(p.name); });
+    });
+    if (monatsEinnahme(quelle, m)) v.einkommen.push(name);
+  });
+  ['fixkosten', 'sparkonten'].forEach(k => einzelEintraege(k, quelle, ziel).forEach(it => v.einzeln.push(it.name)));
+  return v;
+}
+function openJahrModal(jahr, monat) {
+  const jahre = jahreListe(), heute = jahrHeute(), wahl = document.getElementById('jahrNeu');
+  const letztes = jahre[jahre.length - 1];
+  if (!jahr) jahr = jahre.includes(heute) ? letztes + 1 : heute;
+  jahrZielMonat = monat || 0;
+  wahl.innerHTML = '';
+  for (let y = Math.min(jahr, jahre[0] - 5, heute); y <= Math.max(jahr, letztes + 10, heute); y++) if (!jahre.includes(y)) wahl.add(new Option(y, y));
+  wahl.value = jahr;
+  document.getElementById('jahrMitEinkommen').checked = document.getElementById('jahrMitEinzelnen').checked = false;
+  jahrNeuGewaehlt();
+  document.getElementById('jahrModal').classList.add('active');
+}
+function closeJahrModal() { document.getElementById('jahrModal').classList.remove('active'); }
+// Anderes Zieljahr: als Vorlage das nächste frühere Jahr mit Werten vorschlagen, sonst das nächste spätere
+function jahrNeuGewaehlt() {
+  const ziel = parseInt(document.getElementById('jahrNeu').value), feld = document.getElementById('jahrQuelle');
+  const quellen = jahreListe().filter(y => planHatBetraege(y) || ['fixkosten', 'sparkonten'].some(k => einzelEintraege(k, y, ziel).length));
+  feld.innerHTML = '';
+  quellen.forEach(y => feld.add(new Option('Werte aus ' + y + ' übernehmen', y)));
+  feld.add(new Option('Leer beginnen', ''));
+  feld.value = quellen.filter(y => y < ziel).pop() || quellen[0] || '';
+  jahrVorschauZeigen();
+}
+function jahrVorschauZeigen() {
+  const ziel = parseInt(document.getElementById('jahrNeu').value), quelle = parseInt(document.getElementById('jahrQuelle').value);
+  const text = (id, t) => { document.getElementById(id).textContent = t; }, zeige = (id, an) => { document.getElementById(id).style.display = an ? 'flex' : 'none'; };
+  const v = quelle ? jahrVorschau(quelle, ziel) : null, liste = [...new Set(v ? v.einzeln : [])];
+  const reihen = ['fixkosten', 'sparkonten'].reduce((n, k) => n + serienVorlage(k, ziel).length, 0), standard = getStandardInfo(ziel).value;
+  text('jahrInfoWerte', v
+    ? (v.betraege ? v.betraege + (v.betraege === 1 ? ' Betrag wird' : ' Beträge werden') + ' übernommen, jeder in denselben Monat.' : 'Keine Beträge zu übernehmen.') + (v.fehlen.size ? ' Nicht dabei, weil sie ' + ziel + ' nicht gelten: ' + [...v.fehlen].join(', ') + '.' : '')
+    : 'Alle zwölf Monate beginnen ohne Beträge.');
+  text('jahrInfoReihen', 'Von selbst gelten: ' + (reihen ? reihen + (reihen === 1 ? ' Eintrag' : ' Einträge') + ' aus Fixkosten und Sparkonten' : 'keine Fixkosten oder Sparkonten') + ', ' + (standard ? 'Einkommen ' + formatNum(standard) + ' € im Monat.' : 'noch kein Standard-Einkommen.'));
+  zeige('jahrEinkommenZeile', v && v.einkommen.length);
+  zeige('jahrEinzelnZeile', liste.length);
+  if (v) {
+    text('jahrEinkommenText', 'Auch abweichendes Einkommen: ' + v.einkommen.join(', '));
+    text('jahrEinzelnText', 'Auch Fixkosten und Sparkonten, die nur für ' + quelle + ' eingetragen sind: ' + liste.join(', '));
+  }
+  text('jahrAnlegenKnopf', ziel + ' anlegen');
+}
+// Ohne Zeitstempel und Zufall: Legen zwei Geräte dasselbe Jahr gleich an, ist der Stand gleich und der Abgleich sieht keinen Konflikt
+function jahrAnlegen(ziel, quelle, mitEinkommen, mitEinzelnen) {
+  const u = allData.users[currentUser];
+  let betraege = 0;
+  ['fixkosten', 'sparkonten'].forEach(kind => {
+    const einzeln = quelle && mitEinzelnen ? einzelEintraege(kind, quelle, ziel) : [];
+    if (!u[kind]) u[kind] = {};
+    ensureSerienForYear(kind, ziel);
+    if (!einzeln.length) return;
+    u[kind][ziel] = (u[kind][ziel] || []).concat(einzeln.map(it => {
+      const neu = Object.assign({}, it, { id: it.id + '-' + ziel });
+      delete neu.scope; delete neu.von; delete neu.ov;
+      return neu;
+    }));
+  });
+  if (quelle) MONTHS.forEach((_, m) => {
+    const posten = postenUebernahme(quelle, m, ziel, m), einnahmen = mitEinkommen && planMonat(quelle, m).einnahmen;
+    betraege += Object.keys(posten).length;
+    if (Object.keys(posten).length) planMonatAnlegen(ziel, m).posten = posten;
+    if (einnahmen) planMonatAnlegen(ziel, m).einnahmen = Object.assign({}, einnahmen);
+  });
+  u.jahre = Object.assign({}, u.jahre, { [ziel]: true });
+  return betraege;
+}
+function jahrAnlegenBestaetigt() {
+  const ziel = parseInt(document.getElementById('jahrNeu').value), quelle = parseInt(document.getElementById('jahrQuelle').value) || null;
+  closeJahrModal();
+  if (jahreListe().includes(ziel)) return;
+  const n = jahrAnlegen(ziel, quelle, document.getElementById('jahrMitEinkommen').checked, document.getElementById('jahrMitEinzelnen').checked);
+  currentYear = ziel; currentMonth = jahrZielMonat;
+  jahrNeuZeichnen();
+  showSuccessMessage('✅ ' + ziel + ' angelegt' + (n ? ', ' + n + (n === 1 ? ' Betrag' : ' Beträge') + ' übernommen' : ''));
+}
+function jahrNeuZeichnen() {
+  saveAllData();
+  jahrAnzeigePruefen();
+  updateYearDisplay();
+  renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary(); jahreKarteZeigen();
+}
+
+// ---- ÜBERSICHT UND ENTFERNEN (Einstellungen) ----
+function jahrInhaltText(y) {
+  const u = allData.users[currentUser], teile = [];
+  const betraege = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).posten).length, 0);
+  const eintraege = ['fixkosten', 'sparkonten'].reduce((n, k) => n + ((u[k] || {})[y] || serienVorlage(k, y)).length, 0);
+  if (betraege) teile.push(betraege + (betraege === 1 ? ' Betrag' : ' Beträge'));
+  if (eintraege) teile.push(eintraege + ' Fixkosten/Sparkonten');
+  return teile.join(', ') || 'noch leer';
+}
+function jahreKarteZeigen() {
+  const host = document.getElementById('jahreListe'), jahre = jahreListe();
+  document.getElementById('jahreKarte').style.display = jahre.length ? 'block' : 'none';
+  host.innerHTML = jahre.map(y => '<div class="jahr-zeile"><span><strong>' + y + '</strong> · ' + jahrInhaltText(y) + '</span>'
+    + (jahre.length > 1 ? '<button type="button" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
+}
+function jahrEntfernenFragen(y) {
+  const n = jahrBuchungen(y);
+  if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
+  openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und das Einkommen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
+    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
+}
+// Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen
+function jahrEntfernen(y) {
+  const u = allData.users[currentUser], jahre = jahreListe(), spaeter = jahre.filter(j => j > y);
+  ['fixkosten', 'sparkonten'].forEach(kind => {
+    spaeter.forEach(j => { ensureSerienForYear(kind, j); if (!u[kind][j]) u[kind][j] = []; });
+    serienYears(kind).filter(j => !jahre.includes(j)).forEach(j => { delete u[kind][j]; });   // nur angesehene Jahre: entstehen bei Bedarf neu
+  });
+  const erbe = spaeter.find(j => getStandardInfo(j).from === y);
+  if (erbe) setStandardEinnahme(erbe, getStandardInfo(erbe).value);
+  MONTHS.forEach((_, m) => { delete (u.plan || {})[ymStr(y, m)]; });
+  ['einnahmenStandard', 'fixkosten', 'sparkonten'].forEach(f => { if (u[f]) delete u[f][y]; });
+  u.jahre = Object.assign({}, u.jahre, { [y]: false });
+  jahreGesehen[currentUser].delete(y);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeJahrModal(); });
 
 // ===== v4.11.0: DRAG & DROP SORTIERUNG DER BUDGET-CARDS =====
 function katKey(kat, idx) { return kat && kat.id ? String(kat.id) : 'idx' + idx; }
@@ -7524,16 +7708,10 @@ function openBudgetCopyModal() {
   const prevM = prevMonthOf(currentYear, currentMonth);   // v4.22.0: Vorgabe = Vormonat
   document.getElementById('budgetCopySourceMonth').value = prevM.month;
 
-  // Quelle-Jahr Dropdown befüllen (3 Jahre zurück + 3 voraus)
+  // Quelle-Jahr: alle Jahre, die es gibt (v5.1.0)
   const yearSelect = document.getElementById('budgetCopySourceYear');
-  yearSelect.innerHTML = '';
-  for (let y = currentYear - 3; y <= currentYear + 3; y++) {
-    const opt = document.createElement('option');
-    opt.value = y;
-    opt.textContent = y;
-    if (y === prevM.year) opt.selected = true;
-    yearSelect.appendChild(opt);
-  }
+  fuelleJahre(yearSelect);
+  if (jahreListe().includes(prevM.year)) yearSelect.value = prevM.year;
 
   // Checkbox zurücksetzen
   document.getElementById('budgetCopyIncomeCheck').checked = false;
@@ -7598,14 +7776,7 @@ function performBudgetCopy() {
 
   const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
-  // Nur Posten, die im Zielmonat gelten (v4.25.0). Galt im Quellmonat ein anderer Posten mit demselben Namen
-  // (z. B. je Monat neu angelegt), kommt der Betrag wie bisher von dort.
-  const posten = {};
-  getKategorien().forEach(kat => activePosten(kat, currentYear, currentMonth).forEach(pp => {
-    const quelle = activePosten(kat, sourceYear, sourceMonth).find(q => q.name === pp.name);
-    const betrag = quelle ? planBetrag(sourceYear, sourceMonth, quelle.id) : 0;
-    if (betrag) posten[pp.id] = betrag;
-  }));
+  const posten = postenUebernahme(sourceYear, sourceMonth, currentYear, currentMonth);
   const einkommen = copyIncome ? monatsEinnahme(sourceYear, sourceMonth) : monatsEinnahme(currentYear, currentMonth);   // v4.22.0
   planMonatAnlegen(currentYear, currentMonth).posten = posten;
   setMonatsEinnahme(currentYear, currentMonth, einkommen);
@@ -7648,26 +7819,6 @@ function deleteMonth() {
 
 function closeStandardGehaltModal() {
   document.getElementById('standardGehaltModal').style.display = 'none';
-}
-
-function populateModalYearSelect() {
-  const select = document.getElementById('modalYearStandardSelect');
-  if (!select) return;
-  
-  select.innerHTML = '';
-  
-  // Zeige alle Jahre 2020-2030
-  for (let year = 2020; year <= 2030; year++) {
-    const option = document.createElement('option');
-    option.value = year;
-    option.textContent = year;
-    if (year === currentYear) {
-      option.selected = true;
-    }
-    select.appendChild(option);
-  }
-  
-  select.value = currentYear;
 }
 
 // v4.8.2.4: saveStandardGehaltInline — wird via onchange aufgerufen (kein Button mehr)
@@ -8200,9 +8351,24 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.1.0: FEATURE - JAHRE BEWUSST ANLEGEN -->
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.1.0 - Feature: Jahre bewusst anlegen (aktuell)</p>
+        <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
+          <strong>Nur noch deine Jahre:</strong> Zur Auswahl stehen die Jahre, in denen schon etwas steht oder die du angelegt hast, nicht mehr fest 2024 bis 2050. Alle Werte bleiben gleich.<br>
+          <strong>Jahr anlegen:</strong> Über "Jahr anlegen" in der Jahresauswahl, beim Weiterblättern über den Dezember hinaus oder in den Einstellungen. Du bekommst immer alle zwölf Monate.<br>
+          <strong>Womit es beginnt:</strong> Mit den Beträgen eines vorhandenen Jahres oder leer. Vor dem Anlegen siehst du, was übernommen wird. Abweichendes Einkommen und Einträge, die nur für ein Jahr gelten, kommen auf Wunsch mit. Danach passt du jeden Monat einzeln an.<br>
+          <strong>Jahr entfernen:</strong> In den Einstellungen unter "Jahre", mit Rückfrage. Die Zahlen der anderen Jahre bleiben gleich.<br>
+          <strong>Start:</strong> Die App beginnt jetzt im heutigen Monat statt immer im Januar 2024. Gibt es das laufende Jahr noch nicht, bietet sie dir an, es anzulegen.<br>
+          <strong>Dabei behoben:</strong> Nach einem Jahreswechsel unter Fixkosten oder Sparkonten zeigte die Budgetplanung noch das alte Jahr. Eine Änderung dort überschrieb den Monat im neuen Jahr. Jetzt wechseln alle Ansichten gemeinsam.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. 5.0.2.1 kann die Daten weiter lesen und lässt die angelegten Jahre unverändert stehen.<br>
+          <strong>Was testen:</strong> Vorhandene Jahre vergleichen, 2028 mit Werten aus 2027 anlegen, einen Monat ändern, auf dem zweiten Gerät nachsehen und 2028 wieder entfernen.
+        </p>
+      </div>
+
       <!-- v5.0.2.1: BUGFIX - DIAGRAMM NACH DEM LÖSCHEN -->
-      <div class="settings-card" style="background: #fee2e2; border-color: #fca5a5; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 0.5rem;">🐛 v5.0.2.1 - Bugfix: Diagramm stimmt nach dem Löschen (aktuell)</p>
+      <div class="settings-card" style="background: #fee2e2; border-color: #fca5a5;">
+        <p style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 0.5rem;">🐛 v5.0.2.1 - Bugfix: Diagramm stimmt nach dem Löschen</p>
         <p style="font-size: 12px; color: #b91c1c; line-height: 1.6; margin: 0;">
           <strong>Problem:</strong> Nach dem Löschen eines Fixkosten- oder Sparkonto-Eintrags zeigte das Diagramm ihn weiter an, bis du den Monat gewechselt oder etwas gespeichert hast. Liste und Beträge waren immer richtig.<br>
           <strong>Lösung:</strong> Das Diagramm wird jetzt jedes Mal aus dem aktuellen Stand berechnet. Gibt es nichts mehr anzuzeigen, verschwindet es. Das gilt auch für "Alle löschen" und die Großansicht.<br>
