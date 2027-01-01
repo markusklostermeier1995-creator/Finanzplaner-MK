@@ -1,14 +1,15 @@
 // Browser-Test für v4.30.0: Schutz vor zu alten Versionen. Start: node tests/v4_30_0.js [Bilderordner]
-// Nachgebauter Server und nachgebaute Cloud. "Neue App" = dieselbe Seite mit höherer Versionsnummer und DATA_FORMAT 2.
+// Nachgebauter Server und nachgebaute Cloud. "Neue App" = dieselbe Seite mit höherer Versionsnummer und DATA_FORMAT 3.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { testBetrag, testSetzen, inSeite } = require('./hilfen');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const daten = JSON.parse(fs.readFileSync(path.join(__dirname, 'testdaten.json'), 'utf8')).data;
 const V = /<title>Gehaltsplaner Pro v([0-9.]+) /.exec(html)[1], NEU = V + '.9';
-const neu = html.replace(`<title>Gehaltsplaner Pro v${V} `, `<title>Gehaltsplaner Pro v${NEU} `).replace('const DATA_FORMAT = 1;', 'const DATA_FORMAT = 2;');
-assert.ok(neu.includes('const DATA_FORMAT = 2;'));
+const neu = html.replace(`<title>Gehaltsplaner Pro v${V} `, `<title>Gehaltsplaner Pro v${NEU} `).replace('const DATA_FORMAT = 2;', 'const DATA_FORMAT = 3;');
+assert.ok(neu.includes('const DATA_FORMAT = 3;'));
 // Echte 4.29.0 aus Git (Veröffentlichung, PR #3)
 const alt = execFileSync('git', ['show', 'ec80de7:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
 const shots = process.argv[2], ok = t => console.log('ok  ' + t);
@@ -28,6 +29,7 @@ const kopie = v => JSON.parse(JSON.stringify(v));
   const browser = await chromium.launch(), errs = [];
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    await inSeite(ctx);
     await ctx.route(u => !u.href.startsWith(url), async r => {
       const q = r.request(), u = new URL(q.url());
       if (offline || !u.hostname.endsWith('supabase.co')) return r.abort();
@@ -52,14 +54,14 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('Dialog: ' + d.message()); d.accept(); });
     const version = async () => /v([0-9.]+) /.exec(await p.title())[1];
-    const betrag = () => p.evaluate(() => allData.users[1].data[2026].Januar.Leben.Freizeit);
-    const gespeichert = () => p.evaluate(() => JSON.parse(localStorage.getItem('haushaltsbuch_multiuser')).users[1].data[2026].Januar.Leben.Freizeit);
-    const aendern = async v => { await p.evaluate(v => { allData.users[1].data[2026].Januar.Leben.Freizeit = v; saveAllData(); }, v); await p.waitForTimeout(600); };
+    const betrag = () => p.evaluate(() => testBetrag(allData.users[1]));
+    const gespeichert = () => p.evaluate(() => testBetrag(JSON.parse(localStorage.getItem('gehaltsplaner_daten')).users[1]));
+    const aendern = async v => { await p.evaluate(v => { testSetzen(allData.users[1], v); saveAllData(); }, v); await p.waitForTimeout(600); };
     const zurueck = () => p.evaluate(() => { cloudLastRemoteCheck = 0; window.dispatchEvent(new Event('focus')); });
     const state = s => p.waitForFunction(s => cloudState === s, s);
     const meta = () => p.evaluate(() => localStorage.getItem('gp_cloud_meta'));
-    const cloudBetrag = () => cloud.data.data.users[1].data[2026].Januar.Leben.Freizeit;
-    const fremd = (format, v) => { cloud.data = { app: 'x', appVersion: '5.0', dataFormat: format, data: kopie(daten) }; cloud.data.data.users[1].data[2026].Januar.Leben.Freizeit = v; cloud.updated_at = stempel(); };
+    const cloudBetrag = () => testBetrag(cloud.data.data.users[1]);
+    const fremd = (format, v) => { cloud.data = { app: 'x', appVersion: '5.0', dataFormat: format, data: kopie(daten) }; testSetzen(cloud.data.data.users[1], v); cloud.updated_at = stempel(); };
     const installieren = async () => { await p.click('#appUpdateBannerBtn'); await Promise.all([p.waitForNavigation(), p.click('#cloudConfirmOk')]); };
 
     // 1. Echtes Update 4.29.0 -> neue Version über "Installieren"
@@ -75,19 +77,19 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     if (shots) await p.screenshot({ path: shots + '/normal.png' });
     await installieren(); assert.deepEqual([await version(), await betrag()], [V, 202]);
     await p.waitForTimeout(800); await p.evaluate(() => { cloudDirty = true; return cloudAutoUploadRun(); });
-    assert.deepEqual([cloudBetrag(), cloud.data.dataFormat], [202, 1]);
+    assert.deepEqual([cloudBetrag(), cloud.data.dataFormat], [202, 2]);
     ok('4.29.0 -> ' + V + ' über "Installieren", ungesicherte Änderung kommt danach an, Datenversion steht in der Cloud');
 
     // 2. Cloud ohne Angabe (von 4.29.0 gesichert) lädt weiter automatisch
     fremd(undefined, 203); delete cloud.data.dataFormat; await zurueck();
-    await p.waitForFunction(() => allData.users[1].data[2026].Januar.Leben.Freizeit === 203 && !cloudCheckRunning);
+    await p.waitForFunction(() => testBetrag(allData.users[1]) === 203 && !cloudCheckRunning);
     await p.waitForTimeout(800);
     ok('Gemischter Betrieb mit 4.29.0 geht');
 
     // 3. Cloud zu neu, auch mitten in der Prüfung: nichts lesen, nichts schreiben
     served = html; await aendern(204);
     let w = schreiben, m = await meta();
-    beimPruefen = null; fremd(2, 900);
+    beimPruefen = null; fremd(3, 900);
     await p.evaluate(() => cloudAutoUploadRun()); await state('outdated');
     await aendern(205); await zurueck(); await p.waitForTimeout(500);
     await p.evaluate(() => cloudAutoUploadRun());
@@ -111,9 +113,9 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     // 5. Datei-Export trägt die Datenversion, zu neue Datei wird abgelehnt, alte geht
     const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => exportDataJSON())]);
     const exp = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    assert.deepEqual([exp.dataFormat, exp.data.users[1].data[2026].Januar.Leben.Freizeit], [1, 205]);
+    assert.deepEqual([exp.dataFormat, testBetrag(exp.data.users[1])], [2, 205]);
     const importieren = o => p.evaluate(t => { const d = new DataTransfer(); d.items.add(new File([t], 'x.json')); const i = document.createElement('input'); i.type = 'file'; i.files = d.files; importDataJSON(i); }, JSON.stringify(o));
-    await importieren({ app: 'x', appVersion: '5.0', dataFormat: 2, data: { anders: 1 } });
+    await importieren({ app: 'x', appVersion: '5.0', dataFormat: 3, data: { anders: 1 } });
     await p.locator('#cloudConfirmTitle:text("Update nötig")').waitFor();
     if (shots) await p.screenshot({ path: shots + '/import.png' });
     await p.evaluate(() => closeCloudConfirm()); assert.equal(await gespeichert(), 205);
@@ -134,7 +136,7 @@ const kopie = v => JSON.parse(JSON.stringify(v));
 
     // 7. Während des Hochladens wird die Cloud zu neu: Schreiben greift ins Leere
     await p.evaluate(() => cloudUploadStart()); await p.click('#cloudConfirmOk'); await state('idle');
-    await aendern(207); beimPruefen = () => fremd(3, 901);
+    await aendern(207); beimPruefen = () => fremd(4, 901);
     await p.evaluate(() => cloudAutoUploadRun()); assert.equal(cloudBetrag(), 901);
     await zurueck(); await state('outdated');
     // Abmelden räumt den Hinweis weg

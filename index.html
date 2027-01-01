@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v4.30.0 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.0.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback
     const script = document.createElement('script');
@@ -1607,7 +1607,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v4.30.0</div>
+        <div class="version">v5.0.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2136,9 +2136,22 @@ small { font-size: 12px; color: #999; }
         </p>
       </div>
 
+      <!-- v5.0.0: MAJOR - NEUER DATENAUFBAU -->
+      <div class="settings-card" style="background: #eff6ff; border-color: #93c5fd; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 0.5rem;">🚀 v5.0.0 - Major: Neuer Datenaufbau (aktuell)</p>
+        <p style="font-size: 12px; color: #1d4ed8; line-height: 1.6; margin: 0;">
+          <strong>Neu im Inneren:</strong> Kategorien, Posten, Fixkosten und Sparkonten haben jetzt feste Kennungen. Beträge hängen nicht mehr am Namen, Umbenennen bringt nichts mehr durcheinander. Die Bedienung bleibt gleich.<br>
+          <strong>Umstellung:</strong> Beim ersten Start stellt die App deine Daten von selbst um und rechnet jeden Monat vorher und nachher nach. Das Ergebnis steht in den Einstellungen unter "App Update". Dein alter Stand bleibt zusätzlich auf dem Gerät gespeichert.<br>
+          <strong>Behoben:</strong> Zeilen im Budget-Schnellrechner behalten beim Umbenennen einer Kategorie ihre Zuordnung. Ein Import direkt nach einer Änderung geht nicht mehr verloren.<br>
+          <strong>Vorbereitet:</strong> Einnahmen-Kategorien, einzelne Buchungen und Pockets für die nächsten Versionen. Davon ist noch nichts zu sehen.<br>
+          <strong>Update-Art:</strong> Pflicht-Update, weil sich der Aufbau der Daten ändert. Ältere Versionen können die neuen Daten nicht lesen. Sobald ein Gerät mit 5.0.0 etwas sichert, zeigen Geräte mit 4.30.0 "Update nötig" und pausieren den Abgleich.<br>
+          <strong>Was testen:</strong> Vorher auf jedem Gerät exportieren und ein paar Monate notieren. Nach dem Update dieselben Monate vergleichen, eine Kategorie umbenennen und auf dem zweiten Gerät nachsehen.
+        </p>
+      </div>
+
       <!-- v4.30.0: FEATURE - SCHUTZ VOR ZU ALTEN VERSIONEN -->
-      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v4.30.0 - Feature: Schutz vor zu alten Versionen (aktuell)</p>
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v4.30.0 - Feature: Schutz vor zu alten Versionen</p>
         <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
           <strong>Neu:</strong> Cloud-Daten und Export-Dateien tragen jetzt eine eigene Datenversion. Daran erkennt die App, ob sie die Daten versteht.<br>
           <strong>Pflicht-Update:</strong> Sind die Daten in der Cloud neuer als die App, pausiert der Abgleich und oben steht "Update nötig". Die App lädt und sichert dort nichts mehr, bis du auf "Installieren" tippst. Normale Updates bleiben freiwillig.<br>
@@ -5415,7 +5428,7 @@ small { font-size: 12px; color: #999; }
       <!-- v4.10.0: App Update -->
       <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
         <p style="font-size: 12px; font-weight: 600; color: #1e40af; margin: 0 0 0.25rem 0;">🔄 App Update</p>
-        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Installiert: <strong id="appUpdateVersion">–</strong>. Sucht nach einer neueren Version. Installiert wird sie erst, wenn du zustimmst. Deine gespeicherten Daten bleiben erhalten.<br><span id="appOfflineStatus"></span></p>
+        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Installiert: <strong id="appUpdateVersion">–</strong>. Sucht nach einer neueren Version. Installiert wird sie erst, wenn du zustimmst. Deine gespeicherten Daten bleiben erhalten.<br><span id="appOfflineStatus"></span><br><span id="umstellungStatus"></span></p>
         <button onclick="checkForAppUpdate(true)" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px;">🔄 App Update</button>
         <p id="appUpdateStatus" style="font-size: 11px; line-height: 1.5; margin: 0.5rem 0 0 0; min-height: 1em; color: #1e40af;"></p>
       </div>
@@ -5747,9 +5760,9 @@ function getKategorien() {
   return user.kategorien;
 }
 
-function isSparKategorie(katName) {
-  const kategorien = getKategorien();
-  const kat = kategorien.find(k => k.name === katName);
+function katById(katId) { return getKategorien().find(k => k.id === katId) || null; }
+function isSparKategorie(katId) {
+  const kat = katById(katId);
   return kat ? kat.tag === 'sparen' : false;
 }
 
@@ -5759,7 +5772,212 @@ const YEARS = Array.from({length: 27}, (_, i) => 2024 + i);
 let currentUser = null, currentYear = 2024, currentMonth = 0;
 let lastActiveTab = -1; // v4.7.2: Guard gegen doppelte Tab-Renders
 let inputsDirty = true; // v4.7.3: Dirty Flag für renderInputs()
-let allData = JSON.parse(localStorage.getItem('haushaltsbuch_multiuser') || '{}');
+
+// ============================================================
+// v5.0.0: DATENAUFBAU 2 (feste IDs statt Namen, Beschreibung in DATENAUFBAU.md)
+// ============================================================
+// DATA_FORMAT nur erhöhen, wenn eine ältere App die Daten falsch lesen, überschreiben oder verlieren könnte (= Pflicht-Update).
+// Steht als dataFormat neben den Daten im Cloud-Paket und im Export; fehlt die Angabe (bis v4.29.0), gilt 1.
+const DATA_FORMAT = 2;
+const STORAGE_KEY = 'gehaltsplaner_daten';
+const STORAGE_KEY_V1 = 'haushaltsbuch_multiuser';   // Aufbau 1 (bis v4.30.0): wird nur noch gelesen und bleibt als alter Stand liegen
+const MIGRATION_KEY = 'gp_umstellung';
+const CLOUD_META_KEY = 'gp_cloud_meta';
+const EINNAHME_GEHALT = 'gehalt';   // erste Einnahmen-Kategorie, weitere kommen mit 5.2
+
+// Aufbau 1 -> 2 für einen Benutzer. Die vergebenen IDs hängen nur von den Daten ab: Zwei Geräte mit gleichem Stand
+// kommen zum selben Ergebnis, sonst sähe der Abgleich einen Konflikt.
+function umstellenBenutzer(alt) {
+  const u = JSON.parse(JSON.stringify(alt));
+  const vergeben = new Set();
+  const festeId = (id, ersatz) => {
+    const basis = id ? String(id) : ersatz;
+    let neu = basis;
+    for (let n = 2; vergeben.has(neu); n++) neu = basis + '-' + n;
+    vergeben.add(neu);
+    return neu;
+  };
+  u.kategorien.forEach((kat, i) => {
+    kat.id = festeId(kat.id, 'kat-' + (i + 1));
+    kat.posten.forEach((p, j) => { p.id = festeId(p.id, kat.id + '-' + (j + 1)); });
+  });
+  if (Array.isArray(u.budgetOrder)) u.budgetOrder = u.budgetOrder.map(key => {
+    const m = /^idx(\d+)$/.exec(key);
+    return m && u.kategorien[m[1]] ? u.kategorien[m[1]].id : key;
+  });
+  const katIdVon = name => (u.kategorien.find(k => k.name === name) || {}).id;
+
+  // Fixkosten und Sparkonten: Kategorie über katId; id löst die bisherige Serien-ID (sid) ab und gibt es jetzt an jedem Eintrag
+  [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(([kind, kurz]) => {
+    if (!u[kind] || typeof u[kind] !== 'object') u[kind] = {};
+    Object.keys(u[kind]).filter(y => Array.isArray(u[kind][y])).forEach(y => {
+      u[kind][y] = u[kind][y].filter(it => it && typeof it === 'object').map((it, i) => {
+        const neu = Object.assign({}, it, { id: it.sid || festeId(null, kurz + '-' + y + '-' + (i + 1)) });
+        delete neu.sid;
+        const katId = katIdVon(it.category);
+        if (katId) { neu.katId = katId; delete neu.category; }   // sonst bleibt der Name der gelöschten Kategorie als Text stehen
+        return neu;
+      });
+    });
+  });
+  (Array.isArray(u.szenarien) ? u.szenarien : []).forEach(sz => (sz.lines || []).forEach(l => {
+    const katId = katIdVon(l.kat);
+    if (katId) { l.katId = katId; delete l.kat; }
+  }));
+
+  // Einnahmen haben eigene Kategorien; heute gibt es nur "Gehalt"
+  u.einnahmen = [{ id: EINNAHME_GEHALT, name: 'Gehalt' }];
+  u.einnahmenStandard = {};
+  Object.keys(u.monthlyStandard || {}).forEach(y => {
+    const v = parseFloat(u.monthlyStandard[y]);
+    if (v > 0) u.einnahmenStandard[y] = { [EINNAHME_GEHALT]: v };
+  });
+
+  // Beträge: data[Jahr][Monatsname][Kategoriename][Postenname] -> plan['JJJJ-MM'].posten[Posten-ID]
+  u.plan = {};
+  const rest = {};
+  Object.keys(u.data || {}).forEach(y => Object.keys(u.data[y] || {}).forEach(monat => {
+    const md = u.data[y][monat], m = MONTHS.indexOf(monat);
+    if (!md || typeof md !== 'object') return;
+    const key = m < 0 ? y + '-' + monat : ymStr(parseInt(y), m);
+    const neu = { posten: {} };
+    const einkommen = parseFloat(md.monthlyIncome);
+    if (einkommen) neu.einnahmen = { [EINNAHME_GEHALT]: einkommen };
+    delete md.monthlyIncome;
+    u.kategorien.forEach(kat => kat.posten.forEach(p => {
+      const km = md[kat.name];
+      if (m < 0 || !km || typeof km !== 'object' || !Object.prototype.hasOwnProperty.call(km, p.name) || !postenActive(p, parseInt(y), m)) return;
+      const betrag = parseFloat(km[p.name]);
+      if (betrag) neu.posten[p.id] = betrag;
+      delete km[p.name];
+    }));
+    if (m >= 0 && (neu.einnahmen || Object.keys(neu.posten).length)) u.plan[key] = neu;
+    // Beträge gelöschter Kategorien/Posten waren schon bisher unsichtbar und zählten nicht mit: aufheben, nicht wegwerfen
+    Object.keys(md).forEach(k => Object.keys(md[k] && typeof md[k] === 'object' ? md[k] : {}).forEach(n => {
+      if (parseFloat(md[k][n])) ((rest[key] = rest[key] || {})[k] = rest[key][k] || {})[n] = md[k][n];
+    }));
+  }));
+  if (Object.keys(rest).length) u.altbestand = rest;
+  delete u.data; delete u.monthlyStandard;
+  return u;
+}
+// Einkommen, Ausgaben und Sparen eines Monats in Cent; einmal nach Aufbau 1 (Namen) und einmal nach Aufbau 2 (IDs) gerechnet
+function monatsSummen(u, y, m, einkommen, postenBetrag, tagVon) {
+  const s = { ausgaben: 0, sparen: 0 };
+  u.kategorien.forEach(kat => kat.posten.filter(p => postenActive(p, y, m)).forEach(p => { s[tagVon(kat)] += postenBetrag(kat, p); }));
+  ['fixkosten', 'sparkonten'].forEach(kind => ((u[kind] || {})[y] || []).filter(it => it && serieAktiv(it, y, m)).forEach(it => {
+    const b = parseFloat(it.betrag) || 0;
+    s[tagVon(it)] += it.type === 'jahresausgabe' ? b / 12 : b;
+  }));
+  return [einkommen, s.ausgaben, s.sparen].map(v => Math.round((v || 0) * 100)).join('/');
+}
+function umstellungPruefen(alt, neu, pruefung) {
+  const jahre = new Set();
+  ['data', 'fixkosten', 'sparkonten', 'monthlyStandard'].forEach(f => Object.keys(alt[f] || {}).forEach(y => { if (parseInt(y)) jahre.add(parseInt(y)); }));
+  const tag = k => k && k.tag === 'sparen' ? 'sparen' : 'ausgaben';
+  jahre.forEach(y => MONTHS.forEach((name, m) => {
+    const md = ((alt.data || {})[y] || {})[name] || {}, gezaehlt = new Set(), plan = neu.plan[ymStr(y, m)] || { posten: {} };
+    const a = monatsSummen(alt, y, m, parseFloat(md.monthlyIncome || (alt.monthlyStandard || {})[y]),
+      (kat, p) => {
+        const schluessel = JSON.stringify([kat.name, p.name]);
+        if (gezaehlt.has(schluessel)) return 0;   // gleicher Name = gleicher Betrag, zählte auch bisher nur einmal
+        gezaehlt.add(schluessel);
+        return parseFloat((md[kat.name] || {})[p.name]) || 0;
+      },
+      x => tag(alt.kategorien.find(k => k.name === (x.posten ? x.name : x.category))));
+    const b = monatsSummen(neu, y, m, (plan.einnahmen || neu.einnahmenStandard[y] || {})[EINNAHME_GEHALT],
+      (kat, p) => plan.posten[p.id] || 0,
+      x => tag(x.posten ? x : neu.kategorien.find(k => k.id === x.katId)));
+    pruefung.monate++;
+    if (a !== b) pruefung.abweichungen.push((alt.name || '?') + ', ' + name + ' ' + y);
+  }));
+}
+// Nimmt Daten in jedem Aufbau an (Gerät, Cloud, Import) und liefert Aufbau 2. Die übergebenen Daten bleiben unverändert.
+function zuAktuellemFormat(daten, pruefung) {
+  if (Number(daten.format) >= 2) return daten;
+  const ergebnis = pruefung || { monate: 0, abweichungen: [] };
+  const neu = Object.assign({}, daten, { format: 2, users: {} });
+  Object.keys(daten.users || {}).forEach(id => {
+    if (!daten.users[id] || typeof daten.users[id] !== 'object') return;
+    const alt = JSON.parse(JSON.stringify(daten.users[id]));
+    initKategorien(alt);   // sehr alte Stände ohne Kategorien
+    alt.kategorien = (Array.isArray(alt.kategorien) ? alt.kategorien : []).filter(Boolean);
+    alt.kategorien.forEach(k => { k.posten = (Array.isArray(k.posten) ? k.posten : []).filter(Boolean); });
+    neu.users[id] = umstellenBenutzer(alt);
+    umstellungPruefen(alt, neu.users[id], ergebnis);
+  });
+  if (ergebnis.abweichungen.length) console.warn('Umstellung, abweichende Monate:', ergebnis.abweichungen);
+  return neu;
+}
+let umstellungMeldung = null;   // { text, fehler }, wird nach dem Start angezeigt
+function ladeDaten() {
+  const gespeichert = localStorage.getItem(STORAGE_KEY), altText = localStorage.getItem(STORAGE_KEY_V1);
+  if (gespeichert) {
+    // Ein noch offenes Fenster mit der alten App kann nach der Umstellung weiter in den alten Speicher schreiben
+    const info = JSON.parse(localStorage.getItem(MIGRATION_KEY) || 'null');
+    if (info && altText && info.quelle !== cloudHash(altText)) {
+      info.quelle = cloudHash(altText);
+      localStorage.setItem(MIGRATION_KEY, JSON.stringify(info));
+      umstellungMeldung = { fehler: true, text: 'Ein noch offenes Fenster mit der alten App-Version hat nach der Umstellung gespeichert. Bitte prüfe deine letzte Änderung und schließe alte Fenster.' };
+    }
+    return zuAktuellemFormat(JSON.parse(gespeichert));
+  }
+  if (!altText) return { format: DATA_FORMAT, users: {} };
+  const pruefung = { monate: 0, abweichungen: [] };
+  const neu = zuAktuellemFormat(JSON.parse(altText), pruefung), text = JSON.stringify(neu);
+  localStorage.setItem(STORAGE_KEY, text);
+  if (localStorage.getItem(STORAGE_KEY) !== text) throw new Error('Der Browser hat die Daten nicht übernommen.');
+  localStorage.setItem(MIGRATION_KEY, JSON.stringify({ am: new Date().toISOString(), monate: pruefung.monate, abweichungen: pruefung.abweichungen, quelle: cloudHash(altText) }));
+  // War vorher alles in der Cloud gesichert, gilt das auch für den umgestellten Stand (sonst falscher Konflikt)
+  const meta = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || 'null');
+  if (meta && meta.localHash && meta.localHash === cloudHash(altText)) { meta.localHash = cloudHash(text); cloudWriteMeta(meta); }
+  if (pruefung.monate) umstellungMeldung = pruefung.abweichungen.length
+    ? { fehler: true, text: 'Daten umgestellt, aber ' + pruefung.abweichungen.length + ' Monat(e) weichen ab. Details in den Einstellungen.' }
+    : { text: '✅ Daten umgestellt: ' + pruefung.monate + ' Monate verglichen, alle Zahlen gleich' };
+  return neu;
+}
+function umstellungAnzeigen() {
+  const info = JSON.parse(localStorage.getItem(MIGRATION_KEY) || 'null'), el = document.getElementById('umstellungStatus');
+  if (info && el && info.monate) el.textContent = info.abweichungen.length
+    ? '⚠️ Neuer Datenaufbau seit ' + cloudFmtDate(info.am) + ': Abweichung bei ' + info.abweichungen.join('; ') + '. Der alte Stand ist auf diesem Gerät noch gespeichert.'
+    : '✓ Neuer Datenaufbau seit ' + cloudFmtDate(info.am) + ': ' + info.monate + ' Monate verglichen, alle Zahlen gleich.';
+  const meldung = umstellungMeldung;
+  if (meldung) setTimeout(() => meldung.fehler ? cloudToast(meldung.text, true) : showSuccessMessage(meldung.text), 2700);   // nach "App aktualisiert"
+}
+let allData;
+try { allData = ladeDaten(); } catch (e) {
+  // Nichts überschreiben und einen Weg zur nächsten Version offen lassen (die App startet sonst immer wieder aus dem Gerätespeicher)
+  document.body.innerHTML = '<div style="max-width: 420px; margin: 20vh auto; padding: 1.5rem; font: 16px/1.5 sans-serif; text-align: center;"><p><strong>Deine Daten konnten nicht geöffnet werden.</strong></p><p>Sie sind unverändert auf diesem Gerät gespeichert. Bitte melde diesen Fehler:</p><p id="ladeFehler"></p><button id="ladeNeu" style="padding: 12px 20px; font-size: 16px;">App neu vom Server laden</button></div>';
+  document.getElementById('ladeFehler').textContent = e.message;
+  document.getElementById('ladeNeu').onclick = async () => { try { await caches.delete('gehaltsplaner-app'); } catch (e2) {} location.reload(); };
+  throw e;
+}
+
+// Zugriff auf die geplanten Beträge. y = Jahr, m = Monat 0-11
+function planMonat(y, m) { return (allData.users[currentUser].plan || {})[ymStr(y, m)] || { posten: {} }; }
+function planMonatAnlegen(y, m) {
+  const u = allData.users[currentUser], key = ymStr(y, m);
+  if (!u.plan) u.plan = {};
+  if (!u.plan[key]) u.plan[key] = { posten: {} };
+  return u.plan[key];
+}
+function planBetrag(y, m, postenId) { return planMonat(y, m).posten[postenId] || 0; }
+// Abweichendes Einkommen eines Monats; 0 = es gilt der Standard
+function monatsEinnahme(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] || 0; }
+function setMonatsEinnahme(y, m, betrag) {
+  if (betrag > 0) { const md = planMonatAnlegen(y, m); md.einnahmen = Object.assign({}, md.einnahmen, { [EINNAHME_GEHALT]: betrag }); return; }
+  const md = planMonat(y, m);
+  if (!md.einnahmen) return;
+  delete md.einnahmen[EINNAHME_GEHALT];
+  if (!Object.keys(md.einnahmen).length) delete md.einnahmen;
+}
+function setStandardEinnahme(y, betrag) {
+  const u = allData.users[currentUser];
+  if (!u.einnahmenStandard) u.einnahmenStandard = {};
+  u.einnahmenStandard[y] = Object.assign({}, u.einnahmenStandard[y], { [EINNAHME_GEHALT]: betrag });
+}
+// Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie
+function serieKatName(item) { const kat = katById(item.katId); return kat ? kat.name : (item.category || ''); }
 
 // ========================================
 // v4.0.9.6 OPTIMIERUNGEN
@@ -5833,7 +6051,7 @@ let savePending = false;   // v4.21.0: wartet ein Speichern auf den Timer?
 function writeAllDataNow() {
   savePending = false;
   const dataString = JSON.stringify(allData);
-  localStorage.setItem('haushaltsbuch_multiuser', dataString);
+  localStorage.setItem(STORAGE_KEY, dataString);
   try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(dataString); } catch (e) { console.warn('cloudOnLocalSaved:', e); }
 }
 function debouncedSaveAllData() {
@@ -5880,7 +6098,7 @@ function migrateDataStructure() {
 migrateDataStructure();
 
 // ✨ v3.8.1: Input Cache für Performance
-let inputCache = {};  // { inputId: { element, category, subcat } }
+let inputCache = {};  // { postenId: { element, katId } }
 let activeKatIdx = null;  // v4.9.0: Index der Kategorie, die gerade im Modal geöffnet ist
 let updateSummaryTimeout = null;  // Debounce für updateSummary
 
@@ -6082,11 +6300,8 @@ function buildInputCache() {
   // v4.6.8: getKategorien() statt hardcodierter CATEGORIES
   getKategorien().forEach(kat => {
     kat.posten.forEach(posten => {
-      const inputId = (kat.name + '_' + posten.name).replace(/[^a-zA-Z0-9]/g, '');
-      const el = document.getElementById(inputId);
-      if (el && el.tagName === 'INPUT') {
-        inputCache[inputId] = { element: el, category: kat.name, subcat: posten.name };
-      }
+      const el = document.getElementById('posten_' + posten.id);
+      if (el) inputCache[posten.id] = { element: el, katId: kat.id };
     });
   });
 }
@@ -6152,33 +6367,6 @@ function renderKategorienTab() {
   }).join('');
 }
 
-// v4.24.0.1: Betraege liegen unter dem Namen von Kategorie/Posten. Beim Umbenennen alle Monate und Jahre mitnehmen.
-function renameBudgetData(user, katName, oldName, newName, activeIdxFn) {
-  if (oldName === newName) return;
-  Object.keys(user.data || {}).forEach(y => {
-    Object.keys(user.data[y] || {}).forEach(m => {
-      if (activeIdxFn) { const mi = MONTHS.indexOf(m); if (mi >= 0 && !activeIdxFn(parseInt(y) * 12 + mi)) return; }   // v4.25.0: nur Monate dieses Postens
-      const km = user.data[y][m] && user.data[y][m][katName];
-      if (km && typeof km === 'object' && Object.prototype.hasOwnProperty.call(km, oldName)) {
-        if (!Object.prototype.hasOwnProperty.call(km, newName)) km[newName] = km[oldName];
-        delete km[oldName];
-      }
-    });
-  });
-}
-function renameKategorieData(user, oldKat, newKat) {
-  if (oldKat === newKat) return;
-  Object.keys(user.data || {}).forEach(y => {
-    Object.keys(user.data[y] || {}).forEach(m => {
-      const md = user.data[y][m];
-      if (md && typeof md === 'object' && md[oldKat] && typeof md[oldKat] === 'object') {
-        if (!md[newKat]) md[newKat] = md[oldKat];
-        else Object.keys(md[oldKat]).forEach(k => { if (!Object.prototype.hasOwnProperty.call(md[newKat], k)) md[newKat][k] = md[oldKat][k]; });
-        delete md[oldKat];
-      }
-    });
-  });
-}
 function postenKey(n) { return String(n).replace(/[^a-zA-Z0-9]/g, '').toLowerCase(); }
 
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -6232,24 +6420,8 @@ function saveKategorieFromModal() {
     // Bearbeiten
     const kat = user.kategorien.find(k => k.id === currentKategorieId);
     if (kat) {
-      const oldName = kat.name; // v4.7.2.1: Alten Namen merken
-      kat.name = name;
+      kat.name = name;   // v5.0.0: alles andere verweist auf die ID, Umbenennen ändert nur den Namen
       kat.tag = tag;
-
-      // v4.7.2.1: Rename in Fixkosten + Sparkonten über alle Jahre propagieren
-      if (oldName !== name) {
-        renameKategorieData(user, oldName, name);   // v4.24.0.1: Betraege der Budgetplanung mitnehmen
-        Object.keys(user.fixkosten || {}).forEach(year => {
-          (user.fixkosten[year] || []).forEach(item => {
-            if (item.category === oldName) item.category = name;
-          });
-        });
-        Object.keys(user.sparkonten || {}).forEach(year => {
-          (user.sparkonten[year] || []).forEach(item => {
-            if (item.category === oldName) item.category = name;
-          });
-        });
-      }
     }
   } else {
     // Neu
@@ -6274,10 +6446,10 @@ function openKategorieDeleteModal(katId) {
   const allYears = Object.keys(user.fixkosten || {});
   let fixCount = 0, sparCount = 0;
   allYears.forEach(year => {
-    fixCount += (user.fixkosten[year] || []).filter(i => i.category === kat.name).length;
+    fixCount += (user.fixkosten[year] || []).filter(i => i.katId === kat.id).length;
   });
   Object.keys(user.sparkonten || {}).forEach(year => {
-    sparCount += (user.sparkonten[year] || []).filter(i => i.category === kat.name).length;
+    sparCount += (user.sparkonten[year] || []).filter(i => i.katId === kat.id).length;
   });
 
   const warningEl = document.getElementById('kategorieDeleteWarning');
@@ -6306,11 +6478,14 @@ function confirmDeleteKategorie() {
 
   // v4.6.9.5: Fixkosten + Sparkonten mit dieser Kategorie ebenfalls löschen
   Object.keys(user.fixkosten || {}).forEach(year => {
-    user.fixkosten[year] = (user.fixkosten[year] || []).filter(i => i.category !== kat.name);
+    user.fixkosten[year] = (user.fixkosten[year] || []).filter(i => i.katId !== kat.id);
   });
   Object.keys(user.sparkonten || {}).forEach(year => {
-    user.sparkonten[year] = (user.sparkonten[year] || []).filter(i => i.category !== kat.name);
+    user.sparkonten[year] = (user.sparkonten[year] || []).filter(i => i.katId !== kat.id);
   });
+
+  kat.posten.forEach(p => deletePostenAmounts(user, p, () => true));
+  (user.szenarien || []).forEach(sz => sz.lines.forEach(l => { if (l.katId === kat.id) { l.kat = kat.name; delete l.katId; } }));   // Szenarien behalten die Zeile
 
   // Kategorie selbst löschen
   user.kategorien = user.kategorien.filter(k => k.id !== currentKategorieId);
@@ -6383,15 +6558,10 @@ function postenIsEmpty(p) {
   return true;
 }
 // Betraege eines Postens in den Monaten loeschen, in denen er (vor der Aenderung) galt und pred(k) zutrifft
-function deletePostenAmounts(user, kat, p, pred) {
-  Object.keys(user.data || {}).forEach(y => {
-    Object.keys(user.data[y] || {}).forEach(mk => {
-      const mi = MONTHS.indexOf(mk); if (mi < 0) return;
-      const k = parseInt(y) * 12 + mi;
-      if (!pred(k) || !postenActiveIdx(p, k)) return;
-      const km = user.data[y][mk] && user.data[y][mk][kat.name];
-      if (km && typeof km === 'object') delete km[p.name];
-    });
+function deletePostenAmounts(user, p, pred) {
+  Object.keys(user.plan || {}).forEach(key => {
+    const k = ymIdx(key);
+    if (pred(k) && postenActiveIdx(p, k)) delete user.plan[key].posten[p.id];
   });
 }
 
@@ -6529,8 +6699,6 @@ function savePostenFromModal() {
     if (posten) {
       // v4.24.0.1 + v4.25.0: gleicher Name ist nur erlaubt, wenn sich die Zeitraeume nicht ueberschneiden
       if (kat.posten.some(p => p.id !== posten.id && postenKey(p.name) === dupKey && postenOverlap(p, posten))) { alert(conflictMsg); return; }
-      const oldName = posten.name;
-      renameBudgetData(user, kat.name, oldName, name, k => postenActiveIdx(posten, k));   // v4.24.0.1: Betraege mitnehmen
       posten.name = name;
     }
   } else {
@@ -6599,17 +6767,17 @@ function confirmDeletePosten() {
     const k0 = ctx.y * 12 + ctx.m;
     const scope = (document.getElementById('postenDeleteScope') || {}).value || 'month';
     if (scope === 'all') {
-      deletePostenAmounts(user, kat, p, () => true);
+      deletePostenAmounts(user, p, () => true);
       kat.posten = kat.posten.filter(x => x.id !== p.id);
     } else {
       if (scope === 'month') {
-        deletePostenAmounts(user, kat, p, k => k === k0);
+        deletePostenAmounts(user, p, k => k === k0);
         p.aus = (p.aus || []).concat(ymStr(ctx.y, ctx.m));
       } else if (scope === 'year') {
-        deletePostenAmounts(user, kat, p, k => Math.floor(k / 12) === ctx.y);
+        deletePostenAmounts(user, p, k => Math.floor(k / 12) === ctx.y);
         for (let mm = 0; mm < 12; mm++) p.aus = (p.aus || []).concat(ymStr(ctx.y, mm));
       } else {   // from
-        deletePostenAmounts(user, kat, p, k => k >= k0);
+        deletePostenAmounts(user, p, k => k >= k0);
         const nb = k0 - 1;
         if (ymIdx(p.bis) === null || ymIdx(p.bis) > nb) p.bis = ymStr(Math.floor(nb / 12), ((nb % 12) + 12) % 12);
       }
@@ -6654,20 +6822,18 @@ function szBasisFromMonth(y, m) {
   // ensureSerienForYear legt fehlende Jahreslisten an; der Schnellrechner soll echte Daten nie veraendern, also wieder entfernen
   const hadList = {}; ['fixkosten', 'sparkonten'].forEach(k => { hadList[k] = !!(u[k] && u[k][y]); });
   try {
-    const md = ((u.data || {})[y] || {})[MONTHS[m]] || {};
-    const income = md.monthlyIncome > 0 ? md.monthlyIncome : getStandardInfo(y).value;
+    const income = monatsEinnahme(y, m) || getStandardInfo(y).value;
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
         const b = parseFloat(it.betrag) || 0;
         const mon = it.type === 'jahresausgabe' ? parseFloat((b / 12).toFixed(2)) : b;
-        lines.push({ id: generateId(), kat: it.category, name: it.name, betrag: mon, quelle: pair[1] });
+        lines.push(Object.assign({ id: generateId(), name: it.name, betrag: mon, quelle: pair[1] }, katById(it.katId) ? { katId: it.katId } : { kat: it.category || '' }));
       });
     });
     getKategorien().forEach(kat => {
       activePosten(kat, y, m).forEach(pp => {
-        const v = parseFloat(md[kat.name] && md[kat.name][pp.name]) || 0;
-        lines.push({ id: generateId(), kat: kat.name, name: pp.name, betrag: v, quelle: 'posten' });
+        lines.push({ id: generateId(), katId: kat.id, name: pp.name, betrag: planBetrag(y, m, pp.id), quelle: 'posten' });
       });
     });
     return { income: parseFloat(income) || 0, lines };
@@ -6676,9 +6842,11 @@ function szBasisFromMonth(y, m) {
     ['fixkosten', 'sparkonten'].forEach(k => { if (!hadList[k] && u[k] && u[k][y]) delete u[k][y]; });
   }
 }
+// Zeilen verweisen per katId auf die Kategorie; ist sie gelöscht, steht ihr Name als Text in kat
+function szKatKey(l) { return katById(l.katId) ? l.katId : 'alt:' + (l.kat || ''); }
 function szTotals(income, lines) {
   let aus = 0, spar = 0;
-  lines.forEach(l => { const v = parseFloat(l.betrag) || 0; if (isSparKategorie(l.kat)) spar += v; else aus += v; });
+  lines.forEach(l => { const v = parseFloat(l.betrag) || 0; if (isSparKategorie(l.katId)) spar += v; else aus += v; });
   income = parseFloat(income) || 0;
   return { income, aus, spar, saldo: income - aus - spar, quote: income > 0 ? Math.round(spar / income * 100) : 0 };
 }
@@ -6731,8 +6899,8 @@ function szListHtml() {
 
 function szEditorHtml(sz) {
   const kats = getKategorien();
-  const order = kats.map(k => k.name);
-  sz.lines.forEach(l => { if (order.indexOf(l.kat) < 0) order.push(l.kat); });
+  const order = kats.map(k => k.id);
+  sz.lines.forEach(l => { if (order.indexOf(szKatKey(l)) < 0) order.push(szKatKey(l)); });
   let html = `<button onclick="closeSzenario()" style="padding: 6px 10px; font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #374151; margin-bottom: 0.75rem;">← Alle Szenarien</button>
     <div style="font-size: 16px; font-weight: 700;">${esc(sz.name)}</div>
     <div style="font-size: 12px; color: #9ca3af; margin: 2px 0 1rem 0;">${sz.basis ? 'Start: ' + esc(szMonthLabel(sz.basis)) + ' (Kopie, deine echten Daten bleiben unverändert)' : 'Leer gestartet'}</div>
@@ -6744,14 +6912,14 @@ function szEditorHtml(sz) {
       <div class="kpi"><div class="kpi-label">Saldo</div><div class="kpi-value" id="szSaldo">€0</div><div class="sz-delta" id="szDeltaSaldo"></div></div>
     </div>`;
   if (sz.basis) html += `<button onclick="szReset('${sz.id}')" style="padding: 6px 10px; font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #374151; margin-bottom: 1rem;">↺ Auf ${esc(szMonthLabel(sz.basis))} zurücksetzen</button>`;
-  order.forEach(kn => {
-    const ls = sz.lines.filter(l => l.kat === kn);
+  order.forEach(key => {
+    const ls = sz.lines.filter(l => szKatKey(l) === key);
     if (!ls.length) return;
-    const spar = isSparKategorie(kn);
+    const spar = isSparKategorie(key), kn = (katById(key) || { name: ls[0].kat || '' }).name;
     html += `<div class="settings-card" style="margin-bottom: 0.75rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
         <div style="font-size: 14px; font-weight: 600;">${esc(kn)} <span style="font-size: 11px; color: #9ca3af; font-weight: 400;">${spar ? 'Sparen' : 'Ausgaben'}</span></div>
-        <div style="font-size: 13px; font-weight: 600;" data-szcat="${esc(kn)}"></div>
+        <div style="font-size: 13px; font-weight: 600;" data-szcat="${esc(key)}"></div>
       </div>`;
     ls.forEach(l => {
       const mark = l.quelle === 'fix' ? '📌 ' : (l.quelle === 'spar' ? '🏦 ' : '');
@@ -6788,8 +6956,8 @@ function szUpdateKpis() {
   set('szDeltaQuote', ist ? dl(t.quote, ist.quote, ' Pkt.') : '');
   set('szDeltaSaldo', ist ? dl(t.saldo, ist.saldo, ' €') : '');
   document.querySelectorAll('#szHost [data-szcat]').forEach(el => {
-    const kn = el.getAttribute('data-szcat');   // getAttribute liefert den entschluesselten Namen
-    el.textContent = szFmt(sz.lines.filter(l => l.kat === kn).reduce((a, l) => a + (parseFloat(l.betrag) || 0), 0));
+    const key = el.getAttribute('data-szcat');   // getAttribute liefert den entschluesselten Namen
+    el.textContent = szFmt(sz.lines.filter(l => szKatKey(l) === key).reduce((a, l) => a + (parseFloat(l.betrag) || 0), 0));
   });
 }
 function szEditIncome(v) {
@@ -6895,7 +7063,7 @@ function szReset(id) {
 function openSzLine() {
   const sel = document.getElementById('szLineKat');
   sel.innerHTML = '';
-  getKategorien().forEach(k => sel.add(new Option(k.name + ' (' + (k.tag === 'sparen' ? 'Sparen' : 'Ausgaben') + ')', k.name)));
+  getKategorien().forEach(k => sel.add(new Option(k.name + ' (' + (k.tag === 'sparen' ? 'Sparen' : 'Ausgaben') + ')', k.id)));
   document.getElementById('szLineName').value = '';
   document.getElementById('szLineAmount').value = '';
   document.getElementById('szLineModal').style.display = 'flex';
@@ -6905,10 +7073,10 @@ function closeSzLine() { document.getElementById('szLineModal').style.display = 
 function saveSzLine() {
   const sz = szFind(szOpenId); if (!sz) return;
   const name = document.getElementById('szLineName').value.trim();
-  const kat = document.getElementById('szLineKat').value;
+  const katId = document.getElementById('szLineKat').value;
   if (!name) { alert('Name ist erforderlich!'); return; }
-  if (!kat) { alert('Bitte eine Kategorie wählen. Kategorien legst du im Budgetplaner an.'); return; }
-  sz.lines.push({ id: generateId(), kat, name, betrag: parseFloat(document.getElementById('szLineAmount').value) || 0, quelle: 'neu' });
+  if (!katId) { alert('Bitte eine Kategorie wählen. Kategorien legst du im Budgetplaner an.'); return; }
+  sz.lines.push({ id: generateId(), katId, name, betrag: parseFloat(document.getElementById('szLineAmount').value) || 0, quelle: 'neu' });
   closeSzLine(); saveAllData(); renderSzenarien();
 }
 
@@ -6919,7 +7087,7 @@ function initUsers() {
     
     // Stelle sicher dass allData.users existiert
     if (!allData || !allData.users) {
-      allData = { users: {} };
+      allData = { format: DATA_FORMAT, users: {} };
     }
     
     // v4.6.1: Migration — initKategorien für alle bestehenden User aufrufen
@@ -6957,10 +7125,11 @@ function createNewUser(name) {
       id: userId,
       name: name.trim(),
       avatar: name.trim().charAt(0).toUpperCase(),
-      monthlyStandard: {},
+      einnahmen: [{ id: EINNAHME_GEHALT, name: 'Gehalt' }],
+      einnahmenStandard: {},
       fixkosten: {},
       sparkonten: {},
-      data: {}
+      plan: {}
     };
     
     allData.users[userId] = newUser;
@@ -7395,7 +7564,6 @@ function switchYear() {
   
   if (yearSelect) {
     currentYear = parseInt(yearSelect.value);
-    if (!allData.users[currentUser].data[currentYear]) allData.users[currentUser].data[currentYear] = {};
     updateYearDisplay();
     renderInputs();
   }
@@ -7414,13 +7582,12 @@ function switchMonth() {
 }
 
 // v4.19.0: Zeitleiste (Monat vor/zurück, auch über Jahresgrenzen) und Einkommen-Fenster
-function updateIncomeHint(monthKey) {
+function updateIncomeHint() {
   const h = document.getElementById('incomeHint');
   const note = document.getElementById('standardInheritNote');
   const info = getStandardInfo(currentYear);
-  const md = (allData.users[currentUser].data[currentYear] || {})[monthKey] || {};
   if (h) {
-    if (md.monthlyIncome) h.textContent = 'abweichend in diesem Monat';
+    if (monatsEinnahme(currentYear, currentMonth)) h.textContent = 'abweichend in diesem Monat';
     else if (!info.value) h.textContent = 'Standard festlegen';
     else if (info.legacy) h.textContent = 'Standard (bisheriger Wert)';
     else if (info.from !== currentYear) h.textContent = 'Standard (aus ' + info.from + ')';
@@ -7621,17 +7788,12 @@ function renderInputs() {
       document.getElementById('katModal').classList.remove('active');
     }
 
-    const monthKey = MONTHS[currentMonth];
-    const userData = allData.users[currentUser].data[currentYear] || {};
-    const monthData = userData[monthKey] || {};
-    document.getElementById('monthlyIncome').value = monthData.monthlyIncome || '';
+    document.getElementById('monthlyIncome').value = monatsEinnahme(currentYear, currentMonth) || '';
 
     // v4.8.2.2: Input nur mit user.income vorausfüllen wenn kein jahresspezifischer Standard gesetzt
     // Wenn bereits manuell gesetzt → bestehenden Wert behalten, nicht überschreiben
     const standardInput = document.getElementById('standardGehaltInput');
     if (standardInput) {
-      const user = allData.users[currentUser];
-      const hasYearStandard = user.monthlyStandard && user.monthlyStandard[currentYear];
       standardInput.value = getStandardInfo(currentYear).value || '';   // v4.20.0: Vorjahres-Standard statt Benutzer-Gehalt
     }
     
@@ -7659,18 +7821,18 @@ function renderInputs() {
       // Render Posten der Kategorie (v4.25.0: nur Posten, die in diesem Monat gelten)
       activePosten(kat).forEach(posten => {
         const subcat = posten.name;
-        const value = monthData[catName] && monthData[catName][subcat] ? monthData[catName][subcat] : '';
-        const inputId = (catName + '_' + subcat).replace(/[^a-zA-Z0-9]/g, '');
+        const value = planBetrag(currentYear, currentMonth, posten.id) || '';
+        const inputId = 'posten_' + posten.id;
         subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange()"></div>`;
       });
 
     // ✨ v3.8.0: Add dynamic Fixkosten items from same category
-    const categoryFixkosten = fixkosten.filter(item => item.category === catName);
+    const categoryFixkosten = fixkosten.filter(item => item.katId === kat.id);
     categoryFixkosten.forEach(fkItem => {
       // Calculate monthly amount
       const monthlyAmount = parseFloat((fkItem.type === 'jahresausgabe' ? (fkItem.betrag / 12) : fkItem.betrag).toFixed(2));
       const value = monthlyAmount; // v4.16.1: immer der Betrag aus dem Tab, nicht ueberschreibbar
-      const inputId = (catName + '_' + fkItem.name).replace(/[^a-zA-Z0-9]/g, '');
+      const inputId = 'fix_' + fkItem.id;
       
       // Show with STANDARD badge
       subHtml += `<div class="subcategory-box" style="background: #eff6ff; border-color: #bfdbfe;">
@@ -7683,12 +7845,12 @@ function renderInputs() {
     });
 
     // ✨ v4.0.7.6: Add dynamic Sparkonten items from same category (NEU!)
-    const categorySparkonten = sparkonten.filter(item => item.category === catName);
+    const categorySparkonten = sparkonten.filter(item => item.katId === kat.id);
     categorySparkonten.forEach(skItem => {
       // Calculate monthly amount
       const monthlyAmount = parseFloat((skItem.type === 'jahresausgabe' ? (skItem.betrag / 12) : skItem.betrag).toFixed(2));
       const value = monthlyAmount; // v4.16.1: immer der Betrag aus dem Tab, nicht ueberschreibbar
-      const inputId = (catName + '_' + skItem.name).replace(/[^a-zA-Z0-9]/g, '');
+      const inputId = 'spar_' + skItem.id;
       
       // Show with SPAREN badge
       subHtml += `<div class="subcategory-box" style="background: #f0fdf4; border-color: #86efac;">
@@ -8015,7 +8177,6 @@ async function cloudHandleRedirect() {
 // ===== v4.15.0: CLOUD SICHERN / LADEN (MANUELL) =====
 // Pro Konto eine Zeile in app_data. Upload ersetzt die Cloud-Zeile, Download ersetzt die Daten dieses Geräts.
 // Konfliktschutz: Der Upload klappt nur, wenn die Cloud-Zeile noch den Stand hat, den dieses Gerät zuletzt gesehen hat (updated_at).
-const CLOUD_META_KEY = 'gp_cloud_meta';
 let cloudConfirmAction = null;
 
 function cloudUserId() {
@@ -8086,10 +8247,7 @@ function cloudRenderSyncStatus() {
   const s = cloudLoadSession();
   if (menu && s) menu.textContent = 'Angemeldet als ' + (s.email || 'Cloud-Konto') + '. ' + cloudShortState();
 }
-// ===== v4.30.0: DATENVERSION =====
-// DATA_FORMAT nur erhöhen, wenn eine ältere App die Daten falsch lesen, überschreiben oder verlieren könnte (= Pflicht-Update).
-// Steht als dataFormat neben den Daten im Cloud-Paket und im Export; fehlt die Angabe (bis v4.29.0), gilt 1.
-const DATA_FORMAT = 1;
+// ===== v4.30.0: DATENVERSION (DATA_FORMAT steht oben beim Datenaufbau) =====
 const CLOUD_STAMP_SELECT = '/rest/v1/app_data?select=updated_at,dataFormat:data-%3EdataFormat';
 const CLOUD_OUTDATED_TEXT = 'Update nötig: Die Daten in der Cloud sind neuer als diese App. Der Abgleich pausiert, deine Änderungen bleiben auf diesem Gerät.';
 function dataFormatTooNew(format) { return format !== undefined && format !== null && !(Number(format) <= DATA_FORMAT); }
@@ -8217,11 +8375,10 @@ async function cloudDownloadStart() {
   }
   cloudSetSyncResult('', false);
   const cloudCount = cloudProfileCount(cloudData), local = cloudProfileCount(allData);
-  openCloudConfirm('Aus Cloud laden', 'Cloud-Stand vom ' + cloudFmtDate(row.updated_at) + ' (' + cloudCount + ' Profil(e)).\n\nDer aktuelle Stand dieses Geräts (' + local + ' Profil(e)) wird ersetzt. Vorher legt die App automatisch eine Sicherheitskopie auf diesem Gerät an.\n\nÄnderungen auf diesem Gerät, die nicht in der Cloud sind, gehen sonst verloren. Tipp: vorher exportieren.', 'Jetzt laden', true, () => cloudDownloadExecute(cloudData, row.updated_at));
+  openCloudConfirm('Aus Cloud laden', 'Cloud-Stand vom ' + cloudFmtDate(row.updated_at) + ' (' + cloudCount + ' Profil(e)).\n\nDer aktuelle Stand dieses Geräts (' + local + ' Profil(e)) wird ersetzt. Vorher legt die App automatisch eine Sicherheitskopie auf diesem Gerät an.\n\nÄnderungen auf diesem Gerät, die nicht in der Cloud sind, gehen sonst verloren. Tipp: vorher exportieren.', 'Jetzt laden', true, () => cloudDownloadExecute(zuAktuellemFormat(cloudData), row.updated_at));
 }
 // auto = true (v4.28.0): ohne Rückfrage; nur mit gelungener Sicherheitskopie, danach zurück zur selben Stelle
 function cloudDownloadExecute(cloudData, updatedAt, auto) {
-  const STORAGE_KEY = 'haushaltsbuch_multiuser';
   const previousSerialized = JSON.stringify(allData || {});
   try {
     if (auto) {
@@ -8356,7 +8513,7 @@ function cloudShowRemoteBanner(stamp) {
 function cloudHasLocalChanges() {
   flushPendingSave();
   const m = cloudLoadMeta();
-  return !m || cloudDirty || cloudHash(localStorage.getItem('haushaltsbuch_multiuser') || '') !== m.localHash;
+  return !m || cloudDirty || cloudHash(localStorage.getItem(STORAGE_KEY) || '') !== m.localHash;
 }
 // Gerade eine Eingabe oder ein offenes Fenster? Dann nicht dazwischenfunken.
 function cloudUserBusy() {
@@ -8376,7 +8533,7 @@ async function cloudFetchRow() {
   if (!row || cloudBlockIfTooNew(row)) return null;
   const d = row.data && row.data.data ? row.data.data : row.data;
   const valid = d && typeof d === 'object' && d.users && typeof d.users === 'object' && !Array.isArray(d.users);
-  return { data: valid ? d : null, updated_at: row.updated_at };
+  return { data: valid ? zuAktuellemFormat(d) : null, updated_at: row.updated_at };
 }
 // Vergleich unabhängig von der Reihenfolge der Felder (die Datenbank sortiert sie um)
 function cloudCanonical(v) {
@@ -8389,7 +8546,7 @@ async function cloudAdoptIfSame() {
   const row = await cloudFetchRow();
   if (!row || !row.data) return false;
   flushPendingSave();
-  const local = localStorage.getItem('haushaltsbuch_multiuser') || '{}';
+  const local = localStorage.getItem(STORAGE_KEY) || '{}';
   if (cloudCanonical(JSON.parse(local)) !== cloudCanonical(row.data)) return false;
   cloudSaveMeta(row.updated_at, local);
   cloudDirty = false; cloudState = 'idle'; clearTimeout(cloudAutoTimer); cloudHideBanner();
@@ -8675,8 +8832,8 @@ function initCloud() {
 
 // ===== v4.12.0: GÜLTIGKEIT AB JAHR + ÜBERSCHREIBEN PRO JAHR =====
 // Datenmodell: Fixkosten/Sparkonten bleiben pro Jahr gespeichert (user.fixkosten[Jahr]).
-// Serien-Einträge haben zusätzlich: sid (Serien-ID), scope:'from', von (Startjahr), ov:true (in diesem Jahr einzeln angepasst).
-// Neue Jahre übernehmen die Serien automatisch (ensureSerienForYear). user.serienEnde[sid] = Jahr, ab dem eine Serie nicht mehr gilt.
+// Jeder Eintrag hat eine feste id und katId (v5.0.0). Serien-Einträge tragen in allen Jahren dieselbe id, zusätzlich: scope:'from', von (Startjahr), ov:true (in diesem Jahr einzeln angepasst).
+// Neue Jahre übernehmen die Serien automatisch (ensureSerienForYear). user.serienEnde[id] = Jahr, ab dem eine Serie nicht mehr gilt.
 // v4.18.0: Enddatum (optional) pro Fixkost/Sparkonto: item.bis = 'JJJJ-MM' (letzter Monat, der noch zaehlt)
 function serieAktiv(item, y, m) {
   if (!item || !item.bis) return true;
@@ -8741,13 +8898,13 @@ function ensureSerienForYear(kind, year) {
   const ende = u.serienEnde || {};
   const latest = {};
   serienYears(kind).filter(y => y < year).forEach(y => {
-    (u[kind][y] || []).forEach(it => { if (it && it.sid && it.scope === 'from' && !it.ov) latest[it.sid] = it; });
+    (u[kind][y] || []).forEach(it => { if (it && it.scope === 'from' && !it.ov) latest[it.id] = it; });
   });
   const out = [];
-  Object.keys(latest).forEach(sid => {
-    if (ende[sid] !== undefined && ende[sid] <= year) return;
-    if (latest[sid].bis && parseInt(String(latest[sid].bis).split('-')[0]) < year) return; // v4.18.0: Enddatum liegt vor diesem Jahr
-    out.push(Object.assign({}, latest[sid]));
+  Object.keys(latest).forEach(id => {
+    if (ende[id] !== undefined && ende[id] <= year) return;
+    if (latest[id].bis && parseInt(String(latest[id].bis).split('-')[0]) < year) return; // v4.18.0: Enddatum liegt vor diesem Jahr
+    out.push(Object.assign({}, latest[id]));
   });
   if (out.length) u[kind][year] = out;
 }
@@ -8762,7 +8919,7 @@ function serienPropagate(kind, item, fromYear) {
   serienYears(kind).filter(y => y > fromYear).forEach(y => {
     const list = u[kind][y];
     if (!Array.isArray(list)) return;
-    if (list.some(i => i.category === item.category && i.name === item.name)) return;
+    if (list.some(i => i.katId === item.katId && i.name === item.name)) return;
     list.push(Object.assign({}, item, { ov: false }));
   });
 }
@@ -8773,33 +8930,33 @@ function serienSaveItem(kind, idx, data, scope) {
   if (!u[kind][y]) u[kind][y] = [];
   const arr = u[kind][y];
   if (idx === -1) {
-    const item = Object.assign({}, data);
-    if (scope === 'from') { item.sid = serienNewId(); item.scope = 'from'; item.von = y; }
+    const item = Object.assign({ id: serienNewId() }, data);
+    if (scope === 'from') { item.scope = 'from'; item.von = y; }
     arr.push(item);
     if (scope === 'from') serienPropagate(kind, item, y);
     return;
   }
   const old = arr[idx];
   if (!old) return;
-  if (old.sid && old.scope === 'from') {
+  if (old.scope === 'from') {
     if (scope === 'year') {
       arr[idx] = Object.assign({}, old, data, { ov: true });
     } else if (scope === 'from') {
       arr[idx] = Object.assign({}, old, data, { ov: false });
       serienYears(kind).filter(yy => yy > y).forEach(yy => {
-        (u[kind][yy] || []).forEach((it, i) => { if (it.sid === old.sid && !it.ov) u[kind][yy][i] = Object.assign({}, it, data); });
+        (u[kind][yy] || []).forEach((it, i) => { if (it.id === old.id && !it.ov) u[kind][yy][i] = Object.assign({}, it, data); });
       });
     } else {
       serienYears(kind).forEach(yy => {
-        (u[kind][yy] || []).forEach((it, i) => { if (it.sid === old.sid) u[kind][yy][i] = Object.assign({}, it, data, { ov: false }); });
+        (u[kind][yy] || []).forEach((it, i) => { if (it.id === old.id) u[kind][yy][i] = Object.assign({}, it, data, { ov: false }); });
       });
     }
   } else if (scope === 'from') {
-    const item = Object.assign({}, data, { sid: serienNewId(), scope: 'from', von: y });
+    const item = Object.assign({}, data, { id: old.id, scope: 'from', von: y });
     arr[idx] = item;
     serienPropagate(kind, item, y);
   } else {
-    arr[idx] = Object.assign({}, data);
+    arr[idx] = Object.assign({ id: old.id }, data);
   }
 }
 function serienDeleteItem(kind, idx, scope) {
@@ -8808,22 +8965,21 @@ function serienDeleteItem(kind, idx, scope) {
   const arr = (u[kind] && u[kind][y]) || [];
   const it = arr[idx];
   if (!it) return;
-  if (!(it.sid && it.scope === 'from') || scope === 'year') { arr.splice(idx, 1); return; }
+  if (it.scope !== 'from' || scope === 'year') { arr.splice(idx, 1); return; }
   if (!u.serienEnde) u.serienEnde = {};
-  const sid = it.sid;
   serienYears(kind).filter(yy => scope === 'all' || yy >= y).forEach(yy => {
-    u[kind][yy] = (u[kind][yy] || []).filter(i => i.sid !== sid);
+    u[kind][yy] = (u[kind][yy] || []).filter(i => i.id !== it.id);
   });
-  u.serienEnde[sid] = scope === 'all' ? 0 : y;
+  u.serienEnde[it.id] = scope === 'all' ? 0 : y;
 }
 function serieBadgeHtml(item) {
-  if (!item || !item.sid || item.scope !== 'from') return '';
+  if (!item || item.scope !== 'from') return '';
   return item.ov ? ' <span class="serie-badge ov">✏️ in diesem Jahr angepasst</span>' : ' <span class="serie-badge">🔁 ab ' + item.von + '</span>';
 }
 function serieScopeOptions(item, isNew) {
   const y = currentYear;
   const opts = [{ v: 'year', l: 'Nur ' + y }, { v: 'from', l: 'Ab ' + y + ' (alle folgenden Jahre)' }];
-  if (!isNew && item && item.sid && item.scope === 'from') opts.push({ v: 'all', l: 'Alle Jahre (auch frühere)' });
+  if (!isNew && item && item.scope === 'from') opts.push({ v: 'all', l: 'Alle Jahre (auch frühere)' });
   return opts;
 }
 function serieScopeHintText(v, isSerie) {
@@ -8851,7 +9007,7 @@ function fillDeleteScope(boxId, selId, item) {
   const box = document.getElementById(boxId), sel = document.getElementById(selId);
   if (!box || !sel) return;
   sel.innerHTML = '';
-  if (item && item.sid && item.scope === 'from') {
+  if (item && item.scope === 'from') {
     [['year', 'Nur ' + currentYear], ['from', 'Ab ' + currentYear + ' (und alle folgenden Jahre)'], ['all', 'In allen Jahren']].forEach(o => {
       const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
     });
@@ -8987,8 +9143,8 @@ function initKatDragDrop() {
 // v4.20.0: Standard fuers Jahr. Rueckfall: letzter frueherer Jahres-Standard; danach (nur alte Daten) das fruehere Benutzer-Gehalt; sonst 0.
 function getStandardInfo(year) {
   const u = allData.users[currentUser];
-  if (!u.monthlyStandard) u.monthlyStandard = {};
-  const ms = u.monthlyStandard;
+  const ms = {};
+  Object.keys(u.einnahmenStandard || {}).forEach(y => { ms[y] = u.einnahmenStandard[y][EINNAHME_GEHALT]; });
   if (ms[year] > 0) return { value: ms[year], from: year, legacy: false };
   const earlier = Object.keys(ms).map(Number).filter(y => y < year && ms[y] > 0).sort((a, b) => b - a);
   if (earlier.length) return { value: ms[earlier[0]], from: earlier[0], legacy: false };
@@ -8999,11 +9155,8 @@ function getMonthlyStandard() {
   return getStandardInfo(currentYear).value;
 }
 
-function getMonthIncome(monthKey) {
-  const userData = allData.users[currentUser].data[currentYear] || {};
-  const monthData = userData[monthKey] || {};
-  if (monthData.monthlyIncome) return monthData.monthlyIncome;
-  return getMonthlyStandard();
+function getMonthIncome() {
+  return monatsEinnahme(currentYear, currentMonth) || getMonthlyStandard();
 }
 
 
@@ -9019,7 +9172,7 @@ function getFixkostenTotal() {
   for (let i = 0; i < fixkosten.length; i++) {
     const item = fixkosten[i];
     const betrag = parseFloat(item.betrag) || 0;
-    const sparKat = isSparKategorie(item.category);
+    const sparKat = isSparKategorie(item.katId);
     
     if (item.type === 'jahresausgabe') {
       if (sparKat) jahresausgabenSpar += betrag;
@@ -9052,7 +9205,7 @@ function getSparkontenTotal() {
   for (let i = 0; i < sparkonten.length; i++) {
     const item = sparkonten[i];
     const betrag = parseFloat(item.betrag) || 0;
-    const sparKat = isSparKategorie(item.category);
+    const sparKat = isSparKategorie(item.katId);
     
     if (item.type === 'jahresausgabe') {
       if (sparKat) jahresausgabenSpar += betrag;
@@ -9080,14 +9233,12 @@ function getSparkontenTotal() {
 function setMonthlyIncome() {
   const monthKey = MONTHS[currentMonth];
   const income = parseFloat(document.getElementById('monthlyIncome').value);
-  if (!allData.users[currentUser].data[currentYear]) allData.users[currentUser].data[currentYear] = {};
-  if (!allData.users[currentUser].data[currentYear][monthKey]) allData.users[currentUser].data[currentYear][monthKey] = {};
   let msg;
   if (income && income > 0) {
-    allData.users[currentUser].data[currentYear][monthKey].monthlyIncome = income;
+    setMonatsEinnahme(currentYear, currentMonth, income);
     msg = `Einkommen ${monthKey} ${currentYear}: ${income.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (abweichend)`;
   } else {
-    delete allData.users[currentUser].data[currentYear][monthKey].monthlyIncome;
+    setMonatsEinnahme(currentYear, currentMonth, 0);
     msg = `${monthKey} ${currentYear} nutzt wieder den Standard`;
   }
   saveAllData();      // v4.19.0.1: sofort speichern
@@ -9099,10 +9250,8 @@ function setMonthlyIncome() {
 function resetToStandardIncome() {
   const monthKey = MONTHS[currentMonth];
   const monthlyIncome = getMonthlyStandard();
-  if (!allData.users[currentUser].data[currentYear]) allData.users[currentUser].data[currentYear] = {};
-  if (!allData.users[currentUser].data[currentYear][monthKey]) allData.users[currentUser].data[currentYear][monthKey] = {};
   // v4.19.0.1: Abweichung entfernen (statt den Standardwert fest einzutragen), damit spaetere Aenderungen des Standards wirken
-  delete allData.users[currentUser].data[currentYear][monthKey].monthlyIncome;
+  setMonatsEinnahme(currentYear, currentMonth, 0);
   document.getElementById('monthlyIncome').value = '';
   saveAllData();
   updateSummary();
@@ -9112,9 +9261,8 @@ function resetToStandardIncome() {
 
 function saveMonthlyStandardIncome() {
   const monthlyIncome = parseFloat(document.getElementById('monthlyIncomeInput').value);
-  if (!allData.users[currentUser].monthlyStandard) allData.users[currentUser].monthlyStandard = {};
   if (monthlyIncome && monthlyIncome > 0) {
-    allData.users[currentUser].monthlyStandard[currentYear] = monthlyIncome;
+    setStandardEinnahme(currentYear, monthlyIncome);
     saveAllData();
     updateYearDisplay();
     showSuccessMessage(`✅ Gehalt ${currentYear}: €${monthlyIncome.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
@@ -9148,14 +9296,13 @@ function renderFixkosten() {
     const fixkosten = serienList('fixkosten');
     
     // Gruppiere Fixkosten nach Kategorie
-    const kategorienNamenFk = getKategorien().map(k => k.name);
     const groupedByCategory = {};
     fixkosten.forEach((item, idx) => {
-      let category = item.category;
+      let category = serieKatName(item);
       // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
       if (!category) {
         category = '⚠️ Keine Kategorie';
-      } else if (!kategorienNamenFk.includes(category)) {
+      } else if (!katById(item.katId)) {
         category = `⚠️ Kategorie "${category}" gelöscht`;
       }
       if (!groupedByCategory[category]) groupedByCategory[category] = [];
@@ -9300,14 +9447,13 @@ function renderSparkonten() {
     const sparkonten = serienList('sparkonten');
     
     // Gruppiere Sparkonten nach Kategorie
-    const kategorienNamen = getKategorien().map(k => k.name);
     const groupedByCategory = {};
     sparkonten.forEach((item, idx) => {
-      let category = item.category;
+      let category = serieKatName(item);
       // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
       if (!category) {
         category = '⚠️ Keine Kategorie';
-      } else if (!kategorienNamen.includes(category)) {
+      } else if (!katById(item.katId)) {
         category = `⚠️ Kategorie "${category}" gelöscht`;
       }
       if (!groupedByCategory[category]) groupedByCategory[category] = [];
@@ -9456,7 +9602,7 @@ function openFixkostenModal(idx, isNew = false) {
   categoryElem.innerHTML = '<option value="">-- Kategorie wählen --</option>';
   getKategorien().filter(kat => kat.tag === 'ausgaben').forEach(kat => {
     const option = document.createElement('option');
-    option.value = kat.name;
+    option.value = kat.id;
     option.textContent = kat.name;
     categoryElem.appendChild(option);
   });
@@ -9473,7 +9619,7 @@ function openFixkostenModal(idx, isNew = false) {
     const item = allData.users[currentUser].fixkosten[currentYear][idx];
     titleElem.textContent = '✏️ Fixkosten bearbeiten';
     typeElem.value = item.type || 'monatsausgabe';
-    categoryElem.value = item.category || '';
+    categoryElem.value = item.katId || '';
     nameElem.value = item.name || '';
     betragElem.value = item.betrag || '';
   }
@@ -9498,7 +9644,7 @@ function openSparkontenModal(idx, isNew = false) {
   categoryElem.innerHTML = '<option value="">-- Kategorie wählen --</option>';
   getKategorien().filter(kat => kat.tag === 'sparen').forEach(kat => {
     const option = document.createElement('option');
-    option.value = kat.name;
+    option.value = kat.id;
     option.textContent = kat.name;
     categoryElem.appendChild(option);
   });
@@ -9515,7 +9661,7 @@ function openSparkontenModal(idx, isNew = false) {
     const item = allData.users[currentUser].sparkonten[currentYear][idx];
     titleElem.textContent = '✏️ Sparkonten bearbeiten';
     typeElem.value = item.type || 'monatsausgabe';
-    categoryElem.value = item.category || '';
+    categoryElem.value = item.katId || '';
     nameElem.value = item.name || '';
     betragElem.value = item.betrag || '';
   }
@@ -9547,7 +9693,8 @@ function saveFixkostenFromModal() {
   const betragElem = document.getElementById('modalBetrag');
   
   const type = typeElem.value;
-  const category = categoryElem.value;
+  const katId = categoryElem.value;
+  const category = (katById(katId) || {}).name;
   const name = nameElem.value.trim();
   const betrag = parseFloat(betragElem.value) || 0;
   
@@ -9583,7 +9730,7 @@ function saveFixkostenFromModal() {
   // Wenn idx === -1, dann NEUE Fixkosten (push), sonst UPDATE (array access)
   // v4.12.0: Gültigkeit (nur dieses Jahr / ab diesem Jahr / alle Jahre)
   const _scopeEl = document.getElementById('modalScope');
-  serienSaveItem('fixkosten', idx, { type: type, category: category, name: name, betrag: betrag, bis: bisFromModal('modalBisMonat', 'modalBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
+  serienSaveItem('fixkosten', idx, { type: type, katId: katId, category: undefined, name: name, betrag: betrag, bis: bisFromModal('modalBisMonat', 'modalBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
   
   saveAllData();
   closeFixkostenModal();
@@ -9624,7 +9771,8 @@ function saveSparkontenFromModal() {
   const betragElem = document.getElementById('sparkontenModalBetrag');
   
   const type = typeElem.value;
-  const category = categoryElem.value;
+  const katId = categoryElem.value;
+  const category = (katById(katId) || {}).name;
   const name = nameElem.value.trim();
   const betrag = parseFloat(betragElem.value) || 0;
   
@@ -9660,7 +9808,7 @@ function saveSparkontenFromModal() {
   // Wenn idx === -1, dann NEUE Sparkonten (push), sonst UPDATE (array access)
   // v4.12.0: Gültigkeit (nur dieses Jahr / ab diesem Jahr / alle Jahre)
   const _scopeEl = document.getElementById('sparkontenModalScope');
-  serienSaveItem('sparkonten', idx, { type: type, category: category, name: name, betrag: betrag, bis: bisFromModal('sparkontenBisMonat', 'sparkontenBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
+  serienSaveItem('sparkonten', idx, { type: type, katId: katId, category: undefined, name: name, betrag: betrag, bis: bisFromModal('sparkontenBisMonat', 'sparkontenBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
   
   saveAllData();
   closeSparkontenModal();
@@ -9702,77 +9850,6 @@ document.addEventListener('keydown', function(event) {
     closeSparkontenModal();
   }
 });
-
-function saveFixkosten(idx) {
-  if (!allData.users[currentUser]) return;
-  if (!allData.users[currentUser].fixkosten) return;
-  if (!allData.users[currentUser].fixkosten[currentYear]) return;
-  if (idx >= allData.users[currentUser].fixkosten[currentYear].length) return;
-  
-  // Werte aus den Input-Feldern auslesen
-  const typeElem = document.getElementById(`type-${idx}`);
-  const categoryElem = document.getElementById(`category-${idx}`);
-  const nameElem = document.getElementById(`name-${idx}`);
-  const betragElem = document.getElementById(`betrag-${idx}`);
-  
-  if (!typeElem || !categoryElem || !nameElem || !betragElem) {
-    console.error('Felder nicht gefunden für idx:', idx);
-    return;
-  }
-  
-  const type = typeElem.value;
-  const category = categoryElem.value;
-  const name = nameElem.value;
-  const betrag = parseFloat(betragElem.value) || 0;
-  
-  // Validierung - v4.6.9.4: Inline statt alert()
-  if (!name.trim()) {
-    nameElem.style.border = '2px solid #dc2626';
-    setTimeout(() => { nameElem.style.border = ''; }, 3000);
-    nameElem.focus();
-    return;
-  }
-  
-  if (!category) {
-    categoryElem.style.border = '2px solid #dc2626';
-    setTimeout(() => { categoryElem.style.border = ''; }, 3000);
-    categoryElem.focus();
-    return;
-  }
-  
-  // Daten speichern
-  allData.users[currentUser].fixkosten[currentYear][idx] = {
-    type: type,
-    category: category,
-    name: name,
-    betrag: betrag
-  };
-  
-  saveAllData();
-  
-  // Re-render fixkosten list (damit neue Daten sichtbar sind)
-  renderFixkosten();
-  
-  // Charts aktualisieren
-  waitForChartJS(() => renderFixkostenChart());
-  updateFixkostenMonthlyDisplay();
-  updateSummary();
-  
-  // Success Message anzeigen
-  showFixkostenSuccessMessage(`✓ "${name}" erfolgreich gespeichert!`);
-  
-  // Accordion wieder öffnen für die gespeicherte Kategorie
-  setTimeout(() => {
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-    const content = document.getElementById(categoryId);
-    const header = content ? content.previousElementSibling : null;
-    
-    if (content && header) {
-      content.classList.add('active');
-      header.classList.add('active');
-    }
-  }, 100);
-}
 
 function showFixkostenSuccessMessage(message) {
   const msgElement = document.getElementById('successMsgFixkosten');
@@ -9920,7 +9997,7 @@ function updateFixkostenMonthlyDisplay() {
   // Gruppiere nach tatsächlichen Kategorien UND nach Type
   const groupedByCategory = {};
   fixkosten.forEach(item => {
-    const category = item.category || '-- Keine Kategorie --';
+    const category = serieKatName(item) || '-- Keine Kategorie --';
     if (!groupedByCategory[category]) {
       groupedByCategory[category] = { jahresausgabe: 0, monatsausgabe: 0 };
     }
@@ -9972,7 +10049,7 @@ function updateSparkontenMonthlyDisplay() {
   // Gruppiere nach tatsächlichen Kategorien UND nach Type
   const groupedByCategory = {};
   sparkonten.forEach(item => {
-    const category = item.category || '-- Keine Kategorie --';
+    const category = serieKatName(item) || '-- Keine Kategorie --';
     if (!groupedByCategory[category]) {
       groupedByCategory[category] = { jahresausgabe: 0, monatsausgabe: 0 };
     }
@@ -10353,12 +10430,11 @@ function updateSummary() {
       const cached = inputCache[inputId];
       const val = parseFloat(cached.element.value) || 0;
       totalSpent += val;
-      if (isSparKategorie(cached.category)) sparenAmount += val;
+      if (isSparKategorie(cached.katId)) sparenAmount += val;
     });
     updateKategorieCardTotals();  // v4.9.0: Card-Summen aktuell halten
     
-    const monthKey = MONTHS[currentMonth];
-    const income = getMonthIncome(monthKey);
+    const income = getMonthIncome();
     const fixkostenTotals = getFixkostenTotal();
     const sparkontenTotals = getSparkontenTotal();
     
@@ -10376,7 +10452,7 @@ function updateSummary() {
     
     // v4.7.1: Batch DOM updates via DOM_CACHE (kein getElementById mehr in Hot-Path)
     if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = '€' + Math.round(income).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    updateIncomeHint(monthKey);
+    updateIncomeHint();
     if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = '€' + Math.round(ausgaben).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = '€' + Math.round(totalSavings).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (DOM_CACHE.kpiSaverate) DOM_CACHE.kpiSaverate.textContent = saverate + '%';
@@ -10418,34 +10494,12 @@ function updateSummary() {
 }
 
 function saveMonth() {
-  const monthKey = MONTHS[currentMonth];
-  if (!allData.users[currentUser].data[currentYear]) allData.users[currentUser].data[currentYear] = {};
-  const monthData = {};
-  
-  // ✨ v3.8.1: Use cache if available, otherwise use DOM
-  if (Object.keys(inputCache).length > 0) {
-    // Fast cache-based save
-    Object.keys(inputCache).forEach(inputId => {
-      const cached = inputCache[inputId];
-      if (!monthData[cached.category]) monthData[cached.category] = {};
-      monthData[cached.category][cached.subcat] = parseFloat(cached.element.value) || 0;
-    });
-  } else {
-    // v4.6.8: Fallback nutzt getKategorien() statt hardcodierter CATEGORIES
-    getKategorien().forEach(kat => {
-      monthData[kat.name] = {};
-      activePosten(kat).forEach(posten => {
-        const inputId = (kat.name + '_' + posten.name).replace(/[^a-zA-Z0-9]/g, '');
-        const el = document.getElementById(inputId);
-        monthData[kat.name][posten.name] = el ? (parseFloat(el.value) || 0) : 0;
-      });
-    });
-  }
-  
-  // v4.21.0: Die Einkommen-Abweichung des Monats wird nur im Einkommen-Fenster geaendert; hier unveraendert uebernehmen
-  const prevMonth = allData.users[currentUser].data[currentYear][monthKey];
-  if (prevMonth && prevMonth.monthlyIncome > 0) monthData.monthlyIncome = prevMonth.monthlyIncome;
-  allData.users[currentUser].data[currentYear][monthKey] = monthData;
+  if (Object.keys(inputCache).length === 0) buildInputCache();
+  const posten = planMonatAnlegen(currentYear, currentMonth).posten;
+  Object.keys(inputCache).forEach(id => {
+    const betrag = parseFloat(inputCache[id].element.value) || 0;
+    if (betrag) posten[id] = betrag; else delete posten[id];
+  });
   saveAllData();
 }
 
@@ -10453,17 +10507,13 @@ function saveMonth() {
 // "Leer" = kein selbst eingetragener Betrag (>0) bei den Posten der Kategorien. Fixkosten/Sparkonten zaehlen nicht mit,
 // weil sie automatisch aus ihren Eintraegen kommen.
 function monthHasManualAmounts(year, monthIdx) {
-  const u = allData.users[currentUser];
-  const md = ((u.data[year] || {})[MONTHS[monthIdx]]) || null;
-  if (!md) return false;
-  return getKategorien().some(kat => activePosten(kat, year, monthIdx).some(p => md[kat.name] && parseFloat(md[kat.name][p.name]) > 0));
+  return getKategorien().some(kat => activePosten(kat, year, monthIdx).some(p => planBetrag(year, monthIdx, p.id) > 0));
 }
 function prevMonthOf(year, monthIdx) {
   return monthIdx === 0 ? { year: year - 1, month: 11 } : { year: year, month: monthIdx - 1 };
 }
 function anyOtherMonthHasAmounts() {
-  const u = allData.users[currentUser];
-  return Object.keys(u.data || {}).some(y => MONTHS.some((m, i) => !(parseInt(y) === currentYear && i === currentMonth) && monthHasManualAmounts(parseInt(y), i)));
+  return Object.keys(allData.users[currentUser].plan || {}).some(key => key !== ymStr(currentYear, currentMonth) && monthHasManualAmounts(Math.floor(ymIdx(key) / 12), ymIdx(key) % 12));
 }
 function updateEmptyMonthHint() {
   const box = document.getElementById('emptyMonthHint');
@@ -10544,7 +10594,6 @@ function executeBudgetCopy() {
 
   // Ziel = aktueller Monat/Jahr (fix)
   const targetMonthKey = MONTHS[currentMonth];
-  const targetData = allData.users[currentUser].data[currentYear]?.[targetMonthKey];
   const hasData = monthHasManualAmounts(currentYear, currentMonth);   // v4.22.0: nur echte Betraege zaehlen
 
   // Kopier-Daten zwischenspeichern
@@ -10582,32 +10631,19 @@ function performBudgetCopy() {
   const { sourceMonth, sourceYear, copyIncome } = budgetCopyPending;
   budgetCopyPending = null;
 
-  // Quelldaten lesen (wählbar)
-  const sourceMonthKey = MONTHS[sourceMonth];
-  const sourceData = allData.users[currentUser].data[sourceYear]?.[sourceMonthKey] || {};
+  const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
-  // Tiefe Kopie der Quelldaten
-  const copyData = JSON.parse(JSON.stringify(sourceData));
-
-  // Gehalt ggf. entfernen
-  if (!copyIncome) delete copyData.monthlyIncome;
-  const prevTarget = (allData.users[currentUser].data[currentYear] || {})[MONTHS[currentMonth]];   // v4.22.0
-  if (!copyIncome && prevTarget && prevTarget.monthlyIncome > 0) copyData.monthlyIncome = prevTarget.monthlyIncome;
-
-  // v4.25.0: Betraege von Posten, die im Zielmonat nicht gelten, nicht mitkopieren
-  getKategorien().forEach(kat => {
-    const km = copyData[kat.name];
-    if (!km || typeof km !== 'object') return;
-    const act = activePosten(kat, currentYear, currentMonth).map(x => x.name);
-    kat.posten.forEach(pp => { if (act.indexOf(pp.name) < 0) delete km[pp.name]; });
-  });
-
-  // In Zielmonat schreiben (aktueller Monat/Jahr = fix)
-  const targetMonthKey = MONTHS[currentMonth];
-  if (!allData.users[currentUser].data[currentYear]) {
-    allData.users[currentUser].data[currentYear] = {};
-  }
-  allData.users[currentUser].data[currentYear][targetMonthKey] = copyData;
+  // Nur Posten, die im Zielmonat gelten (v4.25.0). Galt im Quellmonat ein anderer Posten mit demselben Namen
+  // (z. B. je Monat neu angelegt), kommt der Betrag wie bisher von dort.
+  const posten = {};
+  getKategorien().forEach(kat => activePosten(kat, currentYear, currentMonth).forEach(pp => {
+    const quelle = activePosten(kat, sourceYear, sourceMonth).find(q => q.name === pp.name);
+    const betrag = quelle ? planBetrag(sourceYear, sourceMonth, quelle.id) : 0;
+    if (betrag) posten[pp.id] = betrag;
+  }));
+  const einkommen = copyIncome ? monatsEinnahme(sourceYear, sourceMonth) : monatsEinnahme(currentYear, currentMonth);   // v4.22.0
+  planMonatAnlegen(currentYear, currentMonth).posten = posten;
+  setMonatsEinnahme(currentYear, currentMonth, einkommen);
 
   saveAllData();
   inputsDirty = true;
@@ -10631,11 +10667,8 @@ function confirmDeleteMonth() {
 }
 
 function deleteMonth() {
-  const monthKey = MONTHS[currentMonth];
   // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!)
-  if (allData.users[currentUser].data[currentYear]) {
-    delete allData.users[currentUser].data[currentYear][monthKey];
-  }
+  delete (allData.users[currentUser].plan || {})[ymStr(currentYear, currentMonth)];
   // WICHTIG: Fixkosten bleiben UNVERÄNDERT!
   // Fixkosten sind separate Struktur und werden nicht gelöscht
   saveAllData();
@@ -10672,28 +10705,13 @@ function populateModalYearSelect() {
   select.value = currentYear;
 }
 
-function updateModalYearDisplay() {
-  const yearSelect = document.getElementById('modalYearStandardSelect');
-  const selectedYear = parseInt(yearSelect.value);
-  const standardIncome = allData.users[currentUser].monthlyStandard?.[selectedYear] || 4395;
-  
-  document.getElementById('modalYearDisplay').textContent = selectedYear;
-  document.getElementById('modalCurrentStandardDisplay').textContent = standardIncome.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('modalStandardIncomeInput').value = standardIncome;
-}
-
-
 // v4.8.2.4: saveStandardGehaltInline — wird via onchange aufgerufen (kein Button mehr)
 function saveStandardGehaltInline() {
   const incomeInput = document.getElementById('standardGehaltInput');
   const income = parseFloat(incomeInput.value);
 
-  if (!allData.users[currentUser].monthlyStandard) {
-    allData.users[currentUser].monthlyStandard = {};
-  }
-
   if (income && income > 0) {
-    allData.users[currentUser].monthlyStandard[currentYear] = income;
+    setStandardEinnahme(currentYear, income);
     saveAllData();
     updateYearDisplay();
     showSuccessMessage(`✅ Standard ${currentYear}: €${income.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} gespeichert!`);
@@ -10762,7 +10780,7 @@ function fillDeleteAllScope(kind, year) {
   if (!box || !sel) return;
   const arr = (allData.users[currentUser][kind] || {})[year] || [];
   sel.innerHTML = '';
-  if (arr.some(i => i && i.sid && i.scope === 'from')) {
+  if (arr.some(i => i && i.scope === 'from')) {
     [['year', 'Nur ' + year], ['from', 'Ab ' + year + ' (und alle folgenden Jahre)']].forEach(o => {
       const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
     });
@@ -10881,7 +10899,7 @@ function importDataJSON(inputEl) {
     }
 
     // v4.30.0: Datei aus einer neueren App mit anderem Datenaufbau nicht übernehmen
-    if (parsed && dataFormatTooNew(parsed.dataFormat)) {
+    if (parsed && dataFormatTooNew(parsed.dataFormat || parsed.format)) {
       closeUserMenu();
       openCloudConfirm('Update nötig',
         'Diese Datei stammt aus einer neueren App-Version' + (parsed.appVersion ? ' (v' + parsed.appVersion + ')' : '') + '. Diese App kann sie noch nicht lesen.\n\n' +
@@ -10909,7 +10927,6 @@ function importDataJSON(inputEl) {
       'Achtung: Die aktuellen Daten auf diesem Gerät (' + currentCount + ' Benutzer) werden ersetzt.\n' +
       'Tipp: Exportiere vorher, wenn du sie noch brauchst.',
       'Ersetzen', true, () => {
-      const STORAGE_KEY = 'haushaltsbuch_multiuser';
       const previousSerialized = JSON.stringify(allData || {});
       try {
         // Sicherheitskopie der bisherigen Daten (Notfall-Rückweg über die Browser-Konsole)
@@ -10919,8 +10936,8 @@ function importDataJSON(inputEl) {
           console.warn('Sicherheitskopie vor Import nicht möglich:', e);
         }
 
-        clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern darf den Import nicht überschreiben
-        const serialized = JSON.stringify(data);
+        clearTimeout(saveTimeout); savePending = false; // ausstehendes Speichern darf den Import nicht überschreiben (v5.0.0: auch nicht beim Neuladen)
+        const serialized = JSON.stringify(zuAktuellemFormat(data));
         localStorage.setItem(STORAGE_KEY, serialized);
 
         // v4.8.3.1: Kontrolle — hat der Browser die Daten wirklich übernommen?
@@ -11145,7 +11162,7 @@ async function installAppUpdate(target) {
   try {
     clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern direkt ausführen
     if (allData && allData.users && Object.keys(allData.users).length > 0) {
-      localStorage.setItem('haushaltsbuch_multiuser', JSON.stringify(allData));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
     }
     sessionStorage.setItem('gp_update_expected', installed); // Marker für die Prüfung nach dem Neuladen
   } catch (e) {
@@ -11178,6 +11195,7 @@ function initAppUpdate() {
   if (versionEl) versionEl.textContent = 'v' + APP_VERSION;
   checkAppUpdateAfterReload();
   storeRunningApp();   // v4.29.0
+  umstellungAnzeigen();   // v5.0.0
   // Automatische, stille Prüfung: kurz nach dem Start und beim Zurückkehren in die App
   setTimeout(() => checkForAppUpdate(false), 2500);
   document.addEventListener('visibilitychange', () => {
