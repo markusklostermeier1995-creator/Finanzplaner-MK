@@ -200,7 +200,7 @@ function jahrNeuZeichnen() {
   renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary();
 }
 
-// ---- DEINE JAHRE: öffnen, anlegen, entfernen (v5.1.3, das Entfernen war bis 5.1.1 in den Einstellungen) ----
+// ---- DEINE JAHRE: öffnen, entfernen (v5.1.3, das Entfernen war bis 5.1.1 in den Einstellungen) ----
 function openJahrePop() { jahreListeZeigen(); document.getElementById('jahrePop').classList.add('active'); }
 function closeJahrePop() { document.getElementById('jahrePop').classList.remove('active'); }
 function jahrInhaltText(y) {

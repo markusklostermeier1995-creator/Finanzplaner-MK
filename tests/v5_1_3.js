@@ -37,8 +37,8 @@ const neu = bauen(), alt = execFileSync('git', ['show', '0e739578:index.html'], 
         await p.click('#jahrePop [aria-label="2025 entfernen"]'); assert.deepEqual(await offen(p), [true, false, true]); await p.click('#cloudConfirmModal button:text("Abbrechen")'); assert.deepEqual(await offen(p), [true, false, false]);
         await p.click('#jahrePop [aria-label="2025 entfernen"]'); await p.keyboard.press('Escape'); assert.deepEqual([await offen(p), await liste(p)], [[true, false, false], J]); await p.keyboard.press('Escape'); assert.deepEqual(await offen(p), [false, false, false]);
         assert.equal(await daten(p), start, 'Ansehen und Abbrechen ändert nichts');
-        // Aus dem Pop-up anlegen, entfernen und ein anderes Jahr öffnen, danach zurück
-        await wahl.click(); await p.click('#jahrePop .jahr-neu-knopf'); assert.deepEqual(await offen(p), [false, true, false]); assert.equal(await p.locator('#jahrModal [aria-label$="entfernen"]').count(), 0); await p.click('#jahrAnlegenKnopf');
+        // Im Pop-up gibt es kein Anlegen (v5.1.5). Über den Hauptknopf anlegen, im Pop-up entfernen und ein anderes Jahr öffnen, danach zurück
+        assert.equal(await p.locator('#jahrePop button:has-text("anlegen")').count(), 0); await p.click(`#tab${tab} .jahr-neu-knopf`); assert.deepEqual(await offen(p), [false, true, false]); assert.equal(await p.locator('#jahrModal [aria-label$="entfernen"]').count(), 0); await p.click('#jahrAnlegenKnopf');
         assert.deepEqual(await felder(p), [2028, '2028', '2028', '2028', '2028']);
         await wahl.click(); assert.deepEqual(await liste(p), [2028, ...J]); await p.click('#jahrePop [aria-label="2028 entfernen"]'); await p.click('#cloudConfirmOk'); assert.deepEqual([await offen(p), await liste(p), await felder(p)], [[true, false, false], J, [2027, '2027', '2027', '2027', '2027']]);
         await oeffneJahr(p, 2024); assert.deepEqual([await offen(p), await felder(p)], [[false, false, false], [2024, '2024', '2024', '2024', '2024']]); assert.equal(await p.evaluate(() => lastActiveTab), tab);
