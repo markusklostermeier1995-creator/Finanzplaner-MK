@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
+  <meta name="theme-color" content="#3B82F6">
+  <title>Gehaltsplaner Pro v5.0.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <script>
+    // Async load Chart.js with fallback
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js';
+    script.async = true;
+    script.onerror = function() {
+      // Fallback wenn CDN nicht erreichbar - SimpleSVG Chart
+      window.Chart = {
+        doughnut: function() { return null; }
+      };
+    };
+    document.head.appendChild(script);
+  </script>
+  <style>
+@@ app.css
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Minimalist Compact Header -->
+  <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)); background: #f8f9fa; border-bottom: 1px solid #e0e0e0; box-sizing: border-box; min-height: calc(56px + env(safe-area-inset-top, 0px)); flex-shrink: 0;">
+    <!-- Menu Button -->
+    <button onclick="openMainMenu()" class="btn-primary" style="padding: 8px 10px; font-size: 16px; border-radius: 6px; flex-shrink: 0;" title="Menü" aria-label="Menü">☰</button>
+    
+    <!-- App Title (klein) -->
+    <div style="font-weight: 600; color: #333; font-size: 14px; flex: 1;">budgetplaner</div>
+    <!-- v4.23.0.1: angemeldeter Benutzer -->
+    <div id="topBarUser" style="display: none; align-items: center; gap: 0.5rem; min-width: 0; max-width: 55%;">
+      <div class="user-avatar" id="topBarUserAvatar" style="width: 28px; height: 28px; font-size: 12px;">?</div>
+      <div id="topBarUserName" style="font-size: 13px; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
+    </div>
+  </div>
+
+  <!-- v4.10.0: App-Update-Banner (erscheint nur, wenn eine neuere Version gefunden wurde) -->
+  <div id="appUpdateBanner" style="display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #dbeafe; border-bottom: 1px solid #93c5fd; color: #1e3a8a; font-size: 13px; font-weight: 600; flex-shrink: 0;">
+    <span id="appUpdateBannerText" style="flex: 1; min-width: 0;"></span>
+    <button onclick="applyAppUpdate()" class="btn-primary" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0;" id="appUpdateBannerBtn">Installieren</button>
+    <button onclick="dismissAppUpdateBanner()" id="appUpdateBannerClose" style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit; padding: 0 2px; flex-shrink: 0;" aria-label="Später">✕</button>
+  </div>
+
+  <!-- v4.16.0: Cloud-Hinweis-Banner (neuere Cloud-Daten / Konflikt) -->
+  <div id="cloudSyncBanner" style="display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #dcfce7; border-bottom: 1px solid #86efac; color: #14532d; font-size: 13px; font-weight: 600; flex-shrink: 0;">
+    <span id="cloudSyncBannerText" style="flex: 1; min-width: 0;"></span>
+    <button onclick="cloudBannerAction()" class="btn-success" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0;" id="cloudSyncBannerBtn">Öffnen</button>
+    <button onclick="cloudBannerDismiss()" style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit; padding: 0 2px; flex-shrink: 0;" aria-label="Später">✕</button>
+  </div>
+
+  <!-- User Menu Modal -->
+  <!-- v4.15.0: Bestätigungs-Dialog für Cloud sichern/laden -->
+  <div class="fixkosten-modal-overlay" id="cloudConfirmModal" style="z-index: 100001;">
+    <div class="fixkosten-modal" style="max-width: 420px;">
+      <div class="fixkosten-modal-header">
+        <span id="cloudConfirmTitle">Bestätigen</span>
+        <button class="fixkosten-modal-close" onclick="closeCloudConfirm()">×</button>
+      </div>
+      <p id="cloudConfirmBody" style="font-size: 13px; color: #333; line-height: 1.6; margin: 0 0 1.25rem 0; white-space: pre-line;"></p>
+      <div class="fixkosten-modal-actions">
+        <button class="fixkosten-modal-btn-save" id="cloudConfirmOk" onclick="runCloudConfirm()">OK</button>
+        <button class="fixkosten-modal-btn-cancel" onclick="closeCloudConfirm()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.13.0: Cloud-Konto Modal -->
+  <div class="fixkosten-modal-overlay" id="cloudModal" style="z-index: 100000;">
+    <div class="fixkosten-modal" style="max-width: 420px;">
+      <div class="fixkosten-modal-header">
+        <span id="cloudModalTitle">☁️ Cloud-Konto</span>
+        <button class="fixkosten-modal-close" onclick="closeCloudModal()">×</button>
+      </div>
+
+      <div id="cloudViewIn" style="display: none;">
+        <div style="padding: 0.875rem; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; margin-bottom: 1rem;">
+          <p style="font-size: 12px; color: #166534; margin: 0 0 0.25rem 0;">Angemeldet als</p>
+          <p style="font-size: 14px; font-weight: 700; color: #166534; margin: 0; word-break: break-all;" id="cloudViewEmail"></p>
+        </div>
+        <p style="font-size: 12px; color: #666; line-height: 1.5; margin: 0 0 1rem 0;">Mit "Automatisch abgleichen" werden deine Änderungen im Hintergrund in die Cloud übertragen. Neuere Daten von einem anderen Gerät werden beim Öffnen und beim Zurückkehren in die App automatisch geladen. Nur wenn beide Geräte etwas geändert haben, fragt die App nach.</p>
+        <div style="margin-bottom: 1rem;">
+          <button onclick="cloudCheckConnection()" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px;" id="cloudCheckBtn">🔍 Cloud-Verbindung prüfen</button>
+          <p id="cloudCheckResult" style="font-size: 12px; line-height: 1.5; margin: 0.5rem 0 0 0; min-height: 1em;"></p>
+        </div>
+        <div style="margin-bottom: 1rem; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px;">
+          <p style="font-size: 12px; font-weight: 600; color: #333; margin: 0 0 0.25rem 0;">Daten abgleichen</p>
+          <p id="cloudSyncStatus" style="font-size: 11px; color: #666; margin: 0 0 0.6rem 0;"></p>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 12px; color: #333; margin: 0 0 0.6rem 0; cursor: pointer;">
+            <input type="checkbox" id="cloudAutoToggle" onchange="cloudSetAuto(this.checked)" style="width: auto; margin: 0;" />
+            Automatisch abgleichen (sichern und laden)
+          </label>
+          <div style="display: flex; gap: 0.5rem;">
+            <button onclick="cloudUploadStart()" class="btn-success" style="flex: 1; padding: 0.5rem; font-size: 12px;" id="cloudUploadBtn">⬆️ In Cloud sichern</button>
+            <button onclick="cloudDownloadStart()" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px;" id="cloudDownloadBtn">⬇️ Aus Cloud laden</button>
+          </div>
+          <p id="cloudSyncResult" style="font-size: 12px; line-height: 1.5; margin: 0.5rem 0 0 0; min-height: 1em;"></p>
+        </div>
+        <p style="margin: 0 0 0.75rem 0; font-size: 12px;"><a href="#" id="cloudSignOutAllLink" onclick="cloudSignOutAllAsk(); return false;" style="color: #b91c1c;">Auf allen Geräten abmelden</a></p>
+        <div class="fixkosten-modal-actions">
+          <button class="fixkosten-modal-btn-save" style="background: #EF4444;" onclick="cloudSignOutClick()">Abmelden</button>
+          <button class="fixkosten-modal-btn-cancel" onclick="closeCloudModal()">Schließen</button>
+        </div>
+      </div>
+
+      <div id="cloudViewOut">
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+          <button id="cloudTabLogin" onclick="setCloudMode('login')" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px;">Anmelden</button>
+          <button id="cloudTabSignup" onclick="setCloudMode('signup')" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px; opacity: 0.5;">Registrieren</button>
+        </div>
+        <div class="fixkosten-modal-field">
+          <label class="fixkosten-modal-label">E-Mail</label>
+          <input type="email" id="cloudEmail" autocomplete="username" autocapitalize="off" autocorrect="off" placeholder="name@beispiel.de" />
+        </div>
+        <div class="fixkosten-modal-field" id="cloudPwField">
+          <label class="fixkosten-modal-label">Passwort</label>
+          <input type="password" id="cloudPassword" autocomplete="current-password" placeholder="Passwort" />
+          <p id="cloudPwHint" style="display: none; font-size: 11px; color: #666; margin: 0.35rem 0 0 0;">Mindestens 10 Zeichen. Am besten ein langes, einmaliges Passwort aus dem Passwort-Manager.</p>
+        </div>
+        <p id="cloudForgotWrap" style="margin: -0.25rem 0 0.75rem 0; font-size: 12px;"><a href="#" id="cloudForgotLink" onclick="setCloudMode('reset'); return false;" style="color: #3B82F6;">Passwort vergessen?</a></p>
+        <p id="cloudResetHint" style="display: none; font-size: 12px; color: #444; line-height: 1.5; margin: 0 0 0.75rem 0;">Wir senden dir einen Link zum Zurücksetzen an diese E-Mail-Adresse.</p>
+        <p id="cloudMessage" style="font-size: 12px; line-height: 1.5; margin: 0 0 1rem 0; min-height: 1em;"></p>
+        <div class="fixkosten-modal-actions">
+          <button class="fixkosten-modal-btn-save" id="cloudSubmit" onclick="submitCloud()">Anmelden</button>
+          <button class="fixkosten-modal-btn-cancel" onclick="closeCloudModal()">Abbrechen</button>
+        </div>
+      </div>
+
+      <div id="cloudViewNewPw" style="display: none;">
+        <p style="font-size: 13px; font-weight: 600; margin: 0 0 0.25rem 0;">Neues Passwort festlegen</p>
+        <p style="font-size: 12px; color: #666; margin: 0 0 1rem 0;" id="cloudNewPwEmail"></p>
+        <div class="fixkosten-modal-field">
+          <label class="fixkosten-modal-label">Neues Passwort</label>
+          <input type="password" id="cloudNewPw1" autocomplete="new-password" placeholder="Mindestens 10 Zeichen" />
+        </div>
+        <div class="fixkosten-modal-field">
+          <label class="fixkosten-modal-label">Passwort wiederholen</label>
+          <input type="password" id="cloudNewPw2" autocomplete="new-password" placeholder="Passwort wiederholen" />
+        </div>
+        <p id="cloudNewPwMessage" style="font-size: 12px; line-height: 1.5; margin: 0 0 1rem 0; min-height: 1em;"></p>
+        <div class="fixkosten-modal-actions">
+          <button class="fixkosten-modal-btn-save" id="cloudNewPwSubmit" onclick="submitNewPassword()">Passwort speichern</button>
+          <button class="fixkosten-modal-btn-cancel" onclick="cloudCancelRecovery()">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.19.0: Einkommen-Fenster (Standard fürs Jahr + Ausnahme für einen Monat) -->
+  <div class="modal" id="incomeModal" style="z-index: 99997;">
+    <div class="modal-content" style="max-width: 380px; width: 92%;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0; font-size: 18px;">💰 Einkommen</h2>
+        <button onclick="closeIncomeModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0;" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="income-section">
+        <h3>Standard für <span id="standardGehaltYear">2025</span></h3>
+        <div class="schritt-row">
+          <input type="number" id="standardGehaltInput" placeholder="4000" class="schritt-input" onchange="saveStandardGehaltInline()">
+        </div>
+        <p class="schritt-hint" style="margin-top: 6px;">Gilt für alle Monate des Jahres, wenn nichts anderes gesetzt ist.</p>
+        <p class="schritt-hint" id="standardInheritNote" style="margin-top: 4px;"></p>
+      </div>
+
+      <div class="income-section">
+        <h3>Nur <span id="incomeModalMonth">Januar</span> abweichend</h3>
+        <div class="schritt-row">
+          <input type="number" id="monthlyIncome" placeholder="Betrag nur für diesen Monat" class="schritt-input">
+          <button onclick="setMonthlyIncome()" class="btn-schritt btn-schritt-primary">Setzen</button>
+          <button onclick="resetToStandardIncome()" class="btn-schritt btn-schritt-success">🔄 Standard</button>
+        </div>
+        <p class="schritt-hint" style="margin-top: 6px;">Standard <span id="yearLabel">2024</span>: <span id="standardDisplay">4395</span></p>
+      </div>
+
+      <button class="btn-primary" style="width: 100%;" onclick="closeIncomeModal()">Fertig</button>
+    </div>
+  </div>
+
+  <!-- v4.23.0: Hauptmenue (Seitenmenue) -->
+  <div id="mainMenu" class="mm-wrap" style="display: none;" onclick="if (event.target === this) closeMainMenu()">
+    <div class="mm-panel" role="dialog" aria-label="Menü">
+      <div class="mm-head">
+        <span class="mm-title">Menü</span>
+        <button onclick="closeMainMenu()" class="mm-close" aria-label="Schließen">✕</button>
+      </div>
+      <div id="mmUser" style="display: none; align-items: center; gap: 0.75rem; background: #f0f9ff; border: 2px solid #3B82F6; border-radius: 8px; padding: 0.625rem 0.75rem; margin-bottom: 1rem;">
+        <div class="user-avatar" id="mmUserAvatar" style="width: 36px; height: 36px; font-size: 14px;">?</div>
+        <div style="min-width: 0;">
+          <div style="font-size: 11px; color: #666;">Angemeldet als</div>
+          <div id="mmUserName" style="font-size: 14px; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
+        </div>
+      </div>
+      <button class="mm-item" id="mmItemUsers" onclick="goSection('users')">👤 Benutzerverwaltung</button>
+      <button class="mm-item" id="mmItemBudget" onclick="goSection('budget')">📊 Budgetplaner</button>
+      <button class="mm-item" id="mmItemCalc" onclick="goSection('calc')">🧮 Budget-Schnellrechner</button>
+      <button class="mm-item" id="mmItemSettings" onclick="goSection('settings')">⚙️ Einstellungen</button>
+      <button class="mm-item" id="mmItemNotes" onclick="goSection('notes')">📝 Release Notes</button>
+    </div>
+  </div>
+
+  <!-- v4.24.0: Posten-Fenster (jetzt aus der Budgetplanung erreichbar, darum ausserhalb der Tabs) -->
+<!-- Posten Löschen Modal -->
+  <div id="postenDeleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
+      <h3 style="margin: 0 0 0.75rem; font-size: 16px; color: #dc2626;">🗑️ Posten löschen?</h3>
+      <p style="font-size: 13px; color: #666; margin-bottom: 1rem;">Posten "<span id="postenDeleteName" style="font-weight: 600;"></span>" wirklich löschen?</p>
+      <!-- v4.25.0: Geltungsbereich beim Loeschen -->
+      <div style="margin-bottom: 1.25rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Löschen für</label>
+        <select id="postenDeleteScope" onchange="updatePostenDeleteHint()" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;"></select>
+        <p id="postenDeleteHint" style="font-size: 12px; color: #666; margin: 0.5rem 0 0 0; line-height: 1.5;"></p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <button onclick="confirmDeletePosten()" style="flex: 1; padding: 0.75rem; background: #dc2626; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Löschen</button>
+        <button onclick="closePostenDeleteModal()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Posten Modal -->
+  <div id="postenModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 id="postenModalTitle" style="margin: 0; font-size: 16px;">🆕 Neuer Posten</h3>
+        <button onclick="closePostenModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;">✕</button>
+      </div>
+      <div style="margin-bottom: 1.25rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Name</label>
+        <input type="text" id="postenModalName" placeholder="z.B. Miete" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      </div>
+      <!-- v4.25.0: Geltungsbereich (nur beim Neuanlegen) -->
+      <div id="postenScopeBox" style="margin-bottom: 1.25rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Gilt für</label>
+        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem;">
+          <button type="button" onclick="postenScopePreset('month')" style="padding: 5px 9px; font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #374151;">Nur dieser Monat</button>
+          <button type="button" onclick="postenScopePreset('year')" style="padding: 5px 9px; font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #374151;" id="postenPresetYear">Nur dieses Jahr</button>
+          <button type="button" onclick="postenScopePreset('from')" style="padding: 5px 9px; font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #374151;">Ab diesem Monat</button>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 12px; color: #374151; width: 34px;">Von</span>
+          <select id="postenVonMonth" onchange="updatePostenScopeHint()" style="flex: 1; padding: 8px 10px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;"></select>
+          <select id="postenVonYear" onchange="updatePostenScopeHint()" style="width: 84px; padding: 8px 10px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;"></select>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <span style="font-size: 12px; color: #374151; width: 34px;">Bis</span>
+          <select id="postenBisMonth" onchange="updatePostenScopeHint()" style="flex: 1; padding: 8px 10px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;"></select>
+          <select id="postenBisYear" onchange="updatePostenScopeHint()" style="width: 84px; padding: 8px 10px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;"></select>
+        </div>
+        <p id="postenScopeHint" style="font-size: 12px; color: #666; margin: 0.6rem 0 0 0; line-height: 1.5;"></p>
+      </div>
+      <p id="postenRangeInfo" style="display: none; font-size: 12px; color: #666; margin: 0 0 1.25rem 0; line-height: 1.5;"></p>
+      <div style="display: flex; gap: 0.75rem;">
+        <button onclick="savePostenFromModal()" style="flex: 1; padding: 0.75rem; background: #3B82F6; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Speichern</button>
+        <button onclick="closePostenModal()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.26.0: Fenster Budget-Schnellrechner -->
+  <div id="szNewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 id="szNewTitle" style="margin: 0; font-size: 16px;">🆕 Neues Szenario</h3>
+        <button onclick="closeSzNew()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;">✕</button>
+      </div>
+      <div style="margin-bottom: 1rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Name</label>
+        <input type="text" id="szNewName" placeholder="z.B. Teilzeit" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      </div>
+      <div id="szNewStartBox" style="margin-bottom: 1.25rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Startpunkt</label>
+        <select id="szNewStart" onchange="szNewStartChanged()" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box; margin-bottom: 0.5rem;">
+          <option value="month">Aus einem Monat übernehmen</option>
+          <option value="empty">Leer starten</option>
+        </select>
+        <div id="szNewMonthRow" style="display: flex; gap: 0.5rem;">
+          <select id="szNewMonth" style="flex: 1; padding: 8px 10px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;"></select>
+          <select id="szNewYear" style="width: 84px; padding: 8px 10px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;"></select>
+        </div>
+        <p id="szNewHint" style="font-size: 12px; color: #666; margin: 0.5rem 0 0 0; line-height: 1.5;"></p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <button onclick="saveSzNew()" style="flex: 1; padding: 0.75rem; background: #3B82F6; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Speichern</button>
+        <button onclick="closeSzNew()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+  <div id="szLineModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 style="margin: 0; font-size: 16px;">➕ Zeile hinzufügen</h3>
+        <button onclick="closeSzLine()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;">✕</button>
+      </div>
+      <div style="margin-bottom: 1rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Name</label>
+        <input type="text" id="szLineName" placeholder="z.B. Neue Versicherung" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      </div>
+      <div style="margin-bottom: 1rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Betrag pro Monat (€)</label>
+        <input type="number" step="0.01" id="szLineAmount" placeholder="0" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      </div>
+      <div style="margin-bottom: 1.25rem;">
+        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Kategorie</label>
+        <select id="szLineKat" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;"></select>
+        <p style="font-size: 12px; color: #666; margin: 0.5rem 0 0 0; line-height: 1.5;">Die Kategorie bestimmt, ob die Zeile zu Ausgaben oder zu Sparen zählt.</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <button onclick="saveSzLine()" style="flex: 1; padding: 0.75rem; background: #3B82F6; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Hinzufügen</button>
+        <button onclick="closeSzLine()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.9.0: Kategorie-Modal (Budgetplanung) -->
+  <div class="modal" id="katModal" style="z-index: 99997;" onclick="if (event.target === this) closeKatModal()">
+    <div class="modal-content" style="max-width: 560px; width: 94%;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem;">
+        <div style="min-width: 0;">
+          <h2 id="katModalTitle" style="margin: 0; font-size: 18px;"></h2>
+          <div id="katModalSum" style="font-size: 12px; opacity: 0.7; margin-top: 2px;"></div>
+        </div>
+        <button onclick="closeKatModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0; color: inherit; flex-shrink: 0;" aria-label="Schließen">✕</button>
+      </div>
+      <div id="katModalBody" oninput="updateKategorieCardTotals()"></div>
+      <div id="katPostenManage" style="margin-top: 1rem;"></div>
+      <button onclick="closeKatModal()" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.75rem; font-size: 14px;">Fertig</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="header">
+      <div>
+        <h1>Gehaltsplaner Pro</h1>
+        <p>Jahresplanung & Budgetierung deines Einkommens</p>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
+        <div class="version">v5.0.1</div>
+        <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="budgetTabs">
+      <button class="tab-btn active" onclick="switchTab(0)">📊 Budgetplanung</button>
+      <button class="tab-btn" onclick="switchTab(1)">💰 Fixkosten</button>
+      <button class="tab-btn" onclick="switchTab(2)">🏦 Sparkonten</button>
+      <button class="tab-btn" onclick="switchTab(3)">🏷️ Kategorien</button>
+    </div>
+
+    <!-- Welcome Screen (shown when no users exist) -->
+    <div id="welcomeTab" class="tab-content">
+      <div style="max-width: 400px; width: 100%;">
+        <h1 style="font-size: 32px; margin-bottom: 1rem; color: #333;">👋 Willkommen!</h1>
+
+        <!-- v4.5.5: Bestehende User direkt anzeigen (dynamisch) -->
+        <div id="welcomeExistingUsers" style="display: none; margin-bottom: 2rem;">
+          <p style="font-size: 15px; color: #333; font-weight: 600; margin-bottom: 1rem;">
+            🔓 Bitte anmelden:
+          </p>
+          <div id="welcomeUserButtons" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+          <div style="margin-top: 1.5rem; border-top: 1px solid #e5e7eb; padding-top: 1.5rem;">
+            <button onclick="startFirstUser()" class="btn-success" style="padding: 0.75rem 1.5rem; font-size: 14px; width: 100%;">
+              ➕ Neuen Benutzer erstellen
+            </button>
+          </div>
+        </div>
+
+        <!-- Nur anzeigen wenn wirklich keine User vorhanden -->
+        <div id="welcomeNoUsers">
+          <p style="font-size: 16px; color: #666; margin-bottom: 2rem; line-height: 1.6;">
+            Gehaltsplaner Pro ist bereit für dich. <strong>Erstelle deinen ersten Benutzer um zu starten!</strong>
+          </p>
+          <div style="background: #f0f9ff; border: 2px solid #3B82F6; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+            <p style="font-size: 14px; color: #333; margin-bottom: 1rem;">
+              <strong>💡 Was ist Gehaltsplaner Pro?</strong>
+            </p>
+            <ul style="font-size: 12px; color: #666; text-align: left; margin: 0; padding-left: 1.25rem; line-height: 1.8;">
+              <li>Verwalte dein monatliches Budget</li>
+              <li>Tracke deine Ausgaben nach Kategorien</li>
+              <li>Verwalte Fixkosten & Investments</li>
+              <li>Mehrere Benutzer in einer App</li>
+              <li>Übersichtliche Statistiken & Charts</li>
+            </ul>
+          </div>
+          <button onclick="startFirstUser()" class="btn-success" style="padding: 1rem 2rem; font-size: 16px; width: 100%; margin-bottom: 1rem;">
+            ➕ Ersten Benutzer erstellen
+          </button>
+          <p style="font-size: 12px; color: #999;">
+            Gib einfach deinen Namen und dein monatliches Budget ein
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab0" class="tab-content active">
+
+      <!-- v4.19.0: KOMPAKTE ZEITLEISTE (ersetzt Schritt 1-4) -->
+      <div class="period-bar">
+        <button type="button" class="period-arrow" onclick="stepMonth(-1)" aria-label="Voriger Monat">&#8249;</button>
+        <select id="monthSelect4a" onchange="switchMonth()" class="period-select" aria-label="Monat">
+            <option value="0">Januar</option><option value="1">Februar</option><option value="2">März</option><option value="3">April</option><option value="4">Mai</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">August</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">Dezember</option>
+          </select>
+        <select id="yearSelect4a" onchange="switchYear()" class="period-select period-year" aria-label="Jahr"></select>
+        <button type="button" class="period-arrow" onclick="stepMonth(1)" aria-label="Nächster Monat">&#8250;</button>
+      </div>
+
+      <!-- KPI ZUSAMMENFASSUNG -->
+      <div class="summary-grid" style="margin-bottom: 1.5rem;">
+        <div class="kpi kpi-click" onclick="openIncomeModal()" role="button" tabindex="0" title="Einkommen ändern"><div class="kpi-label">Einkommen <span class="kpi-edit">✎</span></div><div class="kpi-value" id="income">€0</div><div class="kpi-sub" id="incomeHint"></div></div>
+        <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="spent">€0</div></div>
+        <div class="kpi"><div class="kpi-label">Fixkosten</div><div class="kpi-value" id="fixkostenKpiValue">€0</div><div style="font-size: 10px; color: #aaa; margin-top: 3px;">in Ausgaben enthalten</div></div>
+        <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="remaining">€0</div></div>
+        <div class="kpi"><div class="kpi-label">Sparquote</div><div class="kpi-value" id="saverate">0%</div></div>
+        <div class="kpi" id="saldoKpi"><div class="kpi-label">Saldo</div><div class="kpi-value" id="saldo">€0</div></div>
+      </div>
+
+      <!-- v4.22.0: HINWEIS BEI LEEREM MONAT (ersetzt den Kopieren-Button) -->
+      <div id="emptyMonthHint" class="empty-hint" style="display: none;"></div>
+
+      <!-- BUDGET KATEGORIEN -->
+      <div id="categoriesContainer" style="margin-bottom: 1.5rem;"></div>
+
+      <!-- v4.22.0.1: Statuszeile mit unauffaelligem Link statt rotem Loeschen-Button -->
+      <p class="autosave-line">✓ Änderungen werden automatisch gespeichert<span id="clearMonthWrap"> · <button type="button" class="link-subtle" onclick="showDeleteWarning()">Monat leeren</button></span></p>
+    </div>
+
+
+    <div id="tab1" class="tab-content">
+      <div class="settings-card">
+        <p style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 0.75rem;">📌 Fixkosten für das Jahr</p>
+        <p style="font-size: 12px; color: #666; line-height: 1.6; margin-bottom: 1rem;">
+          Definiere hier alle regelmäßigen Ausgaben für das Jahr. Du kannst zwischen:<br>
+          • <strong>Jahresausgaben</strong> (z.B. TÜV €100/Jahr → €8,33/Monat)<br>
+          • <strong>Monatsausgaben</strong> (z.B. Netflix €12/Monat → direkt €12/Monat)<br>
+          unterscheiden.
+        </p>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Jahr auswählen:</label>
+        <select id="yearFixkostenSelect" onchange="updateYearFixkosten()" style="margin-bottom: 0;"></select>
+      </div>
+
+      <!-- v4.22.0.2: "Aus vorherigem Jahr" entfernt (Serienmodell fuellt Folgejahre automatisch) -->
+      <div class="settings-card" style="display: flex; gap: 1rem;">
+        <button onclick="deleteAllFixkostenConfirm()" style="flex: 1; padding: 0.75rem 1rem; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+          🗑️ Alle löschen
+        </button>
+      </div>
+
+      <div class="success-msg" id="successMsgFixkosten" style="display: none;"></div>
+      <div class="success-msg" id="successMsgSparkonten" style="display: none;"></div>
+
+      <!-- Fixkosten Modal -->
+      <div class="fixkosten-modal-overlay" id="fixkostenModal">
+        <div class="fixkosten-modal">
+          <div class="fixkosten-modal-header">
+            <span id="modalTitle">Neue Fixkosten</span>
+            <button class="fixkosten-modal-close" onclick="closeFixkostenModal()">✕</button>
+          </div>
+
+          <div class="fixkosten-modal-field">
+            <label class="fixkosten-modal-label">Typ</label>
+            <select id="modalType">
+              <option value="monatsausgabe">Monatsausgabe</option>
+              <option value="jahresausgabe">Jahresausgabe</option>
+            </select>
+          </div>
+
+          <div class="fixkosten-modal-field">
+            <label class="fixkosten-modal-label">Kategorie</label>
+            <select id="modalCategory">
+              <option value="">-- Kategorie wählen --</option>
+            </select>
+          </div>
+
+          <div class="fixkosten-modal-field">
+            <label class="fixkosten-modal-label">Name</label>
+            <input type="text" id="modalName" placeholder="z.B. TÜV" />
+          </div>
+
+          <div class="fixkosten-modal-field">
+            <label class="fixkosten-modal-label">Betrag (€)</label>
+            <input type="number" id="modalBetrag" placeholder="100" step="0.01" />
+          </div>
+
+          <div class="fixkosten-modal-field">
+            <label class="fixkosten-modal-label">Enddatum (optional)</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <select id="modalBisMonat" onchange="toggleBisYear('modalBisMonat','modalBisJahr')" style="flex: 1;"></select>
+              <select id="modalBisJahr" style="flex: 1;"></select>
+            </div>
+            <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus den Ausgaben heraus.</p>
+          </div>
+
+          <div class="fixkosten-modal-field serie-scope-box">
+            <label class="fixkosten-modal-label">Gilt für</label>
+            <select id="modalScope" onchange="updateSerieScopeHint('fixkosten')"></select>
+            <p class="serie-scope-hint" id="modalScopeHint"></p>
+          </div>
+
+          <div class="fixkosten-modal-actions">
+            <button class="fixkosten-modal-btn-save" onclick="saveFixkostenFromModal()">Speichern</button>
+            <button class="fixkosten-modal-btn-cancel" onclick="closeFixkostenModal()">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bestätigungs-Modal für Löschen -->
+      <div class="fixkosten-modal-overlay" id="deleteConfirmModal">
+        <div class="fixkosten-modal" style="max-width: 400px;">
+          <div class="fixkosten-modal-header">
+            <span>⚠️ Bestätigung</span>
+            <button class="fixkosten-modal-close" onclick="closeDeleteConfirm()">✕</button>
+          </div>
+
+          <div style="margin-bottom: 1.5rem; padding: 1rem; background: #FEF2F2; border-left: 4px solid #EF4444; border-radius: 6px;">
+            <p style="font-size: 14px; color: #333; margin: 0 0 0.5rem 0; font-weight: 600;">Löschen bestätigen?</p>
+            <p style="font-size: 13px; color: #666; margin: 0;">
+              Sind Sie sicher, dass Sie folgende Fixkosten löschen möchten?
+            </p>
+            <p style="font-size: 13px; color: #333; margin: 0.75rem 0 0 0; font-weight: 600; word-break: break-word;" id="deleteItemName"></p>
+            <p style="font-size: 12px; color: #999; margin: 0.5rem 0 0 0;">Diese Aktion kann nicht rückgängig gemacht werden.</p>
+          </div>
+
+          <div class="fixkosten-modal-field serie-scope-box" id="deleteScopeBox" style="display: none; margin-bottom: 1rem;">
+            <label class="fixkosten-modal-label">Löschen für</label>
+            <select id="deleteScope"></select>
+          </div>
+
+          <div class="fixkosten-modal-actions">
+            <button class="fixkosten-modal-btn-save" style="background: #EF4444;" onclick="confirmDelete()">Ja, löschen</button>
+            <button class="fixkosten-modal-btn-cancel" onclick="closeDeleteConfirm()">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fixkostenCategoryContainer"></div>
+
+      <div class="settings-card">
+        <label class="settings-label">Rückstellungen pro Monat (Jahresausgaben):</label>
+        <div style="font-size: 24px; font-weight: 700; color: #3B82F6;">€<span id="monatlicheRuckstellung">0</span></div>
+        <small style="color: #999; margin-top: 0.5rem; display: block;">= Summe Jahresausgaben ÷ 12 Monate</small>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Monatsausgaben (direkt abzuwenden):</label>
+        <div style="font-size: 24px; font-weight: 700; color: #10B981;">€<span id="monatlicheMonatsausgaben">0</span></div>
+        <small style="color: #999; margin-top: 0.5rem; display: block;">= Summe Monatsausgaben (jeden Monat fällig)</small>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Gesamte Fixkosten pro Monat:</label>
+        <div style="font-size: 24px; font-weight: 700; color: #553399;">€<span id="gesamteFixkosten">0</span></div>
+        <small style="color: #999; margin-top: 0.5rem; display: block;">= Rückstellungen + Monatsausgaben</small>
+      </div>
+
+      <div class="settings-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <label class="settings-label" style="margin-bottom: 0;">📊 Fixkosten Aufteilung</label>
+          <button onclick="toggleFixkostenChartSize()" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">⛶ Vollbild</button>
+        </div>
+        
+        <!-- Zwei Charts nebeneinander -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;" class="fixkosten-charts-grid">
+          <!-- Jahresfixkosten Chart -->
+          <div style="position: relative; height: 300px;" class="fixkosten-chart-container">
+            <div style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.5rem; text-align: center;">Jahresfixkosten</div>
+            <canvas id="fixkostenChartJahres"></canvas>
+          </div>
+          
+          <!-- Monatsfixkosten Chart -->
+          <div style="position: relative; height: 300px;" class="fixkosten-chart-container">
+            <div style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.5rem; text-align: center;">Monatsfixkosten</div>
+            <canvas id="fixkostenChartMonats"></canvas>
+          </div>
+        </div>
+        
+        <!-- Legenden unter den Charts -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #ddd;" class="fixkosten-legend-grid">
+          <div id="fixkostenChartLegendJahres" style="font-size: 12px; line-height: 1.8; color: #666;"></div>
+          <div id="fixkostenChartLegendMonats" style="font-size: 12px; line-height: 1.8; color: #666;"></div>
+        </div>
+
+        <!-- Gesamtfixkostenverteilung Chart -->
+        <div style="position: relative; height: 350px; margin-bottom: 1rem;" class="fixkosten-chart-full">
+          <div style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.5rem; text-align: center;">📈 Gesamtfixkostenverteilung</div>
+          <canvas id="fixkostenChartGesamt"></canvas>
+        </div>
+        
+        <!-- Legende für Gesamtverteilung -->
+        <div id="fixkostenChartLegendGesamt" style="font-size: 12px; line-height: 1.8; color: #666;"></div>
+      </div>
+    </div>
+
+    <div id="tab2" class="tab-content">
+      <div class="settings-card">
+        <p style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 0.75rem;">📌 Sparkonten für das Jahr</p>
+        <p style="font-size: 12px; color: #666; line-height: 1.6; margin-bottom: 1rem;">
+          Definiere hier alle Ersparnisse und Sparpläne für das Jahr. Du kannst zwischen:<br>
+          • <strong>Jahresausgaben</strong> (z.B. TÜV €100/Jahr → €8,33/Monat)<br>
+          • <strong>Monatsausgaben</strong> (z.B. Netflix €12/Monat → direkt €12/Monat)<br>
+          unterscheiden.
+        </p>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Jahr auswählen:</label>
+        <select id="yearSparkontenSelect" onchange="updateYearSparkonten()" style="margin-bottom: 0;"></select>
+      </div>
+
+      <!-- v4.0.9.5 COPY + DELETE BUTTONS (SIDE BY SIDE) -->
+      <div class="settings-card" style="display: flex; gap: 1rem;">
+        <button onclick="deleteAllSparkontenConfirm()" style="flex: 1; padding: 0.75rem 1rem; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+          🗑️ Alle löschen
+        </button>
+      </div>
+
+      <div class="success-msg" id="successMsgSparkonten" style="display: none;"></div>
+
+      <!-- Fixkosten Modal -->
+      <div class="sparkonten-modal-overlay" id="sparkontenModal">
+        <div class="sparkonten-modal">
+          <div class="sparkonten-modal-header">
+            <span id="sparkontenModalTitle">Neuer Sparkonten</span>
+            <button class="sparkonten-modal-close" onclick="closeSparkontenModal()">✕</button>
+          </div>
+
+          <div class="sparkonten-modal-field">
+            <label class="sparkonten-modal-label">Typ</label>
+            <select id="sparkontenModalType">
+              <option value="monatsausgabe">Monatsausgabe</option>
+              <option value="jahresausgabe">Jahresausgabe</option>
+            </select>
+          </div>
+
+          <div class="sparkonten-modal-field">
+            <label class="sparkonten-modal-label">Kategorie</label>
+            <select id="sparkontenModalCategory">
+              <option value="">-- Kategorie wählen --</option>
+            </select>
+          </div>
+
+          <div class="sparkonten-modal-field">
+            <label class="sparkonten-modal-label">Name</label>
+            <input type="text" id="sparkontenModalName" placeholder="z.B. TÜV" />
+          </div>
+
+          <div class="sparkonten-modal-field">
+            <label class="sparkonten-modal-label">Betrag (€)</label>
+            <input type="number" id="sparkontenModalBetrag" placeholder="100" step="0.01" />
+          </div>
+
+          <div class="sparkonten-modal-field">
+            <label class="sparkonten-modal-label">Enddatum (optional)</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <select id="sparkontenBisMonat" onchange="toggleBisYear('sparkontenBisMonat','sparkontenBisJahr')" style="flex: 1;"></select>
+              <select id="sparkontenBisJahr" style="flex: 1;"></select>
+            </div>
+            <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus dem Sparen heraus.</p>
+          </div>
+
+          <div class="sparkonten-modal-field serie-scope-box">
+            <label class="sparkonten-modal-label">Gilt für</label>
+            <select id="sparkontenModalScope" onchange="updateSerieScopeHint('sparkonten')"></select>
+            <p class="serie-scope-hint" id="sparkontenModalScopeHint"></p>
+          </div>
+
+          <div class="sparkonten-modal-actions">
+            <button class="sparkonten-modal-btn-save" onclick="saveSparkontenFromModal()">Speichern</button>
+            <button class="sparkonten-modal-btn-cancel" onclick="closeSparkontenModal()">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bestätigungs-Modal für Löschen (Sparkonten) -->
+      <div class="sparkonten-modal-overlay" id="deleteConfirmModalSparkonten">
+        <div class="sparkonten-modal" style="max-width: 400px;">
+          <div class="sparkonten-modal-header">
+            <span>⚠️ Bestätigung</span>
+            <button class="sparkonten-modal-close" onclick="closeDeleteConfirmSparkonten()">✕</button>
+          </div>
+
+          <div style="margin-bottom: 1.5rem; padding: 1rem; background: #FEF2F2; border-left: 4px solid #EF4444; border-radius: 6px;">
+            <p style="font-size: 14px; color: #333; margin: 0 0 0.5rem 0; font-weight: 600;">Löschen bestätigen?</p>
+            <p style="font-size: 13px; color: #666; margin: 0;">
+              Sind Sie sicher, dass Sie folgende Sparkonten löschen möchten?
+            </p>
+            <p style="font-size: 13px; color: #333; margin: 0.75rem 0 0 0; font-weight: 600; word-break: break-word;" id="deleteItemNameSparkonten"></p>
+            <p style="font-size: 12px; color: #999; margin: 0.5rem 0 0 0;">Diese Aktion kann nicht rückgängig gemacht werden.</p>
+          </div>
+
+          <div class="sparkonten-modal-field serie-scope-box" id="deleteScopeBoxSparkonten" style="display: none; margin-bottom: 1rem;">
+            <label class="sparkonten-modal-label">Löschen für</label>
+            <select id="deleteScopeSparkonten"></select>
+          </div>
+
+          <div class="sparkonten-modal-actions">
+            <button class="sparkonten-modal-btn-save" style="background: #EF4444;" onclick="confirmDeleteSparkonten()">Ja, löschen</button>
+            <button class="sparkonten-modal-btn-cancel" onclick="closeDeleteConfirmSparkonten()">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sparkontenCategoryContainer"></div>
+
+      <div class="settings-card">
+        <label class="settings-label">Rückstellungen pro Monat (Jahresausgaben):</label>
+        <div style="font-size: 24px; font-weight: 700; color: #16a34a;">€<span id="monatlicheRuckstellungSparkonten">0</span></div>
+        <small style="color: #999; margin-top: 0.5rem; display: block;">= Summe Jahresausgaben ÷ 12 Monate</small>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Monatsausgaben (direkt abzuwenden):</label>
+        <div style="font-size: 24px; font-weight: 700; color: #16a34a;">€<span id="monatlicheMonatsausgabenSparkonten">0</span></div>
+        <small style="color: #999; margin-top: 0.5rem; display: block;">= Summe Monatsausgaben (jeden Monat fällig)</small>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Gesamte Sparkonten pro Monat:</label>
+        <div style="font-size: 24px; font-weight: 700; color: #16a34a;">€<span id="gesamteSparkonten">0</span></div>
+        <small style="color: #999; margin-top: 0.5rem; display: block;">= Rückstellungen + Monatsausgaben</small>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Sparkonten pro Monat (Jahresausgaben):</label>
+        <div id="sparkontenMonthlyPerCategory"></div>
+      </div>
+
+      <div class="settings-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <label class="settings-label" style="margin-bottom: 0;">📊 Sparkonten Aufteilung</label>
+          <button onclick="toggleSparkontenChartSize()" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">⛶ Vollbild</button>
+        </div>
+        
+        <!-- Zwei Charts nebeneinander -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;" class="fixkosten-charts-grid">
+          <!-- Jahressparkonten Chart -->
+          <div style="position: relative; height: 300px;" class="fixkosten-chart-container">
+            <div style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.5rem; text-align: center;">Jahressparkonten</div>
+            <canvas id="sparkontenChartJahres"></canvas>
+          </div>
+          
+          <!-- Monatssparkonten Chart -->
+          <div style="position: relative; height: 300px;" class="fixkosten-chart-container">
+            <div style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.5rem; text-align: center;">Monatssparkonten</div>
+            <canvas id="sparkontenChartMonats"></canvas>
+          </div>
+        </div>
+        
+        <!-- Legenden unter den Charts -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #ddd;" class="fixkosten-legend-grid">
+          <div id="sparkontenChartLegendJahres" style="font-size: 12px; line-height: 1.8; color: #666;"></div>
+          <div id="sparkontenChartLegendMonats" style="font-size: 12px; line-height: 1.8; color: #666;"></div>
+        </div>
+
+        <!-- Gesamtsparkontenverteilung Chart -->
+        <div style="position: relative; height: 350px; margin-bottom: 1rem;" class="fixkosten-chart-full">
+          <div style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.5rem; text-align: center;">📈 Gesamtsparkontenverteilung</div>
+          <canvas id="sparkontenChartGesamt"></canvas>
+        </div>
+        
+        <!-- Legende für Gesamtverteilung -->
+        <div id="sparkontenChartLegendGesamt" style="font-size: 12px; line-height: 1.8; color: #666;"></div>
+      </div>
+    </div>
+
+    <!-- v4.4.0: OLD TAB 3 (Standard Gehalt) - HIDDEN/DEPRECATED -->
+    <div id="tab3_legacy" class="tab-content" style="display: none;">
+      <div class="settings-card">
+        <label class="settings-label">Jahr:</label>
+        <select id="yearSettingSelect" onchange="updateYearSetting()" style="margin-bottom: 0.25rem;"></select>
+        
+        <label class="settings-label">Standard Monatliches Gehalt:</label>
+        <div class="flex-row">
+          <input type="number" id="monthlyIncomeInput" placeholder="4395">
+          <button onclick="saveMonthlyStandardIncome()" class="btn-primary">Speichern</button>
+        </div>
+      </div>
+
+      <div class="success-msg" id="successMsg" style="display: none;"></div>
+
+      <div class="settings-card">
+        <p style="font-size: 13px; color: #666; line-height: 1.6; margin: 0;">
+          <strong>So funktioniert's:</strong><br>
+          1. Wähle ein Jahr aus<br>
+          2. Gib das Standard-Monatliches Gehalt ein<br>
+          3. Klick "🔄 Standard" in der Eingabe → wird sofort gesetzt
+        </p>
+      </div>
+    </div>
+
+    <!-- v4.6.6: KATEGORIEN TAB -->
+    <div id="tab3" class="tab-content">
+      <p style="font-size: 15px; font-weight: 600; margin-bottom: 1rem; color: #333;">🏷️ Kategorien verwalten</p>
+      <p style="font-size: 12px; color: #666; margin-bottom: 1.5rem;">Erstelle eigene Kategorien und lege fest ob sie zu <strong>Ausgaben</strong> oder <strong>Sparen</strong> zählen. Die Posten einer Kategorie legst du in der <strong>Budgetplanung</strong> an (Kategorie öffnen, dann "Posten hinzufügen").</p>
+
+      <!-- Neue Kategorie Button -->
+      <button onclick="openKategorieModal()" style="width: 100%; padding: 0.875rem; background: #3B82F6; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 1.5rem;">
+        ➕ Neue Kategorie erstellen
+      </button>
+
+      <!-- Kategorien Liste -->
+      <div id="kategorienContainer"></div>
+
+      <!-- Modal: Kategorie hinzufügen/bearbeiten -->
+      <div id="kategorieModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 400px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 id="kategorieModalTitle" style="margin: 0; font-size: 16px;">🆕 Neue Kategorie</h3>
+            <button onclick="closeKategorieModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;">✕</button>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Name</label>
+            <input type="text" id="kategorieModalName" placeholder="z.B. Wohnen" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Tag / Typ</label>
+            <div style="display: flex; gap: 0.75rem;">
+              <label style="flex: 1; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; border: 1.5px solid #d1d5db; border-radius: 6px; cursor: pointer;">
+                <input type="radio" name="kategorieTag" value="ausgaben" checked> 
+                <span style="font-size: 13px;">📤 Ausgaben</span>
+              </label>
+              <label style="flex: 1; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; border: 1.5px solid #d1d5db; border-radius: 6px; cursor: pointer;">
+                <input type="radio" name="kategorieTag" value="sparen">
+                <span style="font-size: 13px;">💰 Sparen</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem;">
+            <button onclick="saveKategorieFromModal()" style="flex: 1; padding: 0.75rem; background: #3B82F6; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Speichern</button>
+            <button onclick="closeKategorieModal()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirm Löschen Modal -->
+      <div id="kategorieDeleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 400px;">
+          <h3 style="margin: 0 0 0.75rem; font-size: 16px; color: #dc2626;">🗑️ Kategorie löschen?</h3>
+          <p style="font-size: 13px; color: #666; margin-bottom: 0.75rem;">Kategorie "<span id="kategorieDeleteName" style="font-weight: 600;"></span>" wird gelöscht.</p>
+          <div id="kategorieDeleteWarning" style="display: none; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 12px; color: #991b1b; line-height: 1.6;"></div>
+          <div style="display: flex; gap: 0.75rem;">
+            <button onclick="confirmDeleteKategorie()" style="flex: 1; padding: 0.75rem; background: #dc2626; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Trotzdem löschen</button>
+            <button onclick="closeKategorieDeleteModal()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div id="tab4" class="tab-content">
+      <div id="releaseNotesHost"></div>
+      <!-- v4.20.1: Inhalt wird erst beim ersten Oeffnen des Tabs eingesetzt (ensureReleaseNotes) -->
+      <script type="text/html" id="releaseNotesSrc">
+@@ release-notes.html
+      </script>
+    </div>
+
+    <!-- v4.23.0: Seite Benutzerverwaltung -->
+    <div id="tab5" class="tab-content mm-page">
+      <h2 style="margin: 0 0 1rem 0; font-size: 18px;">👤 Benutzerverwaltung</h2>
+      <!-- Aktueller Benutzer -->
+      <div style="background: #f0f9ff; border: 2px solid #3B82F6; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+          <div class="user-avatar" id="menuUserAvatar" style="width: 50px; height: 50px; font-size: 20px;">?</div>
+          <div style="flex: 1;">
+            <div style="font-size: 14px; font-weight: 600; color: #333;" id="menuUserName">–</div>
+          </div>
+        </div>
+        <!-- Edit & Delete Buttons -->
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="editCurrentUser()" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px;">✏️ Bearbeiten</button>
+          <button onclick="showDeleteUserWarning()" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px; background: #EF4444; border-color: #EF4444;">🗑️ Löschen</button>
+        </div>
+      </div>
+
+      <!-- Zu anderem Benutzer wechseln -->
+      <div style="margin-bottom: 1.5rem;">
+        <p style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 0.75rem;">🔄 Wechseln zu:</p>
+        <div id="userMenuSwitchGrid" style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <!-- Wird dynamisch gefüllt -->
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div style="display: flex; gap: 0.5rem;">
+        <button onclick="openNewUserModal();" class="btn-success" style="flex: 1;">+ Neuer Benutzer</button>
+      </div>
+    </div>
+
+    <!-- v4.26.0: Seite Budget-Schnellrechner -->
+    <div id="tab7" class="tab-content mm-page">
+      <h2 style="margin: 0 0 0.25rem 0; font-size: 18px;">🧮 Budget-Schnellrechner</h2>
+      <p style="font-size: 12px; color: #666; margin: 0 0 1rem 0; line-height: 1.5;">Spiele Szenarien durch, ohne deine echten Daten zu ändern. Ein Szenario ist eine Kopie, die du frei verändern kannst.</p>
+      <div id="szHost"></div>
+    </div>
+
+    <!-- v4.23.0: Seite Einstellungen -->
+    <div id="tab6" class="tab-content mm-page">
+      <h2 style="margin: 0 0 1rem 0; font-size: 18px;">⚙️ Einstellungen</h2>
+      <!-- v4.8.3: Daten sichern (Export/Import) -->
+      <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
+        <p style="font-size: 12px; font-weight: 600; color: #166534; margin: 0 0 0.25rem 0;">💾 Daten sichern & übertragen</p>
+        <p style="font-size: 11px; color: #15803d; line-height: 1.5; margin: 0 0 0.75rem 0;">Exportiert alle Benutzer und Planzahlen als JSON-Datei. Mit dem Import lädst du sie auf einem anderen Gerät oder als Backup wieder ein.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="exportDataJSON()" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px;">⬇️ Exportieren</button>
+          <button onclick="document.getElementById('importDataFile').click()" class="btn-primary" style="flex: 1; padding: 0.5rem; font-size: 12px;">⬆️ Importieren</button>
+        </div>
+        <input type="file" id="importDataFile" accept=".json,application/json" style="display: none;" onchange="importDataJSON(this)">
+      </div>
+
+      <!-- v4.10.0: App Update -->
+      <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
+        <p style="font-size: 12px; font-weight: 600; color: #1e40af; margin: 0 0 0.25rem 0;">🔄 App Update</p>
+        <p style="font-size: 11px; color: #1d4ed8; line-height: 1.5; margin: 0 0 0.75rem 0;">Installiert: <strong id="appUpdateVersion">–</strong>. Sucht nach einer neueren Version. Installiert wird sie erst, wenn du zustimmst. Deine gespeicherten Daten bleiben erhalten.<br><span id="appOfflineStatus"></span><br><span id="umstellungStatus"></span></p>
+        <button onclick="checkForAppUpdate(true)" class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 12px;">🔄 App Update</button>
+        <p id="appUpdateStatus" style="font-size: 11px; line-height: 1.5; margin: 0.5rem 0 0 0; min-height: 1em; color: #1e40af;"></p>
+      </div>
+
+      <!-- v4.13.0: Cloud-Konto -->
+      <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 0.875rem; margin-bottom: 1.5rem;">
+        <p style="font-size: 12px; font-weight: 600; color: #166534; margin: 0 0 0.25rem 0;">☁️ Cloud-Konto</p>
+        <p style="font-size: 11px; color: #15803d; line-height: 1.5; margin: 0 0 0.75rem 0;" id="cloudMenuStatus">Nicht angemeldet.</p>
+        <button onclick="openCloudModal()" class="btn-success" style="width: 100%; padding: 0.5rem; font-size: 12px;" id="cloudMenuButton">☁️ Anmelden / Registrieren</button>
+      </div>
+
+    </div>
+
+
+
+    </div>
+  </div>
+</div>
+
+<div class="chart-fullscreen-modal" id="chartFullscreenModal">
+  <div class="chart-fullscreen-header">
+    <h2 style="margin: 0; font-size: 18px;">📊 Fixkosten Aufteilung</h2>
+    <button onclick="toggleFixkostenChartSize()" class="btn-primary" style="padding: 6px 10px; font-size: 12px;">✕ Schließen</button>
+  </div>
+  <div class="chart-fullscreen-content" style="display: flex; flex-direction: column; gap: 2rem; overflow-y: auto; padding: 1rem;">
+    
+    <!-- Zwei Charts nebeneinander im Vollbild -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="fullscreen-charts-grid">
+      <!-- Jahresfixkosten Chart Fullscreen -->
+      <div>
+        <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; text-align: center;">Jahresfixkosten</div>
+        <div style="position: relative; height: 400px;" class="fullscreen-chart-container">
+          <canvas id="fixkostenChartJahresFullscreen"></canvas>
+        </div>
+        <div id="fixkostenChartLegendJahresFullscreen" style="margin-top: 1rem; font-size: 12px; line-height: 2; color: #666;"></div>
+      </div>
+      
+      <!-- Monatsfixkosten Chart Fullscreen -->
+      <div>
+        <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; text-align: center;">Monatsfixkosten</div>
+        <div style="position: relative; height: 400px;" class="fullscreen-chart-container">
+          <canvas id="fixkostenChartMonatsFullscreen"></canvas>
+        </div>
+        <div id="fixkostenChartLegendMonatsFullscreen" style="margin-top: 1rem; font-size: 12px; line-height: 2; color: #666;"></div>
+      </div>
+    </div>
+
+    <!-- Gesamtfixkosten Chart Fullscreen (full width) -->
+    <div style="border-top: 1px solid #ddd; padding-top: 2rem;">
+      <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; text-align: center;">📈 Gesamtfixkostenverteilung</div>
+      <div style="position: relative; height: 450px;" class="fullscreen-chart-full">
+        <canvas id="fixkostenChartGesamtFullscreen"></canvas>
+      </div>
+      <div id="fixkostenChartLegendGesamtFullscreen" style="margin-top: 1rem; font-size: 12px; line-height: 2; color: #666; max-height: 150px; overflow-y: auto;"></div>
+    </div>
+
+</div>
+</div>
+
+<!-- SPARKONTEN FULLSCREEN CHART MODAL (NEU!) -->
+<div class="chart-fullscreen-modal" id="chartFullscreenModalSparkonten">
+  <div class="chart-fullscreen-header">
+    <h2 style="margin: 0; font-size: 18px;">📊 Sparkonten Aufteilung</h2>
+    <button onclick="toggleSparkontenChartSize()" class="btn-primary" style="padding: 6px 10px; font-size: 12px;">✕ Schließen</button>
+  </div>
+  <div class="chart-fullscreen-content" style="display: flex; flex-direction: column; gap: 2rem; overflow-y: auto; padding: 1rem;">
+    
+    <!-- Zwei Charts nebeneinander im Vollbild -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="fullscreen-charts-grid">
+      <!-- Jahressparkonten Chart Fullscreen -->
+      <div>
+        <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; text-align: center;">Jahressparkonten</div>
+        <div style="position: relative; height: 400px;" class="fullscreen-chart-container">
+          <canvas id="sparkontenChartJahresFullscreen"></canvas>
+        </div>
+        <div id="sparkontenChartLegendJahresFullscreen" style="margin-top: 1rem; font-size: 12px; line-height: 2; color: #666;"></div>
+      </div>
+      
+      <!-- Monatssparkonten Chart Fullscreen -->
+      <div>
+        <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; text-align: center;">Monatssparkonten</div>
+        <div style="position: relative; height: 400px;" class="fullscreen-chart-container">
+          <canvas id="sparkontenChartMonatsFullscreen"></canvas>
+        </div>
+        <div id="sparkontenChartLegendMonatsFullscreen" style="margin-top: 1rem; font-size: 12px; line-height: 2; color: #666;"></div>
+      </div>
+    </div>
+
+    <!-- Gesamtsparkontenverteilung Chart Fullscreen (full width) -->
+    <div style="border-top: 1px solid #ddd; padding-top: 2rem;">
+      <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; text-align: center;">📈 Gesamtsparkontenverteilung</div>
+      <div style="position: relative; height: 450px;" class="fullscreen-chart-full">
+        <canvas id="sparkontenChartGesamtFullscreen"></canvas>
+      </div>
+      <div id="sparkontenChartLegendGesamtFullscreen" style="margin-top: 1rem; font-size: 12px; line-height: 2; color: #666; max-height: 150px; overflow-y: auto;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DELETE MONTH WARNING MODAL -->
+<!-- BUDGET COPY MODAL -->
+<div class="modal" id="budgetCopyModal">
+  <div class="modal-content">
+    <div class="modal-title" style="color: #8B5CF6;">📋 Monat kopieren</div>
+
+    <!-- Quelle (wählbar) -->
+    <div style="margin-bottom: 1rem;">
+      <div style="font-size: 11px; color: #999; font-weight: 600; text-transform: uppercase; margin-bottom: 6px;">Quelle — welchen Monat kopieren?</div>
+      <div style="display: flex; gap: 8px;">
+        <select id="budgetCopySourceMonth" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+          <option value="0">Januar</option>
+          <option value="1">Februar</option>
+          <option value="2">März</option>
+          <option value="3">April</option>
+          <option value="4">Mai</option>
+          <option value="5">Juni</option>
+          <option value="6">Juli</option>
+          <option value="7">August</option>
+          <option value="8">September</option>
+          <option value="9">Oktober</option>
+          <option value="10">November</option>
+          <option value="11">Dezember</option>
+        </select>
+        <select id="budgetCopySourceYear" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;"></select>
+      </div>
+    </div>
+
+    <!-- Ziel (fix, read-only) -->
+    <div style="background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; padding: 10px; margin-bottom: 1rem;">
+      <div style="font-size: 11px; color: #999; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Ziel — wird in diesen Monat kopiert</div>
+      <div id="budgetCopyTarget" style="font-size: 14px; font-weight: 600; color: #333;"></div>
+    </div>
+
+    <!-- Gehalt Checkbox -->
+    <div style="background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px; margin-bottom: 1rem;">
+      <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: #1e40af;">
+        <input type="checkbox" id="budgetCopyIncomeCheck" style="width: 16px; height: 16px; cursor: pointer;">
+        <span>Gehalt ebenfalls kopieren</span>
+      </label>
+    </div>
+
+    <div class="modal-buttons">
+      <button onclick="closeBudgetCopyModal()" style="background: #f0f0f0; color: #333;">Abbrechen</button>
+      <button onclick="executeBudgetCopy()" style="background: #8B5CF6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">📋 Kopieren</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET COPY OVERWRITE WARNING MODAL -->
+<div class="modal" id="budgetCopyOverwriteModal">
+  <div class="modal-content">
+    <div class="modal-title" style="color: #d97706;">⚠️ Zielmonat überschreiben?</div>
+    <p id="budgetCopyOverwriteMessage" style="font-size: 13px; color: #666; margin: 1rem 0; line-height: 1.6;"></p>
+    <div style="background: #fef3c7; border: 1px solid #d97706; border-radius: 6px; padding: 12px; margin-bottom: 1rem; font-size: 12px; color: #92400e;">
+      <strong>⚠️ Achtung!</strong><br>
+      Alle bestehenden Budget-Einträge im Zielmonat werden überschrieben.
+    </div>
+    <div class="modal-buttons">
+      <button onclick="closeBudgetCopyOverwriteModal()" style="background: #f0f0f0; color: #333;">Abbrechen</button>
+      <button onclick="confirmBudgetCopyOverwrite()" style="background: #d97706; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">Ja, überschreiben</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MONTH MODAL -->
+<div class="modal" id="deleteMonthModal">
+  <div class="modal-content">
+    <div class="modal-title" style="color: #EF4444;">⚠️ Monat löschen?</div>
+    <p id="deleteMonthMessage" style="font-size: 13px; color: #666; margin: 1rem 0; line-height: 1.6;"></p>
+    <div style="background: #fef3c7; border: 1px solid #d97706; border-radius: 6px; padding: 12px; margin-bottom: 1rem; font-size: 12px; color: #92400e;">
+      <strong>✅ Fixkosten bleiben erhalten!</strong><br>
+      Nur die Budget-Eingaben für diesen Monat werden gelöscht.
+    </div>
+    <div class="modal-buttons">
+      <button onclick="closeDeleteMonthModal()" style="background: #f0f0f0; color: #333;">Abbrechen</button>
+      <button onclick="confirmDeleteMonth()" class="btn-danger">Ja, löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE USER WARNING MODAL -->
+<div class="modal" id="deleteUserModal">
+  <div class="modal-content">
+    <div class="modal-title" style="color: #EF4444;">⚠️ Benutzer löschen?</div>
+    <p id="deleteUserMessage" style="font-size: 13px; color: #666; margin: 1rem 0; line-height: 1.6;"></p>
+    <div style="background: #fef3c7; border: 1px solid #d97706; border-radius: 6px; padding: 12px; margin-bottom: 1rem; font-size: 12px; color: #92400e;">
+      <strong>⚠️ Achtung!</strong><br>
+      Alle Daten dieses Benutzers werden unwiederbringlich gelöscht!
+    </div>
+    <div class="modal-buttons">
+      <button onclick="closeDeleteUserModal()" style="background: #f0f0f0; color: #333;">Abbrechen</button>
+      <button onclick="confirmDeleteUser()" class="btn-danger">Ja, Benutzer löschen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="newUserModal">
+  <div class="modal-content">
+    <div class="modal-title">Neuer Benutzer</div>
+    <div class="modal-input"><label>Name:</label><input type="text" id="newUserName" placeholder="Markus" autofocus></div>
+    <div class="modal-buttons">
+      <button onclick="closeNewUserModal()">Abbrechen</button>
+      <button onclick="createUser()" class="btn-primary">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🆕 EDIT USER MODAL - ohne prompt() -->
+<div class="modal" id="editUserModal">
+  <div class="modal-content">
+    <div class="modal-title">Benutzer bearbeiten</div>
+    <div class="modal-input"><label>Name:</label><input type="text" id="editUserName" placeholder="Name"></div>
+    <div class="modal-buttons">
+      <button onclick="closeEditUserModal()">Abbrechen</button>
+      <button onclick="saveEditUser()" class="btn-primary">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- v4.0.9.4.1 DELETE ALL CONFIRMATION MODAL -->
+<div id="deleteAllConfirmModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-title">⚠️ Löschen bestätigen</div>
+    
+    <div style="font-size: 14px; color: #666; margin: 1.5rem 0; padding: 1rem; background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 6px;">
+      <p id="deleteAllMessage" style="margin: 0;"><!-- Wird dynamisch gefüllt --></p>
+      <p style="margin: 0.75rem 0 0 0; font-size: 12px; color: #999;">Diese Aktion kann nicht rückgängig gemacht werden.</p>
+    </div>
+
+    <!-- v4.22.0.3: Geltungsbereich wie beim Loeschen eines einzelnen Eintrags (nur wenn Reihen "ab Jahr" dabei sind) -->
+    <div class="serie-scope-box" id="deleteAllScopeBox" style="display: none; margin-bottom: 1rem; padding: 0.75rem; border-radius: 6px;">
+      <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Löschen für</label>
+      <select id="deleteAllScope" onchange="updateDeleteAllScopeHint()" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;"></select>
+      <p id="deleteAllScopeHint" style="margin: 0.5rem 0 0 0; font-size: 12px;"></p>
+    </div>
+    
+    <div class="modal-buttons">
+      <button onclick="closeDeleteAllConfirm()" style="background: #e5e7eb; color: #333;">Abbrechen</button>
+      <button id="deleteAllConfirmButton" onclick="" class="btn-primary" style="background: #ef4444;">Ja, löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- v4.4.2: STANDARD GEHALT MODAL - POPUP WINDOW -->
+
+<!-- v4.5.2: MODAL ENTFERNT - Verwende stattdessen Inline Standard Gehalt in Tab 0 -->
+
+
+<style>
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+</style>
+
+<script>
+@@ js/grundlagen.js
+@@ js/daten.js
+@@ js/speichern.js
+@@ js/diagramm-daten.js
+@@ js/ereignisse.js
+@@ js/kategorien.js
+@@ js/posten.js
+@@ js/schnellrechner.js
+@@ js/benutzer.js
+@@ js/navigation.js
+@@ js/budgetplanung.js
+@@ js/cloud-konto.js
+@@ js/cloud-sichern.js
+@@ js/cloud-abgleich.js
+@@ js/buchungen.js
+@@ js/cloud-fenster.js
+@@ js/serien.js
+@@ js/karten-sortieren.js
+@@ js/einnahmen-summen.js
+@@ js/fixkosten-sparkonten.js
+@@ js/diagramme.js
+@@ js/uebersicht.js
+@@ js/monat-kopieren.js
+@@ js/standard-gehalt.js
+@@ js/alles-loeschen.js
+@@ js/export-import.js
+@@ js/app-update.js
+@@ js/start.js
+</script>
+
+</body>
+</html>
