@@ -1,6 +1,6 @@
 # Datenaufbau 2 (seit v5.0.0)
 
-Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-Paket und in der Export-Datei. Die Nummer steht als `format` in den Daten und als `dataFormat` daneben. Alle Beispiele sind erfunden.
+Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-Paket und in der Export-Datei. Der Aufbau dieser Daten steht als `format` darin (seit v5.0.0: 2). `dataFormat` daneben (im Code `DATA_FORMAT`, seit v5.0.1: 3) gilt für das Ganze aus Daten und Buchungen und steigt genau bei einem Pflicht-Update. Alle Beispiele sind erfunden.
 
 ```
 { format: 2, users: { "1": {
@@ -32,7 +32,24 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Die vergebenen IDs hängen nur von den Daten ab. Zwei Geräte mit gleichem Stand erhalten dasselbe Ergebnis, sonst entstünde ein falscher Cloud-Konflikt.
 - Der alte Stand bleibt unter `haushaltsbuch_multiuser` liegen und wird nicht mehr geschrieben.
 
+## Buchungen (seit v5.0.1, noch ohne Oberfläche)
+Nicht Teil von `allData`, sondern einzeln gespeichert: auf dem Gerät unter `gehaltsplaner_buchungen`, in der Cloud eine Zeile je Buchung in der Tabelle `buchungen` (`supabase/buchungen.sql`), in der Export-Datei als Liste `buchungen` neben `data`.
+
+```
+{ id: "b3f0…", profil: "1", datum: "2027-01-02", betrag: 12.5, art: "ausgabe" | "einnahme" | "sparen",
+  ziel: { art: "posten" | "fixkosten" | "sparkonto" | "einnahme", id: "k2-0" }, notiz?: "Wocheneinkauf" }
+```
+
+- Zugriff nur über `buchungAnlegen`, `buchungAendern`, `buchungLoeschen` und `buchungenVon(profil)`. Erstattung = negativer Betrag.
+- Kennungen beginnen mit `b`. Wo zwei Geräte dasselbe buchen könnten (Fixkosten abhaken, 5.3.1), eine feste Kennung aus Eintrag und Monat bilden, sonst zählt es doppelt.
+- Ein `ziel`, das es nicht mehr gibt, darf keine Buchung verschwinden lassen: in 5.3 als „ohne Zuordnung“ anzeigen. Kategorien und Posten mit Buchungen nur umbenennen oder ausblenden.
+- **Zusammenführen:** Jedes Feld trägt seine Änderungszeit (`zeiten`, `*` = alle übrigen). Je Feld gilt die spätere Änderung, ebenso zwischen Ändern und Löschen (`geaendert`). Es zählt die Uhr des Geräts.
+- **Sichern:** Die Datenbank vergibt je Zeile eine fortlaufende `rev`. Ein Gerät schickt mit, auf welcher `rev` seine Änderung beruht (`basis`). Ist sie veraltet, lässt die Datenbank die Zeile aus, das Gerät holt den neuen Stand und führt zusammen. Abgeholt wird nur, was eine größere `rev` hat als `stand`.
+- **Löschen** hinterlässt in der Cloud eine leere Zeile mit `geloescht`, damit andere Geräte davon erfahren.
+- **Benutzer gelöscht:** Seine Buchungen folgen erst, wenn der Benutzer auch in der Cloud weg ist (`profileWeg`).
+- **Import** ersetzt die Buchungen durch die der Datei. Dateien ohne Liste `buchungen` lassen sie stehen.
+- **Anderes Konto auf dem Gerät:** Nur Buchungen vorhandener Benutzer gehen mit, der Rest bleibt als Kopie unter `gehaltsplaner_buchungen_vorher`.
+
 ## Anschlüsse für die nächsten Versionen (noch nicht gebaut)
-- **Buchungen (5.0.1):** eigene Liste, ein Eintrag je Buchung mit eigener ID, Datum und Betrag. Ziel ist eine vorhandene ID: Posten, Fixkosten, Sparkonto oder Einnahmen-Kategorie.
 - **Einnahmen-Kategorien (5.2):** weitere Einträge in `einnahmen`; Standard und Monat haben schon einen Platz je Kategorie.
 - **Pockets (Vorschlag, von Markus noch nicht bestätigt):** eigene Liste mit IDs; Zuführung = Umbuchung, Zahlung = Buchung mit Verweis auf das Pocket.
