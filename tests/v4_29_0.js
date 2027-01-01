@@ -1,6 +1,7 @@
 // Browser-Test für v4.29.0: App auf dem Gerät gespeichert, Update nur per Knopfdruck. Start: node tests/v4_29_0.js [Bilderordner]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { testBetrag, testSetzen, inSeite } = require('./hilfen');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const daten = JSON.parse(fs.readFileSync(path.join(__dirname, 'testdaten.json'), 'utf8')).data;
@@ -23,6 +24,7 @@ const shots = process.argv[2], ok = t => console.log('ok  ' + t);
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' });
+    await inSeite(ctx);
     await ctx.route(u => !u.href.startsWith(url), r => {
       if (modus !== 'weg' && r.request().url().includes('Chart.js')) { chartAbrufe++; return r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'window.Chart = class { static echt = true; destroy() {} };' }); }
       return r.abort();
@@ -32,7 +34,7 @@ const shots = process.argv[2], ok = t => console.log('ok  ' + t);
     p.on('dialog', d => { dialoge.push(d.message()); d.accept(); });
     const version = async () => /v([0-9.]+) /.exec(await p.title())[1];
     const gespeichert = () => p.waitForFunction(() => /^✓/.test(document.getElementById('appOfflineStatus').textContent));
-    const stand = () => p.evaluate(() => localStorage.getItem('haushaltsbuch_multiuser'));
+    const stand = () => p.evaluate(() => localStorage.getItem('gehaltsplaner_daten'));
     const installieren = async () => { await p.click('#appUpdateBannerBtn'); await p.click('#cloudConfirmOk'); };
 
     // 1. Umstieg von 4.28.0: läuft noch wie bisher, danach ist die App gespeichert
@@ -50,9 +52,9 @@ const shots = process.argv[2], ok = t => console.log('ok  ' + t);
     await p.reload(); assert.equal(await version(), V);
     await p.waitForFunction(() => window.Chart && window.Chart.echt);
     assert.equal(await p.evaluate(() => allData.users[1].name), 'Test Tina');
-    await p.evaluate(() => { switchToUser('1'); allData.users[1].data[2026].Januar.Leben.Freizeit = 77; saveAllData(); });
+    await p.evaluate(() => { switchToUser('1'); testSetzen(allData.users[1], 77); saveAllData(); });
     await p.reload();
-    assert.equal(await p.evaluate(() => allData.users[1].data[2026].Januar.Leben.Freizeit), 77);
+    assert.equal(await p.evaluate(() => testBetrag(allData.users[1])), 77);
     await p.evaluate(() => checkForAppUpdate(true));
     assert.match(await p.textContent('#appUpdateStatus'), /Internetverbindung prüfen/);
     ok('Ohne Internet: Start, Daten, Diagramme, Änderung bleibt');

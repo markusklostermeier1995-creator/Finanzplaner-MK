@@ -2,9 +2,10 @@
 // Zwei Geräte (Mac, iPhone) teilen sich eine nachgebaute Cloud. Die echte Cloud wird nie angesprochen.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { testBetrag, testSetzen, inSeite } = require('./hilfen');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const daten = JSON.parse(fs.readFileSync(path.join(__dirname, 'testdaten.json'), 'utf8')).data;
-const KEY = 'haushaltsbuch_multiuser', AUTO = 'haushaltsbuch_multiuser_before_auto_load', MANUELL = 'haushaltsbuch_multiuser_before_cloud_load';
+const KEY = 'gehaltsplaner_daten', AUTO = 'haushaltsbuch_multiuser_before_auto_load', MANUELL = 'haushaltsbuch_multiuser_before_cloud_load';
 const shots = process.argv[2];
 // Wie die Datenbank (jsonb): Feldreihenfolge geht verloren
 const jsonb = v => Array.isArray(v) ? v.map(jsonb) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [k, jsonb(v[k])])) : v;
@@ -22,6 +23,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
   const errs = [];
   async function geraet(name) {
     const ctx = await browser.newContext({ viewport: name === 'iPhone' ? { width: 390, height: 844 } : { width: 1200, height: 800 } });
+    await inSeite(ctx);
     await ctx.route('**/*', async r => {
       const q = r.request(), u = q.url();
       if (u.startsWith(url)) return r.continue();
@@ -49,12 +51,12 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     await p.evaluate(() => switchToUser('1'));
     return p;
   }
-  const betrag = p => p.evaluate(() => allData.users[1].data[2026].Januar.Leben.Freizeit);
-  const aendern = (p, v) => p.evaluate(v => { allData.users[1].data[2026].Januar.Leben.Freizeit = v; saveAllData(); }, v);
+  const betrag = p => p.evaluate(() => testBetrag(allData.users[1]));
+  const aendern = (p, v) => p.evaluate(v => { testSetzen(allData.users[1], v); saveAllData(); }, v);
   const sichern = async p => { await p.waitForTimeout(600); await p.evaluate(() => cloudAutoUploadRun()); };
   const zurueck = p => p.evaluate(() => { cloudLastRemoteCheck = 0; window.dispatchEvent(new Event('focus')); });
   const state = p => p.evaluate(() => cloudState);
-  const kommt = (p, v) => p.waitForFunction(v => typeof allData !== 'undefined' && allData.users[1].data[2026].Januar.Leben.Freizeit === v && !!currentUser, v, { timeout: 8000 });
+  const kommt = (p, v) => p.waitForFunction(v => typeof allData !== 'undefined' && testBetrag(allData.users[1]) === v && !!currentUser, v, { timeout: 8000 });
   try {
     const mac = await geraet('Mac'), iphone = await geraet('iPhone');
 
@@ -63,7 +65,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     await aendern(iphone, 111); await sichern(iphone);
     await zurueck(mac); await kommt(mac, 111);
     assert.deepEqual(await mac.evaluate(() => [currentUser, currentYear, currentMonth, lastActiveTab, document.getElementById('monthSelect4a').value]), ['1', 2027, 4, 1, '4']);
-    assert.equal(await mac.evaluate(k => JSON.parse(localStorage.getItem(k)).users[1].data[2026].Januar.Leben.Freizeit, AUTO), 120);
+    assert.equal(await mac.evaluate(k => testBetrag(JSON.parse(localStorage.getItem(k)).users[1]), AUTO), 120);
     await mac.waitForTimeout(400);
     if (shots) await mac.screenshot({ path: shots + '/geladen.png' });
     ok('Zurückkehren lädt automatisch, Stelle bleibt, Sicherheitskopie da');
@@ -76,7 +78,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     assert.deepEqual([cloud.updated_at, navs, await state(mac), await mac.evaluate(() => cloudDirty)], [vorher, 0, 'idle', false]);
     await aendern(mac, 222); await sichern(mac);
     await iphone.reload();
-    await iphone.waitForFunction(() => allData.users[1].data[2026].Januar.Leben.Freizeit === 222 && !cloudCheckRunning);
+    await iphone.waitForFunction(() => testBetrag(allData.users[1]) === 222 && !cloudCheckRunning);
     ok('Öffnen lädt automatisch, keine Schleife');
     await iphone.waitForTimeout(700); await iphone.evaluate(() => switchToUser('1'));
 
@@ -103,7 +105,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     await aendern(iphone, 444); await sichern(iphone);
     await aendern(mac, 555); await zurueck(mac);
     await mac.waitForFunction(() => cloudState === 'conflict');
-    assert.deepEqual([await betrag(mac), cloud.data.data.users[1].data[2026].Januar.Leben.Freizeit], [555, 444]);
+    assert.deepEqual([await betrag(mac), testBetrag(cloud.data.data.users[1])], [555, 444]);
     assert.ok(await mac.locator('#cloudSyncBanner').isVisible());
     if (shots) await mac.screenshot({ path: shots + '/konflikt.png' });
     // auch nach einem Neustart
@@ -115,7 +117,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     await Promise.all([mac.waitForNavigation(), mac.click('#cloudConfirmOk')]);
     await mac.waitForTimeout(800); await mac.evaluate(() => switchToUser('1'));
     await aendern(iphone, 445); await sichern(iphone); await zurueck(mac); await kommt(mac, 445);
-    assert.equal(await mac.evaluate(k => JSON.parse(localStorage.getItem(k)).users[1].data[2026].Januar.Leben.Freizeit, MANUELL), 555);
+    assert.equal(await mac.evaluate(k => testBetrag(JSON.parse(localStorage.getItem(k)).users[1]), MANUELL), 555);
     ok('Kopie vom bewussten Laden wird nicht überschrieben');
 
     // 6. Änderung genau während des Ladens
@@ -140,8 +142,8 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
     await iphone.waitForTimeout(100);
     offline = true; await aendern(iphone, 777); await sichern(iphone); offline = false;
     await zurueck(iphone);
-    for (let i = 0; i < 26 && cloud.data.data.users[1].data[2026].Januar.Leben.Freizeit !== 777; i++) await warte(500);
-    assert.equal(cloud.data.data.users[1].data[2026].Januar.Leben.Freizeit, 777);
+    for (let i = 0; i < 26 && testBetrag(cloud.data.data.users[1]) !== 777; i++) await warte(500);
+    assert.equal(testBetrag(cloud.data.data.users[1]), 777);
     ok('Abgebrochenes Sichern wird nachgeholt');
 
     // 9. Leere Cloud, Schalter aus, keine Sicherheitskopie möglich: nur Hinweis

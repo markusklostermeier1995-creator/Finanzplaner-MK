@@ -23,12 +23,12 @@ async function pruefe(scheme) {
       const modal = () => p.locator('#cloudConfirmModal');
       const offen = () => modal().evaluate(e => e.classList.contains('active'));
       const bg = sel => p.locator(sel).first().evaluate(e => { e.style.transition = 'none'; return getComputedStyle(e).backgroundColor; });
-      const stored = () => p.evaluate(() => localStorage.getItem('haushaltsbuch_multiuser'));
+      const stored = () => p.evaluate(() => localStorage.getItem('gehaltsplaner_daten'));
       await p.goto(url);
       assert.ok((await p.title()).includes('v' + V + ' '));
 
       // Import: Abbrechen ändert nichts, Ersetzen lädt die Daten
-      await p.waitForFunction(() => localStorage.getItem('haushaltsbuch_multiuser'));   // verzögertes Speichern nach dem Start abwarten
+      await p.waitForFunction(() => localStorage.getItem('gehaltsplaner_daten'));   // verzögertes Speichern nach dem Start abwarten
       const vorher = await stored();
       await p.setInputFiles('#importDataFile', daten);
       await modal().locator('text=Daten importieren?').waitFor();
