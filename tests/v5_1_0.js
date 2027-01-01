@@ -89,7 +89,7 @@ const zahlen = jahre => {
       assert.equal(await g.ev(k => localStorage.getItem(k), KEY), voll); await g.an(); await g.ev(() => { switchTab(1); switchTab(2); switchTab(0); goSection('settings'); switchTab(0); flushPendingSave(); });
       assert.equal(await g.ev(k => localStorage.getItem(k), KEY), voll); assert.deepEqual(await g.zahlen(alle), vorher);
       assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027, 2031]);
-      for (const id of ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect']) { await g.ev(() => { switchTab(1); switchTab(2); }); assert.deepEqual(await g.ev(i => [...document.getElementById(i).options].map(o => o.value), id), ['2024', '2025', '2026', '2027', '2031', 'neu']); }
+      for (const id of ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect']) { await g.ev(() => { switchTab(1); switchTab(2); }); assert.deepEqual(await g.ev(i => [...document.getElementById(i).options].map(o => o.value), id), ['2024', '2025', '2026', '2027', '2031']); }
       ok('Bestand: 192 Monate gleich wie in 5.0.2.1, Jahre mit Inhalt da, nur angesehene nicht, Starten und Ansehen schreibt nichts');
     },
     // Anlegen über alle Wege, mit Vorlage und leer
@@ -100,7 +100,7 @@ const zahlen = jahre => {
       await p.selectOption('#monthSelect4a', '11'); await p.click('.period-arrow >> nth=1');   // Dezember 2027 -> Jahr 2028 gibt es noch nicht
       assert.ok(await p.isVisible('#jahrModal')); assert.equal(await p.inputValue('#jahrNeu'), '2028'); assert.equal(await p.inputValue('#jahrQuelle'), '2027');
       await p.click('#jahrModal button:text("Abbrechen")'); assert.deepEqual([await g.jahre(), await ev(() => currentYear), await g.stand()], [J, 2027, roh]);
-      await p.selectOption('#yearSelect4a', 'neu'); assert.equal(await p.inputValue('#yearSelect4a'), '2027'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#jahrModal'));
+      await p.click('#tab0 .jahr-neu-knopf'); assert.ok(await p.isVisible('#jahrModal')); assert.equal(await p.inputValue('#yearSelect4a'), '2027'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#jahrModal'));
       await ev(() => { const k = allData.users[1]; k.fixkosten[2027].push({ id: 'einzel', katId: 'k2', name: 'Kurs', type: 'monatsausgabe', betrag: 40, scope: 'year' }); k.kategorien[1].posten.push({ id: 'nur27', name: 'Messe', von: '2027-05', bis: '2027-05' }); k.plan['2027-05'].posten.nur27 = 60; saveAllData(); });
       const mitExtras = await g.zahlen(J);
       await p.click('.period-arrow >> nth=1');
@@ -118,7 +118,7 @@ const zahlen = jahre => {
       await ev(() => flushPendingSave()); await p.reload(); await g.an(); assert.deepEqual(await g.jahre(), [2023, ...J, 2028, 2029]);
       await ev(() => { openBudgetCopyModal(); closeBudgetCopyModal(); openSzNew(); closeSzNew(); }); for (const id of ['budgetCopySourceYear', 'szNewYear']) assert.deepEqual(await ev(i => [...document.getElementById(i).options].map(o => +o.value), id), [2023, ...J, 2028, 2029]);
       assert.notDeepEqual(vorher, mitExtras);
-      ok('Anlegen: über Pfeil, Auswahl und Liste, mit Werten oder leer, Vorschau stimmt, andere Jahre gleich, Monate einzeln änderbar');
+      ok('Anlegen: über Pfeil, Knopf und Liste, mit Werten oder leer, Vorschau stimmt, andere Jahre gleich, Monate einzeln änderbar');
 
       // Der letzte Betrag wird gelöscht: Jahr bleibt. Jahreswechsel unter Fixkosten nimmt die Budgetplanung mit.
       const l = await geraet('Leeren'); await l.ev(() => { const u = allData.users[1]; setStandardEinnahme(2040, 10); flushPendingSave(); currentYear = 2040; jahrAnzeigePruefen(); delete u.einnahmenStandard[2040]; writeAllDataNow(); }); await l.p.reload(); await l.an(); assert.ok((await l.jahre()).includes(2040));
@@ -207,7 +207,7 @@ const zahlen = jahre => {
       await p.waitForFunction(() => /^✓/.test(document.getElementById('appOfflineStatus').textContent)); const vorher = await ev(k => { writeAllDataNow(); return localStorage.getItem(k); }, KEY);
       served = neu; await ev(() => checkForAppUpdate(false)); await p.click('#appUpdateBannerBtn'); await Promise.all([p.waitForEvent('load'), p.click('#cloudConfirmOk')]);
       await p.waitForFunction(() => /^✓/.test(document.getElementById('appOfflineStatus').textContent)); await p.waitForTimeout(600);
-      netz = false; await p.reload(); assert.match(await p.title(), /v5\.1\.0 /); assert.equal(await ev(k => localStorage.getItem(k), KEY), vorher);
+      netz = false; await p.reload(); assert.match(await p.title(), /v5\.1\.\d/); assert.equal(await ev(k => localStorage.getItem(k), KEY), vorher);
       await g.an(); await g.anlegen(2028, 2027); await ev(() => flushPendingSave()); await p.reload(); await g.an(); assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027, 2028]); netz = true;
       ok('Update von 5.0.2.1 installiert, Daten gleich, ohne Internet gestartet und ein Jahr angelegt');
     }

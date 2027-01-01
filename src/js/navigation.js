@@ -161,7 +161,8 @@ function showSuccessMessage(message = '✅ Erfolgreich gespeichert!') {
 }
 
 function switchYear() {
-  if (jahrGewaehlt('yearSelect4a')) renderInputs();
+  jahrGewaehlt('yearSelect4a');
+  renderInputs();
 }
 
 function switchMonth() {
@@ -251,11 +252,11 @@ function switchTab(i) {
     // These are now only called when modal opens!
   }
   if (i === 1) {
-    fuelleJahre(DOM_CACHE.yearFixkostenSelect, true);
+    fuelleJahre(DOM_CACHE.yearFixkostenSelect);
     renderFixkosten();
   }
   if (i === 2) {
-    fuelleJahre(DOM_CACHE.yearSparkontenSelect, true);
+    fuelleJahre(DOM_CACHE.yearSparkontenSelect);
     renderSparkonten();
   }
   if (i === 3) {
@@ -290,9 +291,11 @@ function updateYearDisplay() {
 }
 
 function updateYearFixkosten() {
-  if (jahrGewaehlt('yearFixkostenSelect')) renderFixkosten();
+  jahrGewaehlt('yearFixkostenSelect');
+  renderFixkosten();
 }
 
 function updateYearSparkonten() {
-  if (jahrGewaehlt('yearSparkontenSelect')) renderSparkonten();
+  jahrGewaehlt('yearSparkontenSelect');
+  renderSparkonten();
 }

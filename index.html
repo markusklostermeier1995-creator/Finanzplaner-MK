@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.1.0 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.1.1 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -988,6 +988,8 @@ small { font-size: 12px; color: #999; }
   .period-arrow { background: #182f3f !important; color: #9fb2ef !important; }
   .period-arrow:active { background: #18293f !important; }
   .period-select { background: #2a2a2a !important; color: #abc0e3 !important; }
+  .jahr-neu-knopf { background: #182f3f !important; color: #9fb2ef !important; }
+  .jahr-neu-knopf:active { background: #18293f !important; }
   .income-section { background: #182f3f !important; }
   .income-section h3 { color: #9fb2ef !important; }
   .schritt-card { background: #182f3f !important; }
@@ -1168,6 +1170,8 @@ small { font-size: 12px; color: #999; }
 .period-arrow:active { background: #dbeafe; }
 .period-select { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid #93c5fd; border-radius: 8px; font-size: 15px; font-weight: 600; background: white; color: #1e293b; box-sizing: border-box; }
 .period-year { flex: 0 0 96px; }
+.jahr-neu-knopf { display: block; width: 100%; height: 44px; margin-bottom: 0.75rem; border: 1.5px dashed #93c5fd; border-radius: 8px; background: #f0f9ff; color: #1e40af; font-size: 14px; font-weight: 600; cursor: pointer; }
+.jahr-neu-knopf:active { background: #dbeafe; }
 .kpi-click { cursor: pointer; }
 .kpi-click:hover { border-color: #93c5fd; }
 .kpi-edit { color: #3B82F6; font-size: 12px; text-transform: none; }
@@ -1644,7 +1648,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.1.0</div>
+        <div class="version">v5.1.1</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -1712,6 +1716,8 @@ small { font-size: 12px; color: #999; }
         <select id="yearSelect4a" onchange="switchYear()" class="period-select period-year" aria-label="Jahr"></select>
         <button type="button" class="period-arrow" onclick="stepMonth(1)" aria-label="Nächster Monat">&#8250;</button>
       </div>
+      <!-- v5.1.1: eigener Knopf statt Eintrag in der Jahresauswahl, ebenso unter Fixkosten und Sparkonten -->
+      <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
       <!-- v5.1.0: Erinnerung, wenn es das laufende Kalenderjahr noch nicht gibt -->
       <div id="jahrHinweis" class="empty-hint" style="display: none;"></div>
@@ -1752,6 +1758,7 @@ small { font-size: 12px; color: #999; }
         <label class="settings-label">Jahr auswählen:</label>
         <select id="yearFixkostenSelect" onchange="updateYearFixkosten()" style="margin-bottom: 0;"></select>
       </div>
+      <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
       <!-- v4.22.0.2: "Aus vorherigem Jahr" entfernt (Serienmodell fuellt Folgejahre automatisch) -->
       <div class="settings-card" style="display: flex; gap: 1rem;">
@@ -1920,6 +1927,7 @@ small { font-size: 12px; color: #999; }
         <label class="settings-label">Jahr auswählen:</label>
         <select id="yearSparkontenSelect" onchange="updateYearSparkonten()" style="margin-bottom: 0;"></select>
       </div>
+      <button type="button" class="jahr-neu-knopf" onclick="openJahrModal()">+ Neues Jahr anlegen</button>
 
       <!-- v4.0.9.5 COPY + DELETE BUTTONS (SIDE BY SIDE) -->
       <div class="settings-card" style="display: flex; gap: 1rem;">
@@ -4307,7 +4315,8 @@ function showSuccessMessage(message = '✅ Erfolgreich gespeichert!') {
 }
 
 function switchYear() {
-  if (jahrGewaehlt('yearSelect4a')) renderInputs();
+  jahrGewaehlt('yearSelect4a');
+  renderInputs();
 }
 
 function switchMonth() {
@@ -4397,11 +4406,11 @@ function switchTab(i) {
     // These are now only called when modal opens!
   }
   if (i === 1) {
-    fuelleJahre(DOM_CACHE.yearFixkostenSelect, true);
+    fuelleJahre(DOM_CACHE.yearFixkostenSelect);
     renderFixkosten();
   }
   if (i === 2) {
-    fuelleJahre(DOM_CACHE.yearSparkontenSelect, true);
+    fuelleJahre(DOM_CACHE.yearSparkontenSelect);
     renderSparkonten();
   }
   if (i === 3) {
@@ -4436,11 +4445,13 @@ function updateYearDisplay() {
 }
 
 function updateYearFixkosten() {
-  if (jahrGewaehlt('yearFixkostenSelect')) renderFixkosten();
+  jahrGewaehlt('yearFixkostenSelect');
+  renderFixkosten();
 }
 
 function updateYearSparkonten() {
-  if (jahrGewaehlt('yearSparkontenSelect')) renderSparkonten();
+  jahrGewaehlt('yearSparkontenSelect');
+  renderSparkonten();
 }
 function renderInputs() {
   try {
@@ -5986,11 +5997,10 @@ function jahreFesthalten() {
 }
 
 const JAHR_FELDER = ['yearSelect4a', 'yearFixkostenSelect', 'yearSparkontenSelect'];
-function fuelleJahre(select, mitNeu) {
+function fuelleJahre(select) {
   if (!select) return;
   select.innerHTML = '';
   jahreListe().forEach(y => select.add(new Option(y, y)));
-  if (mitNeu) select.add(new Option('➕ Jahr anlegen …', 'neu'));
   select.value = currentYear;
 }
 // Nach Anmelden, Laden, Anlegen und Entfernen: gibt es das angezeigte Jahr nicht, zum letzten davor wechseln (sonst zum ersten)
@@ -5998,19 +6008,16 @@ function jahrAnzeigePruefen() {
   const jahre = jahreListe();
   if (!jahre.length) return;
   if (!jahre.includes(currentYear)) currentYear = jahre.filter(y => y < currentYear).pop() || jahre[0];
-  JAHR_FELDER.forEach(id => fuelleJahre(document.getElementById(id), true));
+  JAHR_FELDER.forEach(id => fuelleJahre(document.getElementById(id)));
   document.getElementById('monthSelect4a').value = currentMonth;
   inputsDirty = true;
 }
-// Auswahl in einem Jahresfeld. false = "Jahr anlegen" gewählt, dann bleibt das bisherige Jahr stehen
+// Auswahl in einem Jahresfeld gilt für alle drei Ansichten
 function jahrGewaehlt(id) {
-  const select = document.getElementById(id);
-  if (select.value === 'neu') { select.value = currentYear; openJahrModal(); return false; }
-  currentYear = parseInt(select.value);
+  currentYear = parseInt(document.getElementById(id).value);
   JAHR_FELDER.forEach(f => { document.getElementById(f).value = currentYear; });
   inputsDirty = true;   // sonst stünden in der Budgetplanung noch die Beträge des vorigen Jahres und würden im neuen gespeichert
   updateYearDisplay();
-  return true;
 }
 // Im neuen Kalenderjahr daran erinnern, solange es noch nicht angelegt ist
 function jahrHinweisZeigen() {
@@ -8351,9 +8358,21 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.1.1: UI - KNOPF FÜR EIN NEUES JAHR -->
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.1.1 - UI: Eigener Knopf für ein neues Jahr (aktuell)</p>
+        <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
+          <strong>Neuer Knopf:</strong> "+ Neues Jahr anlegen" steht jetzt direkt unter der Monats- und Jahresauswahl, ebenso unter Fixkosten und Sparkonten. Du musst dafür nicht mehr auf das Jahr tippen.<br>
+          <strong>Jahresauswahl:</strong> Sie enthält nur noch deine Jahre, der Eintrag "Jahr anlegen" darin entfällt.<br>
+          <strong>Unverändert:</strong> Das Fenster zum Anlegen, das Blättern über den Dezember hinaus, das Entfernen in den Einstellungen und alle Zahlen.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> In der Budgetplanung, unter Fixkosten und unter Sparkonten auf den Knopf tippen. Jedes Mal muss sich das Fenster zum Anlegen öffnen.
+        </p>
+      </div>
+
       <!-- v5.1.0: FEATURE - JAHRE BEWUSST ANLEGEN -->
-      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.1.0 - Feature: Jahre bewusst anlegen (aktuell)</p>
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.1.0 - Feature: Jahre bewusst anlegen</p>
         <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
           <strong>Nur noch deine Jahre:</strong> Zur Auswahl stehen die Jahre, in denen schon etwas steht oder die du angelegt hast, nicht mehr fest 2024 bis 2050. Alle Werte bleiben gleich.<br>
           <strong>Jahr anlegen:</strong> Über "Jahr anlegen" in der Jahresauswahl, beim Weiterblättern über den Dezember hinaus oder in den Einstellungen. Du bekommst immer alle zwölf Monate.<br>
