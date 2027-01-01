@@ -79,7 +79,7 @@ const essen = { profil: '1', datum: '2027-01-02', betrag: 12.5, art: 'ausgabe', 
     const vorher = await mac.p.evaluate(() => localStorage.getItem('gehaltsplaner_daten')), stand = JSON.stringify(paket);
     mac.html = iphone.html = neu;
     const installieren = async g => { await g.p.waitForFunction(() => /^✓/.test(document.getElementById('appOfflineStatus').textContent)); await g.p.evaluate(() => checkForAppUpdate(false)); await g.p.waitForFunction(() => !!appUpdateRemoteVersion); await g.p.click('#appUpdateBannerBtn'); await g.ja(); };
-    await installieren(mac); assert.match(await mac.p.title(), /v5\.0\.1 /); assert.equal(await mac.p.evaluate(() => document.querySelector('.version').textContent), 'v5.0.1');
+    await installieren(mac); const V = /<title>Gehaltsplaner Pro v([0-9.]+) /.exec(neu)[1]; assert.ok((await mac.p.title()).includes('v' + V + ' ')); assert.equal(await mac.p.evaluate(() => document.querySelector('.version').textContent), 'v' + V);
     assert.deepEqual([await mac.p.evaluate(() => localStorage.getItem('gehaltsplaner_daten')), JSON.stringify(paket)], [vorher, stand]);
     assert.equal(await mac.p.evaluate(() => cloudShortState()), '✓ Synchron.');
     assert.match(await mac.verbindung(), /^✓ Cloud erreichbar.* Die Tabelle für Buchungen fehlt noch\.$/);
