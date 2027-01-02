@@ -85,6 +85,7 @@ function saveMonth() {
   if (Object.keys(inputCache).length === 0) buildInputCache();
   const posten = planMonatAnlegen(currentYear, currentMonth).posten;
   Object.keys(inputCache).forEach(id => {
+    if (inputCache[id].element.validity.badInput) return;   // v5.2.0.2: nicht lesbar, der alte Betrag bleibt
     const betrag = parseFloat(inputCache[id].element.value) || 0;
     if (betrag) posten[id] = betrag; else delete posten[id];
   });
@@ -126,8 +127,17 @@ function copyFromPreviousMonth() {
   performBudgetCopy();
 }
 
+// v5.2.0.2: Keine lesbare Zahl getippt: alten Betrag wieder zeigen, Feld kurz rot markieren
+function betragZurueck(feld, alt) {
+  feld.value = alt || '';
+  feld.classList.add('betrag-falsch');
+  setTimeout(() => feld.classList.remove('betrag-falsch'), 5000);
+  cloudToast('Das war kein Betrag. ' + (alt ? 'Es bleibt bei €' + formatNum(alt) + '. ' : '') + 'Bitte so eingeben: 47,80', true);
+}
+
 // v4.21.0: Jede Aenderung eines Betrags wird sofort uebernommen (synchron, damit ein Monatswechsel nichts verliert)
-function onBudgetInputChange() {
+function onBudgetInputChange(feld) {
+  if (feld && feld.validity.badInput) { betragZurueck(feld, planBetrag(currentYear, currentMonth, feld.id.slice('posten_'.length))); return; }
   saveMonth();
   debouncedUpdateSummary();
   updateEmptyMonthHint();

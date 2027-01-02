@@ -46,9 +46,10 @@ async function cloudAutoUploadRun() {
     if (!g.ok || !Array.isArray(g.data)) { cloudState = 'error'; cloudLastError = cloudSyncErr(g); return; }
     const row = g.data[0] || null;
     if (cloudBlockIfTooNew(row)) return;
-    if (row && row.updated_at !== meta.updated_at) { if (!(await cloudAdoptIfSame())) cloudEnterConflict(row.updated_at); return; }
+    const stand = cloudLoadMeta() || meta;   // v5.2.0.2: Ein zweites Fenster kann inzwischen gesichert haben
+    if (row && row.updated_at !== stand.updated_at) { if (!(await cloudAdoptIfSame())) cloudEnterConflict(row.updated_at); return; }
     const r = await cloudUploadCore(row ? row.updated_at : null);
-    if (r.conflict) { cloudEnterConflict(null); }
+    if (r.conflict) { if ((cloudLoadMeta() || stand).updated_at === stand.updated_at && !(await cloudAdoptIfSame())) cloudEnterConflict(null); }
     else if (r.error) { cloudState = 'error'; cloudLastError = r.error; }
     else { cloudState = 'idle'; cloudLastError = ''; }
   } finally {

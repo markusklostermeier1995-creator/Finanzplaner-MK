@@ -98,6 +98,7 @@ function executeDeleteAllFixkosten(year, scope) {
   deleteAllInYear('fixkosten', year, scope);
   saveAllData();
   renderFixkosten();
+  renderInputs(); updateSummary();   // v5.2.0.2
   showSuccessMessage("✅ Alle Fixkosten von " + year + (scope === 'from' ? " und folgenden Jahren" : "") + " gelöscht!");
 }
 
@@ -105,6 +106,7 @@ function executeDeleteAllSparkonten(year, scope) {
   deleteAllInYear('sparkonten', year, scope);
   saveAllData();
   renderSparkonten();
+  renderInputs(); updateSummary();   // v5.2.0.2
   showSuccessMessage("✅ Alle Sparkonten von " + year + (scope === 'from' ? " und folgenden Jahren" : "") + " gelöscht!");
 }
 

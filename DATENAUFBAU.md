@@ -35,8 +35,14 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Eigene Kategorien (späterer Schritt von 5.2) stehen in `einnahmen` als `[{ id, name, posten: [{ id, name }] }]`. `einnahmenKategorien()` liest diese Form schon.
 - Nur `gehalt` hat einen Standard (`einnahmenStandard`, gilt auch für spätere Jahre). Ein Betrag im Monat ersetzt ihn, auch 0. Ein Standard von 0 heißt: ab diesem Jahr keiner.
 - Summe eines Monats: `monatsEinnahmen()` = (Gehalt des Monats oder Standard) + alle übrigen Beträge.
-- Monat kopieren und Jahr anlegen übernehmen auf Wunsch nur das Gehalt.
+- Monat kopieren und Jahr anlegen übernehmen auf Wunsch nur das Gehalt. Nutzt der Quellmonat den Standard, bleibt ein eigenes Gehalt im Zielmonat (seit v5.2.0.2).
+- „Monat leeren“ löscht nur `posten`, `einnahmen` bleiben (seit v5.2.0.2).
 - Pflicht-Update (`DATA_FORMAT` 4), weil ältere Apps nur `gehalt` zählen.
+
+## Mehrere Fenster (seit v5.2.0.2)
+- Jedes Fenster schreibt den ganzen Stand. `basisText` ist der gespeicherte Text, auf dem die Daten im Fenster beruhen. Steht beim Schreiben etwas anderes im Speicher, führt `staendeZusammenfuehren()` beide Stände feldweise zusammen, Listen nach `id`. Haben beide dasselbe Feld geändert, gilt das schreibende Fenster.
+- Listen mit Einträgen brauchen deshalb eindeutige `id`s. Andere Listen gelten als ein Wert.
+- In `gehaltsplaner_daten` nur über `writeAllDataNow()` schreiben. Ausnahmen: Import und „Aus Cloud laden“, die alles ersetzen und neu laden. `null` als Ergebnis heißt: nicht gespeichert.
 
 ## Jahre (seit v5.1.0)
 - Ein Jahr gibt es, wenn `jahre[Jahr]` wahr ist oder etwas Eigenes darin steht: Betrag, Einkommen, eigener Fixkosten- oder Sparkonto-Eintrag, Buchung, oder ein Posten beginnt dort (`jahreListe()` in `src/js/jahre.js`). Nur übernommene Reihen zählen nicht.
