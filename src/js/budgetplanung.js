@@ -1,3 +1,6 @@
+// v5.2.1: Name im Kategorie-Fenster, ein Tipp öffnet das Fenster zum Bearbeiten
+function postenNameKnopf(name, tun) { return `<button type="button" class="posten-name" aria-label="${esc(name)} bearbeiten"${tun ? ` onclick="${tun}"` : ''}>${esc(name)}</button>`; }
+
 function renderInputs() {
   try {
     // Safety check
@@ -49,7 +52,7 @@ function renderInputs() {
         const subcat = posten.name;
         const value = planBetrag(currentYear, currentMonth, posten.id) || '';
         const inputId = 'posten_' + posten.id;
-        subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange(this)"></div>`;
+        subHtml += `<div class="subcategory-box">${postenNameKnopf(subcat, `katEditPosten('${posten.id}')`)}<input type="number" step="0.01" id="${inputId}" value="${value}" aria-label="Betrag ${esc(subcat)}" onchange="onBudgetInputChange(this)"></div>`;
       });
 
     // ✨ v3.8.0: Add dynamic Fixkosten items from same category
@@ -61,11 +64,11 @@ function renderInputs() {
       const inputId = 'fix_' + fkItem.id;
       
       // Show with STANDARD badge
-      subHtml += `<div class="subcategory-box" style="background: #eff6ff; border-color: #bfdbfe;">
-        <label class="subcat-label" style="color: #3B82F6; font-weight: 600;">📌 ${fkItem.name}</label>
+      subHtml += `<div class="subcategory-box posten-fix" style="background: #eff6ff; border-color: #bfdbfe;" onclick="katEditSerie('fixkosten', '${fkItem.id}')">
+        ${postenNameKnopf('📌 ' + fkItem.name, '')}
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 10px; background: #3B82F6; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">STANDARD</span>
-          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" title="Betrag im Tab Fixkosten bzw. Sparkonten ändern" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
+          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
       </div>`;
     });
@@ -79,11 +82,11 @@ function renderInputs() {
       const inputId = 'spar_' + skItem.id;
       
       // Show with SPAREN badge
-      subHtml += `<div class="subcategory-box" style="background: #f0fdf4; border-color: #86efac;">
-        <label class="subcat-label" style="color: #16a34a; font-weight: 600;">🏦 ${skItem.name}</label>
+      subHtml += `<div class="subcategory-box posten-spar" style="background: #f0fdf4; border-color: #86efac;" onclick="katEditSerie('sparkonten', '${skItem.id}')">
+        ${postenNameKnopf('🏦 ' + skItem.name, '')}
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 10px; background: #16a34a; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">SPAREN</span>
-          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" title="Betrag im Tab Fixkosten bzw. Sparkonten ändern" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
+          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
       </div>`;
     });
@@ -112,7 +115,7 @@ function renderInputs() {
       <div style="font-size: 11px; color: #666; line-height: 1.6;">
         <strong style="color: #3B82F6;">📌 STANDARD</strong> = Fixkosten (z.B. Netflix → Abos & Verträge)<br>
         <strong style="color: #16a34a;">🏦 SPAREN</strong> = Sparkonten (z.B. Notfallfonds → Sparkonten)<br>
-        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Ändern kannst du den Betrag im Tab Fixkosten bzw. Sparkonten ("nur dieses Jahr" oder "ab diesem Jahr").
+        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Tippe einen Eintrag an, um seinen Namen zu ändern. Den Betrag änderst du im Tab Fixkosten bzw. Sparkonten, das Fenster bringt dich direkt dorthin.
       </div>
     </div>
   </div>`;

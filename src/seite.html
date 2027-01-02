@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.0.2 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.1 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -273,15 +273,23 @@
   </div>
 
   <!-- Posten Modal -->
-  <div id="postenModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
-    <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-        <h3 id="postenModalTitle" style="margin: 0; font-size: 16px;">🆕 Neuer Posten</h3>
-        <button onclick="closePostenModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;">✕</button>
+  <!-- v5.2.1: ein Fenster für neue und vorhandene Posten, dazu der Name von Fixkosten und Sparkonten -->
+  <div id="postenModal" class="modal" onclick="if (event.target === this && !postenGeaendert()) closePostenModal()">
+    <div class="modal-content posten-fenster" role="dialog" aria-modal="true" aria-labelledby="postenModalTitle" tabindex="-1">
+      <div class="posten-oben">
+        <div><h2 id="postenModalTitle"></h2><p id="postenModalUnter"></p></div>
+        <button type="button" class="posten-zu" onclick="closePostenModal()" aria-label="Schließen">✕</button>
       </div>
-      <div style="margin-bottom: 1.25rem;">
-        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Name</label>
-        <input type="text" id="postenModalName" placeholder="z.B. Miete" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      <div class="posten-feld">
+        <label for="postenModalName">Name</label>
+        <input type="text" id="postenModalName" maxlength="60" autocomplete="off" placeholder="z. B. Lebensmittel" aria-describedby="postenNameFehler" oninput="postenEingabe(this)">
+        <p class="posten-fehler" id="postenNameFehler" role="alert"></p>
+      </div>
+      <div class="posten-feld" id="postenBetragBox">
+        <label for="postenModalBetrag">Betrag</label>
+        <input type="text" id="postenModalBetrag" class="posten-betrag" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="postenBetragFehler" oninput="postenEingabe(this)">
+        <p class="posten-fehler" id="postenBetragFehler" role="alert"></p>
+        <div class="posten-wahl" id="postenBereich" role="group" aria-label="Betrag gilt"><button type="button" onclick="postenBereichSetzen('nur')"></button><button type="button" onclick="postenBereichSetzen('ab')"></button></div>
       </div>
       <!-- v4.25.0: Geltungsbereich (nur beim Neuanlegen) -->
       <div id="postenScopeBox" style="margin-bottom: 1.25rem;">
@@ -303,10 +311,12 @@
         </div>
         <p id="postenScopeHint" style="font-size: 12px; color: #666; margin: 0.6rem 0 0 0; line-height: 1.5;"></p>
       </div>
-      <p id="postenRangeInfo" style="display: none; font-size: 12px; color: #666; margin: 0 0 1.25rem 0; line-height: 1.5;"></p>
-      <div style="display: flex; gap: 0.75rem;">
-        <button onclick="savePostenFromModal()" style="flex: 1; padding: 0.75rem; background: #3B82F6; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Speichern</button>
-        <button onclick="closePostenModal()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+      <p id="postenFolge" class="posten-folge" aria-live="polite"></p>
+      <button type="button" id="postenLoeschen" class="posten-link posten-rot" onclick="postenAusFensterLoeschen()">🗑️ Posten löschen</button>
+      <button type="button" id="postenZumTab" class="posten-link" onclick="postenZumTab()"></button>
+      <div class="posten-fuss">
+        <button type="button" onclick="closePostenModal()">Abbrechen</button>
+        <button type="button" class="btn-primary" onclick="savePostenFromModal()">Speichern</button>
       </div>
     </div>
   </div>
@@ -389,7 +399,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.0.2</div>
+        <div class="version">v5.2.1</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>

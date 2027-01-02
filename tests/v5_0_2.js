@@ -60,6 +60,9 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
       kopie.querySelectorAll('[id*="ChartLegend"], #kategorieDeleteWarning, #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
+      // Seit 5.2.1 ist der Name im Kategorie-Fenster ein Knopf und der Hinweis darunter anders: verglichen werden Name, Feld und Betrag
+      kopie.querySelectorAll('#categoriesContainer .subcategory-box').forEach(b => { const i = b.querySelector('input'); if (i) b.replaceWith(b.querySelector('label, .posten-name').textContent + ' ' + i.id + '=' + i.getAttribute('value') + (i.readOnly ? ' fest' : '') + '; '); });
+      kopie.querySelectorAll('#categoriesContainer > .category-section:not(.kat-card)').forEach(e => e.remove());
       return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/(id="\w+ScopeHint">)[^<]*/g, '$1').replace(/onBudgetInputChange\(this\)/g, 'onBudgetInputChange()').replace(/<span id="autosaveText">([^<]*)<\/span>/, '$1').replace(/Einkommen/g, 'Einnahmen').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
     // Reihen "ab Jahr" ändern und löschen sich seit 5.2.0.1 bewusst anders, das prüft tests/v5_2_0_1.js

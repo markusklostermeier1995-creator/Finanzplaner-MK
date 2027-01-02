@@ -39,6 +39,10 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - „Monat leeren“ löscht nur `posten`, `einnahmen` bleiben (seit v5.2.0.2).
 - Pflicht-Update (`DATA_FORMAT` 4), weil ältere Apps nur `gehalt` zählen.
 
+## Posten in der Budgetplanung (seit v5.2.1)
+- Ein Betrag „Ab März“ und der Betrag eines neuen Postens werden in jeden Monat geschrieben, in dem es den Posten gibt, aber nur in angelegten Jahren. Sonst entstünden dadurch neue Jahre.
+- Ein neuer Name gilt in allen Jahren, bei Fixkosten und Sparkonten über `serienSaveItem(…, 'all')`. Einträge ohne Reihe gibt es nur in ihrem Jahr.
+
 ## Mehrere Fenster (seit v5.2.0.2)
 - Jedes Fenster schreibt den ganzen Stand. `basisText` ist der gespeicherte Text, auf dem die Daten im Fenster beruhen. Steht beim Schreiben etwas anderes im Speicher, führt `staendeZusammenfuehren()` beide Stände feldweise zusammen, Listen nach `id`. Haben beide dasselbe Feld geändert, gilt das schreibende Fenster.
 - Listen mit Einträgen brauchen deshalb eindeutige `id`s. Andere Listen gelten als ein Wert.
