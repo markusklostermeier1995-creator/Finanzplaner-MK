@@ -29,7 +29,7 @@ function szBasisFromMonth(y, m) {
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
-        const mon = serieMonatsbetrag(it);
+        const mon = serieMonatsbetrag(it, m);
         lines.push(Object.assign({ id: generateId(), name: it.name, betrag: mon, quelle: pair[1] }, katById(it.katId) ? { katId: it.katId } : { kat: it.category || '' }));
       });
     });

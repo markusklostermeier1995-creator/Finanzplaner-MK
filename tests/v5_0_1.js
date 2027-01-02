@@ -84,7 +84,7 @@ const essen = { profil: '1', datum: '2027-01-02', betrag: 12.5, art: 'ausgabe', 
     assert.equal(await mac.p.evaluate(() => cloudShortState()), '✓ Synchron.');
     assert.match(await mac.verbindung(), /^✓ Cloud erreichbar.* Die Tabelle für Buchungen fehlt noch\.$/);
     await mac.plan(131); await mac.p.evaluate(() => cloudAutoUploadRun());
-    assert.deepEqual([testBetrag(paket['konto-a'].data.data.users[1]), paket['konto-a'].data.dataFormat, paket['konto-a'].data.data.format], [131, 4, 2]);
+    assert.deepEqual([testBetrag(paket['konto-a'].data.data.users[1]), paket['konto-a'].data.dataFormat, paket['konto-a'].data.data.format], [131, 5, 2]);
     await iphone.zurueck(); await iphone.p.waitForFunction(() => cloudState === 'outdated');
     await installieren(iphone); await iphone.p.waitForFunction(() => testBetrag(allData.users[1]) === 131 && !cloudCheckRunning && cloudState === 'idle');
     ok('Update von 5.0.0: Daten unverändert, Abgleich läuft auch ohne die neue Tabelle, 5.0.0 zeigt "Update nötig"');
@@ -128,7 +128,7 @@ const essen = { profil: '1', datum: '2027-01-02', betrag: 12.5, art: 'ausgabe', 
     ok('Automatik sichert von selbst, ohne Automatik nur beim bewussten Sichern und Laden');
 
     // 6. Export und Import: Datei ersetzt, auch eine inzwischen gelöschte Buchung kommt zurück; 5.0.0 lehnt die Datei ab
-    const datei = await mac.export(); assert.deepEqual([datei.dataFormat, datei.data.format, datei.buchungen.length], [4, 2, 5]);
+    const datei = await mac.export(); assert.deepEqual([datei.dataFormat, datei.data.format, datei.buchungen.length], [5, 2, 5]);
     await mac.loeschen(b1); await mac.abgleich(); await mac.anlegen({ betrag: 99 }); await mac.abgleich();
     await mac.importieren(datei); assert.match(mac.frage, /Buchungen: 5 auf diesem Gerät werden durch 5 aus der Datei ersetzt/);
     await mac.p.waitForFunction(() => !buchungenWarten()); await iphone.abgleich();

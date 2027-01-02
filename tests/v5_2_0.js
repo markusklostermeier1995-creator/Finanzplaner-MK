@@ -128,7 +128,7 @@ const ok = t => console.log('ok  ' + t);
       for (const p of [mac, iphone]) { await p.goto(basis + '/neu'); await p.waitForTimeout(700); await p.evaluate(() => switchToUser('1')); await p.evaluate(() => cloudAutoUploadRun()); await p.waitForTimeout(300); assert.notEqual(await p.evaluate(() => cloudState), 'conflict'); }
       assert.deepEqual([cloud.geschrieben, cloud.data.dataFormat], [vorher, 3]);
       await mac.evaluate(async () => { setMonatsEinnahme(2027, 2, 11.8, 'zinsen'); saveAllData(); flushPendingSave(); await cloudAutoUploadRun(); });
-      assert.deepEqual([cloud.geschrieben, cloud.data.dataFormat, cloud.data.data.users[1].plan['2027-03'].einnahmen], [vorher + 1, 4, { zinsen: 11.8 }]);
+      assert.deepEqual([cloud.geschrieben, cloud.data.dataFormat, cloud.data.data.users[1].plan['2027-03'].einnahmen], [vorher + 1, 5, { zinsen: 11.8 }]);
       await iphone.reload(); await iphone.waitForTimeout(900); assert.equal(await iphone.evaluate(() => (allData.users[1].plan['2027-03'].einnahmen || {}).zinsen), 11.8); assert.notEqual(await iphone.evaluate(() => cloudState), 'conflict');
       // Ein Gerät mit 5.1.5 hält an, statt die Zinsen zu überschreiben, und holt sie nach dem Update
       await altes.reload(); await altes.waitForTimeout(700); await altes.evaluate(async () => { switchToUser('1'); await cloudAutoUploadRun(); }); assert.equal(await altes.evaluate(() => cloudState), 'outdated'); assert.equal(cloud.geschrieben, vorher + 1);
@@ -139,7 +139,7 @@ const ok = t => console.log('ok  ' + t);
       const [a, b] = await Promise.all([oeffnen('/alt'), oeffnen('/neu')]); await b.evaluate(() => { setMonatsEinnahme(2027, 2, 5, 'zinsen'); saveAllData(); });
       const export_ = async p => { const [d] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => exportDataJSON())]); return JSON.parse(fs.readFileSync(await d.path(), 'utf8')); };
       const importieren = async (p, o) => { await p.setInputFiles('#importDataFile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) }); await p.waitForSelector('#cloudConfirmModal.active'); return p.textContent('#cloudConfirmModal'); };
-      const von5 = await export_(b), von515 = await export_(a); assert.equal(von5.dataFormat, 4);
+      const von5 = await export_(b), von515 = await export_(a); assert.equal(von5.dataFormat, 5);
       assert.match(await importieren(a, von5), /Update nötig/); assert.match(await importieren(b, von515), /Daten importieren/); await b.click('#cloudConfirmOk'); await b.waitForTimeout(700);
       assert.deepEqual(await b.evaluate(() => { currentUser = '1'; return [monatsEinnahme(2027, 2, 'zinsen'), monatsEinnahmen(2027, 2), monatsEinnahmen(2027, 10)]; }), [0, 3350, 4100]);
       ok('Datei: 5.2.0 liest Exporte der 5.1.5, 5.1.5 lehnt Dateien der 5.2.0 ab');

@@ -4,11 +4,36 @@
 // Neue Jahre übernehmen die Serien automatisch (ensureSerienForYear). user.serienEnde[id] = Jahr, ab dem eine Serie nicht mehr gilt.
 // v4.18.0: Enddatum (optional) pro Fixkost/Sparkonto: item.bis = 'JJJJ-MM' (letzter Monat, der noch zaehlt)
 function serieAktiv(item, y, m) {
+  return !(item && item.start && ymStr(y, m) < item.start) && serieNichtBeendet(item, y, m);
+}
+function serieNichtBeendet(item, y, m) {
   if (!item || !item.bis) return true;
   const p = String(item.bis).split('-');
   const by = parseInt(p[0]), bm = parseInt(p[1]);
   if (isNaN(by) || isNaN(bm)) return true;
   return (y * 12 + m) <= (by * 12 + bm - 1);
+}
+// v5.2.4: BETRÄGE JE MONAT. Nur bei Monatsausgaben, im Eintrag des Jahres, Schlüssel sind die Monate "1" bis "12":
+//   stufen { "6": 950 }    "Dauerhaft ab Juni": ab da statt betrag, bis zur nächsten Stufe. Der letzte Stand des Jahres geht in die Folgejahre über.
+//   nurMonat { "12": 0 }   "Nur im Dezember": gilt allein dort und geht nie in ein anderes Jahr über.
+//   start "JJJJ-MM"        erster Monat, der zählt (Gegenstück zu bis), nur im ersten Jahr des Eintrags
+// Ohne diese Felder gilt betrag das ganze Jahr, wie bis v5.2.3.
+const serieCent = b => aufCent(parseFloat(b) || 0);
+function serieStufe(item, m) {   // ohne die einzelnen Monate; m = 0 bis 11
+  let b = item.betrag;
+  if (item.stufen && item.type !== 'jahresausgabe') for (let i = 1; i <= m + 1; i++) if (item.stufen[i] !== undefined) b = item.stufen[i];
+  return parseFloat(b) || 0;
+}
+function serieBetrag(item, m) {
+  const n = item.nurMonat && item.type !== 'jahresausgabe' ? item.nurMonat[m + 1] : undefined;
+  return n !== undefined ? parseFloat(n) || 0 : serieStufe(item, m);
+}
+// So steht ein Eintrag im Folgejahr: mit dem letzten Betrag, ohne die Monate dieses Jahres
+function serieUebertrag(item) {
+  const neu = Object.assign({}, item);
+  if (item.stufen) neu.betrag = serieStufe(item, 11);
+  delete neu.stufen; delete neu.nurMonat; delete neu.start;
+  return neu;
 }
 function serienActive(kind) {
   return serienList(kind).filter(it => serieAktiv(it, currentYear, currentMonth));
@@ -47,10 +72,6 @@ function fillBisFields(monId, yearId, item) {
     monEl.value = '';
     yEl.value = String(currentYear);
   }
-  yEl.style.display = monEl.value ? '' : 'none';
-}
-function toggleBisYear(monId, yearId) {
-  document.getElementById(yearId).style.display = document.getElementById(monId).value ? '' : 'none';
 }
 function serienNewId() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function serienYears(kind) {
@@ -83,7 +104,7 @@ function reihenStand(kind, year, ersatz) {
   reihenJahre(kind).filter(y => y < year).forEach(y => {
     new Set(((u[kind] || {})[y] || []).filter(it => it && it.scope === 'from').map(it => it.id).concat(Object.keys(reihenMerk(kind, y)))).forEach(id => {
       const wert = reihenWert(kind, y, id);
-      if (wert) stand[id] = wert; else notbehelf[id] = (u[kind][y] || []).find(it => it.id === id) || notbehelf[id];
+      if (wert) stand[id] = serieUebertrag(wert); else { const n = (u[kind][y] || []).find(it => it.id === id); if (n) notbehelf[id] = serieUebertrag(n); }
     });
   });
   if (ersatz) Object.keys(notbehelf).forEach(id => { if (!stand[id] && notbehelf[id]) stand[id] = Object.assign({}, notbehelf[id], { ov: false }); });
@@ -118,6 +139,7 @@ const SERIE_TEILE = [['name'], ['katId', 'category'], ['betrag', 'type'], ['bis'
 function serieTeileGeaendert(alt, neu) { return SERIE_TEILE.filter(t => t.some(f => String(alt[f] || '') !== String(neu[f] || ''))); }
 function serieSetzen(it, daten, teile) {
   teile.forEach(t => t.forEach(f => { if (daten[f] === undefined) delete it[f]; else it[f] = daten[f]; }));
+  if (teile.some(t => t[0] === 'betrag')) { delete it.stufen; delete it.nurMonat; }   // v5.2.4: ein neuer Betrag fürs ganze Jahr
 }
 // Trägt Änderungen ab einem Jahr in die späteren ein. Weicht ein späteres Jahr dort schon ab (z. B. Erhöhung "Ab 2028"), bleibt es ab da dabei.
 // Ein Enddatum gilt auch für einzeln angepasste Jahre, denn der Vertrag ist dann zu Ende.
@@ -127,7 +149,7 @@ function serieWeitergeben(kind, y, id, alt, daten, teile) {
   const mitEnde = teile.some(t => t[0] === 'bis'), altBis = alt.bis || '', neuBis = daten.bis || '';
   reihenJahre(kind).filter(yy => yy > y).forEach(yy => {
     const liste = u[kind][yy], wert = reihenWert(kind, yy, id), eigener = (liste || []).find(i => i.id === id);
-    if (wert) { offen = offen.filter(t => !serieTeileGeaendert(alt, wert).includes(t)); serieSetzen(wert, daten, offen); }
+    if (wert) { offen = offen.filter(t => !serieTeileGeaendert(alt, wert).includes(t) && !(t[0] === 'betrag' && (wert.stufen || wert.nurMonat))); serieSetzen(wert, daten, offen); }
     if (!mitEnde) return;
     [...new Set([wert, eigener])].filter(Boolean).forEach(it => {
       const bis = it.bis || '';
@@ -160,7 +182,7 @@ function serienPropagate(kind, item, fromYear) {
     const list = u[kind][y];
     if (!Array.isArray(list)) return;
     if (list.some(i => i.katId === item.katId && i.name === item.name)) return;
-    list.push(Object.assign({}, item, { ov: false }));
+    list.push(Object.assign(serieUebertrag(item), { ov: false }));
   });
 }
 function serienSaveItem(kind, idx, data, scope) {
@@ -182,7 +204,7 @@ function serienSaveItem(kind, idx, data, scope) {
     // v5.2.0.1: Übertragen wird nur, was sich geändert hat
     // Wert der Reihe ohne die einzelne Anpassung; ist er hier verloren (Stand bis v5.2.0), steht er noch im nächsten späteren Jahr
     const spaeter = reihenJahre(kind).filter(yy => yy > y).map(yy => reihenWert(kind, yy, old.id)).find(Boolean);
-    const reihe = reihenWert(kind, y, old.id) || reihenStand(kind, y)[old.id] || spaeter || old, alt = Object.assign({}, reihe);
+    const reihe = reihenWert(kind, y, old.id) || reihenStand(kind, y)[old.id] || spaeter || old, alt = serieUebertrag(reihe);
     if (scope === 'year') {
       const teile = serieTeileGeaendert(old, data), ende = teile.filter(t => t[0] === 'bis'), rest = teile.filter(t => t[0] !== 'bis');
       if (ende.length) {   // ein Enddatum gilt immer auch für die Folgejahre
@@ -221,6 +243,56 @@ function serienSaveItem(kind, idx, data, scope) {
     arr[idx] = Object.assign({ id: old.id }, data);
   }
 }
+// v5.2.4: Betrag einer Monatsausgabe für einzelne Monate. Der Eintrag muss in diesem Jahr stehen.
+function serieImJahr(kind, y, id) { ensureSerienForYear(kind, y); return ((allData.users[currentUser][kind] || {})[y] || []).find(i => i.id === id); }
+function serieAufraeumen(it) {   // Stufen ohne Änderung entfallen
+  if (it.stufen) {
+    let b = serieCent(it.betrag);
+    Object.keys(it.stufen).map(Number).sort((x, y) => x - y).forEach(m => { if (serieCent(it.stufen[m]) === b) delete it.stufen[m]; else b = serieCent(it.stufen[m]); });
+    if (!Object.keys(it.stufen).length) delete it.stufen;
+  }
+  if (it.nurMonat && !Object.keys(it.nurMonat).length) delete it.nurMonat;
+}
+// "Nur im Juni". betrag null = wieder wie die anderen Monate
+function serieNurSetzen(kind, y, m, id, betrag) {
+  const it = serieImJahr(kind, y, id), nur = Object.assign({}, it.nurMonat);
+  delete nur[m + 1];
+  if (betrag !== null && serieCent(serieStufe(it, m)) !== serieCent(betrag)) nur[m + 1] = betrag;
+  it.nurMonat = nur;
+  serieAufraeumen(it);
+}
+// "Dauerhaft ab Juni": bis zur nächsten späteren Änderung, auch in den Folgejahren. Frühere Monate und einzelne Monate behalten ihren Betrag.
+function serieStufeSetzen(kind, y, m, id, betrag) {
+  const it = serieImJahr(kind, y, id), vorher = reihenStand(kind, y + 1, true)[id] || serieUebertrag(it);
+  const beginn = it.start && it.start.startsWith(y + '-') ? parseInt(it.start.slice(5)) - 1 : 0, stufen = Object.assign({}, it.stufen);
+  if (m < beginn) {   // beginnt früher: ab dem bisherigen Beginn bleibt der bisherige Betrag
+    stufen[beginn + 1] = serieStufe(it, beginn);
+    if (m) it.start = ymStr(y, m); else delete it.start;
+  }
+  if (m <= beginn) it.betrag = betrag; else stufen[m + 1] = betrag;
+  const spaeter = Object.keys(stufen).some(k => k > m + 1);
+  it.stufen = stufen;
+  serieAufraeumen(it);
+  if (it.scope !== 'from' || spaeter) return;
+  it.ov = false;
+  reihenMerkLoeschen(kind, y, id);
+  for (const yy of reihenJahre(kind).filter(j => j > y)) {
+    const wert = reihenWert(kind, yy, id);
+    if (!wert) continue;
+    if (wert.type === 'jahresausgabe' || serieCent(wert.betrag) !== serieCent(vorher.betrag)) break;
+    const eigene = !!wert.stufen;
+    wert.betrag = betrag;
+    serieAufraeumen(wert);
+    if (eigene) break;
+  }
+}
+// Ein Eintrag, der nur in einem Jahr steht, läuft ab diesem Jahr weiter
+function serieFortsetzen(kind, y, id) {
+  const it = serieImJahr(kind, y, id);
+  if (it.scope === 'from') return;
+  it.scope = 'from'; it.von = y;
+  serienPropagate(kind, it, y);
+}
 function serienDeleteItem(kind, idx, scope) {
   const u = allData.users[currentUser];
   const y = parseInt(currentYear);
@@ -239,33 +311,6 @@ function serienDeleteItem(kind, idx, scope) {
 function serieBadgeHtml(item) {
   if (!item || item.scope !== 'from') return '';
   return item.ov ? ' <span class="serie-badge ov">✏️ in diesem Jahr angepasst</span>' : ' <span class="serie-badge">🔁 ab ' + item.von + '</span>';
-}
-function serieScopeOptions(item, isNew) {
-  const y = currentYear;
-  const opts = [{ v: 'year', l: 'Nur ' + y }, { v: 'from', l: 'Ab ' + y + ' (alle folgenden Jahre)' }];
-  if (!isNew && item && item.scope === 'from') opts.push({ v: 'all', l: 'Alle Jahre (auch frühere)' });
-  return opts;
-}
-function serieScopeHintText(v, isSerie) {
-  if (v === 'from') return 'Gilt ab ' + currentYear + '. Spätere Jahre übernehmen nur, was du hier änderst. Ein Betrag, der dort schon anders ist, bleibt.';
-  if (v === 'all') return 'Ändert den Eintrag in allen Jahren, auch in einzeln angepassten. Übertragen wird nur, was du hier änderst.';
-  return isSerie ? 'Nur ' + currentYear + ' wird geändert, andere Jahre behalten ihren Wert. Ein Enddatum gilt auch für die Jahre danach.' : 'Gilt nur für ' + currentYear + '.';
-}
-function fillSerieScope(selId, hintId, opts) {
-  const sel = document.getElementById(selId);
-  if (!sel) return;
-  sel.innerHTML = '';
-  opts.forEach(o => { const op = document.createElement('option'); op.value = o.v; op.textContent = o.l; sel.appendChild(op); });
-  sel.value = 'year';
-  sel.setAttribute('data-serie', opts.length > 2 ? '1' : '');
-  const hint = document.getElementById(hintId);
-  if (hint) hint.textContent = serieScopeHintText('year', opts.length > 2);
-}
-function updateSerieScopeHint(kind) {
-  const selId = kind === 'fixkosten' ? 'modalScope' : 'sparkontenModalScope';
-  const hintId = kind === 'fixkosten' ? 'modalScopeHint' : 'sparkontenModalScopeHint';
-  const sel = document.getElementById(selId), hint = document.getElementById(hintId);
-  if (sel && hint) hint.textContent = serieScopeHintText(sel.value, !!sel.getAttribute('data-serie'));
 }
 function fillDeleteScope(boxId, selId, item) {
   const box = document.getElementById(boxId), sel = document.getElementById(selId);

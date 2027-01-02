@@ -68,7 +68,6 @@ select { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-siz
 .kat-card-total { font-size: 15px; font-weight: 700; color: #3B82F6; }
 .serie-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-left: 0.4rem; background: #dcfce7; color: #166534; }
 .serie-badge.ov { background: #fef3c7; color: #92400e; }
-.serie-scope-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 0.5rem 0.6rem; }
 .serie-scope-hint { font-size: 11px; color: #166534; margin: 0.35rem 0 0 0; line-height: 1.4; }
 .kat-dragging { position: fixed !important; z-index: 99990; margin: 0 !important; box-shadow: 0 10px 30px rgba(0,0,0,.25); transform: scale(1.02); opacity: .95; pointer-events: none; }
 .kat-placeholder { border: 2px dashed #93c5fd; border-radius: 8px; box-sizing: border-box; margin-bottom: 0.75rem; background: rgba(59,130,246,.06); }
@@ -928,7 +927,6 @@ small { font-size: 12px; color: #999; }
   .subcat-label { color: #bdbdbd !important; }
   .serie-badge { background: #183f25 !important; color: #a3ebbe !important; }
   .serie-badge.ov { background: #3f3718 !important; color: #f5bc99 !important; }
-  .serie-scope-box { background: #183f24 !important; }
   .serie-scope-hint { color: #a3ebbe !important; }
   input[type="number"], input[type="text"] { border-color: #444 !important; }
   .user-card { background: #2a2a2a !important; border-color: #444 !important; }
@@ -1345,4 +1343,26 @@ small { font-size: 12px; color: #999; }
 @media (prefers-color-scheme: dark) {
   .ein-plus { background: #2a2a2a !important; border-color: #3b5f85 !important; color: #8ab4ff !important; } .ein-aus, .ein-grund { color: #b0b0b0; } .kpi-notiz { color: #9fb2ef; }
   .posten-feld select { background: #222 !important; color: #eee !important; border-color: #666 !important; } .ein-reihe button { border-color: #666; } .ein-warnung { background: #4a1d1d; color: #fecaca; }
+}
+
+/* v5.2.4: Fixkosten und Sparkonten, Betrag je Monat */
+#fixkostenModal, #sparkontenModal { z-index: 99998; }
+.fixkosten-modal, .sparkonten-modal { max-height: 92vh; max-height: 92dvh; overflow-y: auto; box-sizing: border-box; }
+.fixkosten-modal-field[hidden], .sparkonten-modal-field[hidden], .serie-mehr[hidden] { display: none !important; }
+.serie-zeit { margin-bottom: 1rem; } .serie-zeit label, .serie-frage { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.serie-wann { display: flex; gap: 8px; margin-bottom: 8px; } .serie-wann select { flex: 1; min-width: 0; min-height: 44px; }
+.serie-wahl { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.serie-wahl button { display: block; position: relative; width: 100%; min-height: 56px; padding: 8px 12px 8px 42px; border: 1.5px solid #cbd5e1 !important; border-radius: 8px; background: #fff !important; color: #1e293b !important; text-align: left; white-space: normal; cursor: pointer; }
+.serie-wahl strong { display: block; font-size: 15px; } .serie-wahl span { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #64748b; }
+.serie-wahl button::before { content: ''; position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; margin-top: -9px; box-sizing: border-box; border: 2px solid #94a3b8; border-radius: 50%; }
+.serie-wahl button[aria-checked=true] { border-color: #2563eb !important; background: #eff6ff !important; } .serie-wahl button[aria-checked=true]::before { border: 6px solid #2563eb; }
+.serie-zeit .posten-folge { min-height: 0; margin: 0; }
+.serie-verlauf { margin-top: 10px; font-size: 13px; color: #374151; } .serie-verlauf b { display: block; margin-bottom: 2px; }
+.serie-verlauf div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border-bottom: 1px solid #e5e7eb; }
+.serie-verlauf button { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: none !important; background: none !important; color: #b91c1c !important; font-size: 15px; cursor: pointer; }
+.serie-mehr { width: 100%; margin-top: 6px; white-space: normal; }
+.serie-zeile { margin-top: 3px; font-size: 12px; font-weight: 600; color: #1d4ed8; }
+@media (prefers-color-scheme: dark) {
+  .serie-zeit label, .serie-frage, .serie-verlauf { color: #e0e0e0; } .serie-verlauf div { border-color: #444; } .serie-verlauf button { color: #fca5a5 !important; } .serie-zeile { color: #8ab4ff; }
+  .serie-wahl button { background: #222 !important; border-color: #666 !important; color: #eee !important; } .serie-wahl span { color: #b0b0b0; } .serie-wahl button[aria-checked=true] { background: #1e3a5f !important; border-color: #8ab4ff !important; }
 }

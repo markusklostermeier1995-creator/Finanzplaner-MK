@@ -1,6 +1,6 @@
 # Datenaufbau 2 (seit v5.0.0)
 
-Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-Paket und in der Export-Datei. Der Aufbau dieser Daten steht als `format` darin (seit v5.0.0: 2). `dataFormat` daneben (im Code `DATA_FORMAT`, seit v5.2.0: 4) gilt für das Ganze aus Daten und Buchungen und steigt genau bei einem Pflicht-Update. Alle Beispiele sind erfunden.
+Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-Paket und in der Export-Datei. Der Aufbau dieser Daten steht als `format` darin (seit v5.0.0: 2). `dataFormat` daneben (im Code `DATA_FORMAT`, seit v5.2.4: 5) gilt für das Ganze aus Daten und Buchungen und steigt genau bei einem Pflicht-Update. Alle Beispiele sind erfunden.
 
 ```
 { format: 2, users: { "1": {
@@ -11,7 +11,8 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
   plan: { "2026-01": { posten: { "k1-0": 80 }, einnahmen?: { gehalt: 3100, zinsen: 12.5 }, notiz?: "inkl. Weihnachtsgeld" } },
   einnahmen: [{ id: "gehalt", name: "Gehalt" }],
   einnahmenStandard: { "2026": { gehalt: 3000 } },
-  fixkosten:  { "2026": [{ id, katId, name, type: "monatsausgabe" | "jahresausgabe", betrag, bis?, scope?, von?, ov? }] },
+  fixkosten:  { "2026": [{ id, katId, name, type: "monatsausgabe" | "jahresausgabe", betrag, bis?, scope?, von?, ov?,
+                          start?, stufen?, nurMonat? }] },
   sparkonten: { "2026": [ ... wie fixkosten ... ] },
   jahre?: { "2028": true, "2029": false },
   serienEnde?: { "<id>": Jahr },
@@ -73,6 +74,14 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Übertragen werden nur geänderte Felder, Betrag und Art (Monat/Jahr) zusammen. Weicht ein späteres Jahr im Feld schon ab, endet die Übertragung dort.
 - `bis` gilt immer auch für die Folgejahre, auch für angepasste. Ein früheres Ende im Folgejahr bleibt.
 - Stände bis v5.2.0, denen der Wert fehlt: Neue Jahre übernehmen ersatzweise den angepassten Eintrag. Geschrieben wird dafür nichts.
+
+## Beträge je Monat in Fixkosten und Sparkonten (seit v5.2.4)
+- Nur bei `monatsausgabe`, im Eintrag des Jahres. Schlüssel sind die Monate "1" bis "12". Ohne diese Felder gilt `betrag` das ganze Jahr, wie vorher. Vorhandene Daten werden nicht umgeschrieben.
+- `stufen: { "6": 950 }`: "Dauerhaft ab Juni", gilt bis zur nächsten Stufe. `nurMonat: { "12": 0 }`: nur dieser Monat, geht vor. `start: "2027-08"`: erster Monat, der zählt (Gegenstück zu `bis`).
+- Ins Folgejahr geht nur der letzte Stand (`serieUebertrag()`): `betrag` ist dort der Betrag der letzten Stufe, die drei Felder fehlen. Das gilt auch für `reihen`.
+- Den Betrag eines Monats liefert nur `serieBetrag(item, m)` bzw. `serieMonatsbetrag(item, m)`. `item.betrag` allein ist der Stand vom Januar.
+- Geschrieben wird über `serieNurSetzen()` und `serieStufeSetzen()`. Eine dauerhafte Änderung endet an der nächsten späteren, auch in einem Folgejahr. Mit `serieFortsetzen()` läuft ein Eintrag, der nur in einem Jahr steht, weiter.
+- Pflicht-Update, weil ältere Apps nur `betrag` lesen.
 
 ## Umstellung von Aufbau 1
 - `zuAktuellemFormat()` nimmt jeden älteren Stand an (Gerät, Cloud, Import).

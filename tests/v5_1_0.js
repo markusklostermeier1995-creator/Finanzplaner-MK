@@ -27,7 +27,7 @@ const zahlen = jahre => {
 };
 
 (async () => {
-  assert.equal(bauen(), neu, 'bitte "node bauen.js" ausführen'); assert.ok(neu.includes('const DATA_FORMAT = 4;'));
+  assert.equal(bauen(), neu, 'bitte "node bauen.js" ausführen'); assert.ok(neu.includes('const DATA_FORMAT = 5;'));
   let served = neu, netz = true, n = 0;
   const srv = http.createServer((q, r) => {
     if (!netz) return q.socket.destroy();

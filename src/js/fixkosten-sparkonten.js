@@ -74,11 +74,11 @@ function renderFixkosten() {
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: ${item.isStandard ? '#eff6ff' : '#f9fafb'}; border: 1px solid ${item.isStandard ? '#bfdbfe' : '#e5e7eb'}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openFixkostenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
           <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${standardBadge}</div>
-          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
+          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>${serieVorschauHtml('fixkosten', item)}
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #3B82F6;">€${monthlyAmount}</div>
-          <div style="font-size: 11px; color: #999;">pro Monat</div>
+          <div style="font-size: 11px; color: #999;">${item.type === 'jahresausgabe' ? 'im Monat (1/12)' : 'im ' + MONTHS[currentMonth] + ' ' + currentYear}</div>
         </div>
         <button onclick="openDeleteConfirm(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
@@ -226,11 +226,11 @@ function renderSparkonten() {
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: #f0fdf4; border: 1px solid #86efac; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openSparkontenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
           <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${sparenBadge}</div>
-          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
+          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>${serieVorschauHtml('sparkonten', item)}
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #16a34a;">€${monthlyAmount}</div>
-          <div style="font-size: 11px; color: #999;">pro Monat</div>
+          <div style="font-size: 11px; color: #999;">${item.type === 'jahresausgabe' ? 'im Monat (1/12)' : 'im ' + MONTHS[currentMonth] + ' ' + currentYear}</div>
         </div>
         <button onclick="openDeleteConfirmSparkonten(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
@@ -268,270 +268,6 @@ function toggleAccordion(categoryId) {
     header.classList.add('active');
   }
 }
-
-function addFixkosten() {
-  // Öffne Modal für NEUE Fixkosten (idx = -1)
-  // NICHT speichern! Nur Modal öffnen!
-  openFixkostenModal(-1, true);
-}
-
-function addSparkonten() {
-  // Öffne Modal für NEUE Sparkonten (idx = -1)
-  // NICHT speichern! Nur Modal öffnen!
-  openSparkontenModal(-1, true);
-}
-
-
-// Modal Funktionen
-function openFixkostenModal(idx, isNew = false) {
-  // Global Variable speichern für saveFixkostenFromModal
-  window.currentFixkostenIdx = idx;
-  
-  const modal = document.getElementById('fixkostenModal');
-  const titleElem = document.getElementById('modalTitle');
-  const typeElem = document.getElementById('modalType');
-  const categoryElem = document.getElementById('modalCategory');
-  const nameElem = document.getElementById('modalName');
-  const betragElem = document.getElementById('modalBetrag');
-  
-  // v4.6.9.6: Nur Ausgaben-Kategorien für Fixkosten
-  categoryElem.innerHTML = '<option value="">-- Kategorie wählen --</option>';
-  getKategorien().filter(kat => kat.tag === 'ausgaben').forEach(kat => {
-    const option = document.createElement('option');
-    option.value = kat.id;
-    option.textContent = kat.name;
-    categoryElem.appendChild(option);
-  });
-  
-  if (isNew) {
-    // Neue Fixkosten
-    titleElem.textContent = '🆕 Neue Fixkosten';
-    typeElem.value = 'monatsausgabe';
-    categoryElem.value = '';
-    nameElem.value = '';
-    betragElem.value = '';
-  } else {
-    // Vorhandene Fixkosten bearbeiten
-    const item = allData.users[currentUser].fixkosten[currentYear][idx];
-    titleElem.textContent = '✏️ Fixkosten bearbeiten';
-    typeElem.value = item.type || 'monatsausgabe';
-    categoryElem.value = item.katId || '';
-    nameElem.value = item.name || '';
-    betragElem.value = item.betrag || '';
-  }
-  
-  { const _it = isNew ? null : serienList('fixkosten')[idx]; fillSerieScope('modalScope', 'modalScopeHint', serieScopeOptions(_it, isNew)); fillBisFields('modalBisMonat', 'modalBisJahr', _it); }
-    modal.classList.add('active');
-  nameElem.focus();
-}
-
-function openSparkontenModal(idx, isNew = false) {
-  // Global Variable speichern für saveSparkontenFromModal
-  window.currentSparkontenIdx = idx;
-  
-  const modal = document.getElementById('sparkontenModal');
-  const titleElem = document.getElementById('sparkontenModalTitle');
-  const typeElem = document.getElementById('sparkontenModalType');
-  const categoryElem = document.getElementById('sparkontenModalCategory');
-  const nameElem = document.getElementById('sparkontenModalName');
-  const betragElem = document.getElementById('sparkontenModalBetrag');
-  
-  // v4.6.9.6: Nur Sparen-Kategorien für Sparkonten
-  categoryElem.innerHTML = '<option value="">-- Kategorie wählen --</option>';
-  getKategorien().filter(kat => kat.tag === 'sparen').forEach(kat => {
-    const option = document.createElement('option');
-    option.value = kat.id;
-    option.textContent = kat.name;
-    categoryElem.appendChild(option);
-  });
-  
-  if (isNew) {
-    // Neuer Sparkonten
-    titleElem.textContent = '🆕 Neuer Sparkonten';
-    typeElem.value = 'monatsausgabe';
-    categoryElem.value = '';
-    nameElem.value = '';
-    betragElem.value = '';
-  } else {
-    // Vorhandener Sparkonten bearbeiten
-    const item = allData.users[currentUser].sparkonten[currentYear][idx];
-    titleElem.textContent = '✏️ Sparkonten bearbeiten';
-    typeElem.value = item.type || 'monatsausgabe';
-    categoryElem.value = item.katId || '';
-    nameElem.value = item.name || '';
-    betragElem.value = item.betrag || '';
-  }
-  
-  { const _it = isNew ? null : serienList('sparkonten')[idx]; fillSerieScope('sparkontenModalScope', 'sparkontenModalScopeHint', serieScopeOptions(_it, isNew)); fillBisFields('sparkontenBisMonat', 'sparkontenBisJahr', _it); }
-    modal.classList.add('active');
-  nameElem.focus();
-}
-
-function closeFixkostenModal() {
-  const modal = document.getElementById('fixkostenModal');
-  modal.classList.remove('active');
-  window.currentFixkostenIdx = null;
-}
-
-function closeSparkontenModal() {
-  const modal = document.getElementById('sparkontenModal');
-  modal.classList.remove('active');
-  window.currentSparkontenIdx = null;
-}
-
-function saveFixkostenFromModal() {
-  const idx = window.currentFixkostenIdx;
-  if (idx === null || idx === undefined) return;
-  
-  const typeElem = document.getElementById('modalType');
-  const categoryElem = document.getElementById('modalCategory');
-  const nameElem = document.getElementById('modalName');
-  const betragElem = document.getElementById('modalBetrag');
-  
-  const type = typeElem.value;
-  const katId = categoryElem.value;
-  const category = (katById(katId) || {}).name;
-  const name = nameElem.value.trim();
-  const betrag = parseFloat(betragElem.value) || 0;
-  
-  // Validierung - v4.6.9.4: Inline statt alert()
-  if (!name) {
-    nameElem.style.border = '2px solid #dc2626';
-    nameElem.placeholder = '⚠️ Name erforderlich!';
-    nameElem.focus();
-    setTimeout(() => { nameElem.style.border = ''; nameElem.placeholder = 'z.B. Netflix'; }, 3000);
-    return;
-  }
-  
-  if (!category) {
-    categoryElem.style.border = '2px solid #dc2626';
-    categoryElem.focus();
-    setTimeout(() => { categoryElem.style.border = ''; }, 3000);
-    return;
-  }
-  
-  if (betrag <= 0) {
-    betragElem.style.border = '2px solid #dc2626';
-    betragElem.placeholder = '⚠️ Betrag erforderlich!';
-    betragElem.focus();
-    setTimeout(() => { betragElem.style.border = ''; betragElem.placeholder = '0.00'; }, 3000);
-    return;
-  }
-
-  // Daten speichern
-  if (!allData.users[currentUser].fixkosten[currentYear]) {
-    allData.users[currentUser].fixkosten[currentYear] = [];
-  }
-  
-  // Wenn idx === -1, dann NEUE Fixkosten (push), sonst UPDATE (array access)
-  // v4.12.0: Gültigkeit (nur dieses Jahr / ab diesem Jahr / alle Jahre)
-  const _scopeEl = document.getElementById('modalScope');
-  serienSaveItem('fixkosten', idx, { type: type, katId: katId, category: undefined, name: name, betrag: betrag, bis: bisFromModal('modalBisMonat', 'modalBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
-  
-  saveAllData();
-  closeFixkostenModal();
-  
-  // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
-  renderFixkosten();
-  renderInputs();  // Update input tab with new fixkosten items
-  updateSummary();
-  
-  // Success Message anzeigen
-  showFixkostenSuccessMessage(`✓ "${name}" erfolgreich gespeichert!`);
-  
-  // Accordion wieder öffnen für die gespeicherte Kategorie
-  setTimeout(() => {
-    const categoryId = gruppenId('fix', { katId });
-    const content = document.getElementById(categoryId);
-    const header = content ? content.previousElementSibling : null;
-    
-    if (content && header) {
-      content.classList.add('active');
-      header.classList.add('active');
-    }
-  }, 100);
-}
-
-function saveSparkontenFromModal() {
-  const idx = window.currentSparkontenIdx;
-  if (idx === null || idx === undefined) return;
-  
-  const typeElem = document.getElementById('sparkontenModalType');
-  const categoryElem = document.getElementById('sparkontenModalCategory');
-  const nameElem = document.getElementById('sparkontenModalName');
-  const betragElem = document.getElementById('sparkontenModalBetrag');
-  
-  const type = typeElem.value;
-  const katId = categoryElem.value;
-  const category = (katById(katId) || {}).name;
-  const name = nameElem.value.trim();
-  const betrag = parseFloat(betragElem.value) || 0;
-  
-  // Validierung - v4.6.9.4: Inline statt alert()
-  if (!name) {
-    nameElem.style.border = '2px solid #dc2626';
-    nameElem.placeholder = '⚠️ Name erforderlich!';
-    nameElem.focus();
-    setTimeout(() => { nameElem.style.border = ''; nameElem.placeholder = 'z.B. Notfallfonds'; }, 3000);
-    return;
-  }
-  
-  if (!category) {
-    categoryElem.style.border = '2px solid #dc2626';
-    categoryElem.focus();
-    setTimeout(() => { categoryElem.style.border = ''; }, 3000);
-    return;
-  }
-  
-  if (betrag <= 0) {
-    betragElem.style.border = '2px solid #dc2626';
-    betragElem.placeholder = '⚠️ Betrag erforderlich!';
-    betragElem.focus();
-    setTimeout(() => { betragElem.style.border = ''; betragElem.placeholder = '0.00'; }, 3000);
-    return;
-  }
-
-  // Daten speichern
-  if (!allData.users[currentUser].sparkonten[currentYear]) {
-    allData.users[currentUser].sparkonten[currentYear] = [];
-  }
-  
-  // Wenn idx === -1, dann NEUE Sparkonten (push), sonst UPDATE (array access)
-  // v4.12.0: Gültigkeit (nur dieses Jahr / ab diesem Jahr / alle Jahre)
-  const _scopeEl = document.getElementById('sparkontenModalScope');
-  serienSaveItem('sparkonten', idx, { type: type, katId: katId, category: undefined, name: name, betrag: betrag, bis: bisFromModal('sparkontenBisMonat', 'sparkontenBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
-  
-  saveAllData();
-  closeSparkontenModal();
-  
-  // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
-  renderSparkonten();
-  renderInputs();   // v5.2.0.2: immer, sonst fehlt das Sparkonto in der Budgetplanung
-  updateSummary();
-  
-  // Success Message anzeigen
-  showSparkontenSuccessMessage(`✓ "${name}" erfolgreich gespeichert!`);
-  
-  // Accordion wieder öffnen für die gespeicherte Kategorie
-  setTimeout(() => {
-    const categoryId = gruppenId('spar', { katId });
-    const content = document.getElementById(categoryId);
-    const header = content ? content.previousElementSibling : null;
-    
-    if (content && header) {
-      content.classList.add('active');
-      header.classList.add('active');
-    }
-  }, 100);
-}
-
-// ESC-Taste zum Schließen der Modals
-document.addEventListener('keydown', function(event) {
-  if (event.key === 'Escape') {
-    closeFixkostenModal();
-    closeSparkontenModal();
-  }
-});
 
 function showFixkostenSuccessMessage(message) {
   const msgElement = document.getElementById('successMsgFixkosten');

@@ -100,7 +100,7 @@ u1.fixkosten[2026].push({ type: 'jahresausgabe', category: 'Leben', name: 'Verei
 
     // 3. 5.0.0 sichert: 4.30.0 wird gesperrt. iPad ohne eigene Änderung, iPhone mit
     await mac.aendern(202); await mac.sichern();
-    assert.deepEqual([cloud.data.dataFormat, cloud.data.data.format, testBetrag(cloud.data.data.users[1])], [4, 2, 202]);
+    assert.deepEqual([cloud.data.dataFormat, cloud.data.data.format, testBetrag(cloud.data.data.users[1])], [5, 2, 202]);
     await iphone.zurueck(); await iphone.state('outdated'); await ipad.zurueck(); await ipad.state('outdated');
     await iphone.aendern(203); const w = schreiben; await iphone.sichern(); assert.equal(schreiben, w);
     if (shots) await iphone.p.screenshot({ path: shots + '/alt-gesperrt.png' });
@@ -141,10 +141,10 @@ u1.fixkosten[2026].push({ type: 'jahresausgabe', category: 'Leben', name: 'Verei
     }
     await b.p.evaluate(() => { testSetzen(allData.users[1], 121); saveAllData(); });
     const [dl] = await Promise.all([b.p.waitForEvent('download'), b.p.evaluate(() => exportDataJSON())]);
-    const exp = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.deepEqual([exp.dataFormat, exp.data.format], [4, 2]);
+    const exp = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.deepEqual([exp.dataFormat, exp.data.format], [5, 2]);
     await b.p.evaluate(() => { testSetzen(allData.users[1], 1); saveAllData(); });
     await datei(b, exp); await Promise.all([b.p.waitForNavigation(), b.p.click('#cloudConfirmOk')]); assert.equal(await b.betrag(), 121);
-    await datei(b, { format: 5, users: { 1: {} } }); await b.p.locator('#cloudConfirmTitle:text("Update nötig")').waitFor(); await b.p.evaluate(() => closeCloudConfirm());
+    await datei(b, { format: 6, users: { 1: {} } }); await b.p.locator('#cloudConfirmTitle:text("Update nötig")').waitFor(); await b.p.evaluate(() => closeCloudConfirm());
     const c = await geraet('C', { angemeldet: false, lokal: JSON.stringify(daten) });
     await datei(c, exp); await c.p.locator('#cloudConfirmTitle:text("Update nötig")').waitFor();
     ok('Export/Import: alte und neue Dateien gehen, 4.30.0 lehnt neue ab');
