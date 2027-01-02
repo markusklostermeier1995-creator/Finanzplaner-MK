@@ -109,7 +109,7 @@ function szEditorHtml(sz) {
     <div style="font-size: 16px; font-weight: 700;">${esc(sz.name)}</div>
     <div style="font-size: 12px; color: #9ca3af; margin: 2px 0 1rem 0;">${sz.basis ? 'Start: ' + esc(szMonthLabel(sz.basis)) + ' (Kopie, deine echten Daten bleiben unverändert)' : 'Leer gestartet'}</div>
     <div class="summary-grid" style="margin-bottom: 1rem;">
-      <div class="kpi"><div class="kpi-label">Einnahmen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="szEditIncome(this.value)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
+      <div class="kpi"><div class="kpi-label">Einnahmen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="if (!this.validity.badInput) szEditIncome(this.value)" onfocus="this.dataset.alt = this.value" onchange="szBetragPruefen(this)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
       <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="szAus">€0</div><div class="sz-delta" id="szDeltaAus"></div></div>
       <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="szSpar">€0</div><div class="sz-delta" id="szDeltaSpar"></div></div>
       <div class="kpi"><div class="kpi-label">Sparquote</div><div class="kpi-value" id="szQuote">0%</div><div class="sz-delta" id="szDeltaQuote"></div></div>
@@ -129,7 +129,7 @@ function szEditorHtml(sz) {
       const mark = l.quelle === 'fix' ? '📌 ' : (l.quelle === 'spar' ? '🏦 ' : '');
       html += `<div style="display: flex; align-items: center; gap: 0.5rem; padding: 6px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px;">
         <span style="flex: 1; min-width: 0; font-size: 13px; color: #374151; overflow-wrap: anywhere;">${mark}${esc(l.name)}</span>
-        <input type="number" step="0.01" value="${l.betrag === 0 ? '' : l.betrag}" placeholder="0" oninput="szEditLine('${l.id}', this.value)" style="width: 96px; padding: 6px 8px; font-size: 14px; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box; text-align: right;">
+        <input type="number" step="0.01" value="${l.betrag === 0 ? '' : l.betrag}" placeholder="0" oninput="if (!this.validity.badInput) szEditLine('${l.id}', this.value)" onfocus="this.dataset.alt = this.value" onchange="szBetragPruefen(this, '${l.id}')" style="width: 96px; padding: 6px 8px; font-size: 14px; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box; text-align: right;">
         <button onclick="szDeleteLine('${l.id}')" style="padding: 4px 8px; font-size: 11px; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 4px; cursor: pointer;" title="Zeile entfernen">🗑️</button>
       </div>`;
     });
@@ -163,6 +163,13 @@ function szUpdateKpis() {
     const key = el.getAttribute('data-szcat');   // getAttribute liefert den entschluesselten Namen
     el.textContent = szFmt(sz.lines.filter(l => szKatKey(l) === key).reduce((a, l) => a + (parseFloat(l.betrag) || 0), 0));
   });
+}
+// v5.2.0.2: Keine lesbare Zahl: zurück auf den Betrag vor dem Tippen (beim Tippen wird schon laufend gespeichert)
+function szBetragPruefen(feld, zeile) {
+  if (!feld.validity.badInput) return;
+  const alt = parseFloat(feld.dataset.alt) || 0;
+  betragZurueck(feld, alt);
+  if (zeile) szEditLine(zeile, alt); else szEditIncome(alt);
 }
 function szEditIncome(v) {
   const sz = szFind(szOpenId); if (!sz) return;
@@ -280,6 +287,7 @@ function saveSzLine() {
   const katId = document.getElementById('szLineKat').value;
   if (!name) { alert('Name ist erforderlich!'); return; }
   if (!katId) { alert('Bitte eine Kategorie wählen. Kategorien legst du im Budgetplaner an.'); return; }
+  if (document.getElementById('szLineAmount').validity.badInput) { betragZurueck(document.getElementById('szLineAmount'), 0); return; }
   sz.lines.push({ id: generateId(), katId, name, betrag: parseFloat(document.getElementById('szLineAmount').value) || 0, quelle: 'neu' });
   closeSzLine(); saveAllData(); renderSzenarien();
 }

@@ -7,9 +7,26 @@
         </p>
       </div>
 
-      <!-- v5.2.0.1: BUGFIX - FIXKOSTEN UND SPARKONTEN ÜBER MEHRERE JAHRE -->
+      <!-- v5.2.0.2: BUGFIX - NICHTS GEHT MEHR STILL VERLOREN -->
       <div class="settings-card" style="background: #fee2e2; border-color: #fecaca; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.1 - Bugfix: Fixkosten und Sparkonten über mehrere Jahre (aktuell)</p>
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.2 - Bugfix: Nichts geht mehr still verloren (aktuell)</p>
+        <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
+          <strong>Zwei Fenster:</strong> Ist die App im selben Browser zweimal offen, überschreiben sich die Fenster nicht mehr. Das andere Fenster übernimmt die Änderung von selbst. Ändern beide denselben Betrag, gilt der zuletzt gespeicherte.<br>
+          <strong>Vertippt:</strong> Kann die App eine Eingabe nicht als Zahl lesen, bleibt der alte Betrag stehen und das Feld wird kurz rot. Bisher wurde daraus 0. Das gilt auch im Schnellrechner.<br>
+          <strong>Monat leeren:</strong> Die Einnahmen des Monats bleiben stehen.<br>
+          <strong>Kategorie löschen:</strong> Die Rückfrage nennt jetzt auch, wie viele Beträge aus der Budgetplanung verloren gehen und aus welchen Jahren.<br>
+          <strong>Speichern klappt nicht:</strong> Kann das Gerät nicht speichern, erscheint oben ein roter Hinweis mit einem Knopf zum Exportieren. Die App versucht es alle paar Sekunden erneut.<br>
+          <strong>Budgetplanung aktuell:</strong> Nach dem Speichern eines Sparkontos und nach "Alle löschen" stimmen Karten und Kennzahlen sofort.<br>
+          <strong>Monat kopieren mit Gehalt:</strong> Gilt im Quellmonat der Standard, bleibt ein abweichendes Gehalt im Zielmonat stehen.<br>
+          <strong>Dunkler Modus:</strong> Fehlermeldungen sind jetzt rot statt grün.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> Die App am Mac in zwei Fenstern öffnen und abwechselnd einen Betrag ändern. In einem Probemonat "12-5" eintippen. Danach einen Monat mit abweichendem Gehalt leeren.
+        </p>
+      </div>
+
+      <!-- v5.2.0.1: BUGFIX - FIXKOSTEN UND SPARKONTEN ÜBER MEHRERE JAHRE -->
+      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca;">
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.1 - Bugfix: Fixkosten und Sparkonten über mehrere Jahre</p>
         <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
           <strong>Einträge fehlen nicht mehr im neuen Jahr:</strong> Hast du einen laufenden Eintrag mit "Nur 2027" geändert oder gelöscht, fehlte er in später angelegten Jahren. Jetzt gilt dort wieder sein eigentlicher Wert.<br>
           <strong>Spätere Erhöhungen bleiben:</strong> Eine Änderung "Ab 2026" oder "Alle Jahre" überträgt nur noch, was du geändert hast. Ein neuer Name setzt den höheren Betrag ab 2027 nicht mehr zurück. Änderst du den Betrag "Ab 2026", bleibt ein späterer, schon anderer Betrag stehen.<br>

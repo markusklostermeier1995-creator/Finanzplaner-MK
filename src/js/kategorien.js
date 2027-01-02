@@ -135,8 +135,12 @@ function openKategorieDeleteModal(katId) {
   });
 
   const warningEl = document.getElementById('kategorieDeleteWarning');
-  if (fixCount > 0 || sparCount > 0) {
-    let warningText = '⚠️ Folgende Einträge nutzen diese Kategorie und werden ebenfalls gelöscht:<br>';
+  // v5.2.0.2: auch die Beträge aus der Budgetplanung nennen
+  const monate = [].concat(...kat.posten.map(p => Object.keys(user.plan || {}).filter(key => postenActiveIdx(p, ymIdx(key)) && (user.plan[key].posten || {})[p.id])));
+  const betragJahre = [...new Set(monate.map(key => key.slice(0, 4)))].sort();
+  if (fixCount > 0 || sparCount > 0 || monate.length > 0) {
+    let warningText = '⚠️ Das wird mit der Kategorie gelöscht, in allen Jahren:<br>';
+    if (monate.length > 0) warningText += `• <strong>${monate.length}</strong> ${monate.length === 1 ? 'Betrag' : 'Beträge'} aus der Budgetplanung (${betragJahre.join(', ')})<br>`;
     if (fixCount > 0) warningText += `• <strong>${fixCount}</strong> Fixkosten-Einträge<br>`;
     if (sparCount > 0) warningText += `• <strong>${sparCount}</strong> Sparkonten-Einträge<br>`;
     warningEl.innerHTML = warningText;

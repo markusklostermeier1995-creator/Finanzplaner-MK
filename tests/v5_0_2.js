@@ -59,8 +59,8 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
-      kopie.querySelectorAll('[id*="ChartLegend"], #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
-      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/(id="\w+ScopeHint">)[^<]*/g, '$1').replace(/Einkommen/g, 'Einnahmen').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
+      kopie.querySelectorAll('[id*="ChartLegend"], #kategorieDeleteWarning, #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
+      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/(id="\w+ScopeHint">)[^<]*/g, '$1').replace(/onBudgetInputChange\(this\)/g, 'onBudgetInputChange()').replace(/<span id="autosaveText">([^<]*)<\/span>/, '$1').replace(/Einkommen/g, 'Einnahmen').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
     // Reihen "ab Jahr" ändern und löschen sich seit 5.2.0.1 bewusst anders, das prüft tests/v5_2_0_1.js
     const aktionen = {
@@ -79,13 +79,15 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       kategorieWeg: x => { if (x % 6 === 0 && getKategorien().length > 4) { switchTab(3); openKategorieDeleteModal(getKategorien()[x % getKategorien().length].id); confirmDeleteKategorie(); } },
     };
     await beide(p => p.evaluate(() => { currentYear = 2024; currentMonth = 0; switchToUser('1'); }));   // 5.0.1 begann immer im Januar 2024
-    const namen = Object.keys(aktionen), zahl = {}; let besser = 0, diagramme = 0;
+    const namen = Object.keys(aktionen), zahl = {}; let besser = 0, diagramme = 0, aufgefrischt = 0;
     for (let i = 0; i < SCHRITTE; i++) {
       const name = namen[zufall(namen.length)], x = zufall(100), wo = `Schritt ${i}: ${name}(${x})`;
       if (!/vollbild/.test(name)) await beide(p => p.evaluate(`(${aktionen.vollbildZu})()`));
       await beide(p => p.evaluate(`(${aktionen[name]})(${x})`));
       await beide(p => p.waitForTimeout(140));   // Summen kommen nach 100 ms
       const [va, vn] = await beide(p => p.evaluate(bild));
+      // Seit 5.2.0.2 rechnet die neue Version die Kennzahlen auch nach dem Speichern eines Sparkontos neu. Die alte muss nach dem Auffrischen dasselbe zeigen.
+      if (/spar/.test(name) && String(vn.kpi) !== String(va.kpi)) { await a.evaluate(() => renderInputs()); await a.waitForTimeout(140); va.kpi = (await a.evaluate(bild)).kpi; aufgefrischt++; }
       for (const k of ['daten', 'tab', 'kpi', 'jahr', 'monat']) assert.deepEqual(vn[k], va[k], wo + ', anders: ' + k);
       for (const id in va.diagramme) {
         diagramme++;
@@ -100,7 +102,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
     }
     assert.ok(Object.keys(zahl).length === namen.length && diagramme > 50);
     const [za, zn] = await beide(p => p.evaluate(() => window.zeichnungen));
-    ok(`${SCHRITTE} zufällige Schritte: Daten, Ansichten und Kennzahlen gleich, ${diagramme} sichtbare Diagramme verglichen (${besser} in 5.0.1 veraltet), gezeichnet ${za} -> ${zn}`);
+    ok(`${SCHRITTE} zufällige Schritte: Daten, Ansichten und Kennzahlen gleich, ${diagramme} sichtbare Diagramme verglichen (${besser} in 5.0.1 veraltet), ${aufgefrischt} Kennzahlen erst nach Auffrischen gleich, gezeichnet ${za} -> ${zn}`);
 
     // 2. Anmelden und Monat wechseln zeichnet nichts Unsichtbares, Tab öffnen schon
     const p = await oeffnen('/neu/', true); await p.waitForFunction(() => window.Chart);

@@ -29,6 +29,7 @@ function cloudProfileCount(d) { return d && d.users && typeof d.users === 'objec
 function cloudToast(text, isError) {
   const msg = document.createElement('div');
   msg.style.cssText = 'position: fixed; top: 70px; left: 50%; transform: translateX(-50%); max-width: 90vw; background: ' + (isError ? '#DC2626' : '#10B981') + '; color: white; padding: 0.75rem 1.25rem; border-radius: 6px; z-index: 100002; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.2);';
+  if (isError) msg.className = 'toast-fehler';   // v5.2.0.2: auch im dunklen Modus rot
   msg.textContent = text;
   document.body.appendChild(msg);
   setTimeout(() => msg.remove(), 4000);
@@ -149,10 +150,9 @@ async function cloudUploadCore(expectedUpdatedAt) {
   await cloudRefreshIfNeeded();
   const s = cloudLoadSession(), uid = cloudUserId();
   if (!s || !uid) return { error: 'Du bist nicht angemeldet. Bitte neu anmelden.' };
-  clearTimeout(saveTimeout);
-  try { writeAllDataNow(); } catch (e) { console.warn('cloudUploadCore:', e); }   // v4.28.0: Gerät und Cloud halten exakt denselben Stand (Vergleich über localHash)
+  const snapshot = writeAllDataNow();   // v4.28.0: Gerät und Cloud halten exakt denselben Stand (Vergleich über localHash)
+  if (snapshot === null) return { error: 'Dieses Gerät kann gerade nicht speichern. Bitte exportiere deine Daten.' };   // v5.2.0.2: sonst überschreibt nach dem Neustart der alte Stand die Cloud
   const counterBefore = cloudChangeCounter;
-  const snapshot = JSON.stringify(allData);
   const payload = { app: BACKUP_APP_NAME, appVersion: BACKUP_APP_VERSION, dataFormat: DATA_FORMAT, uploadedAt: new Date().toISOString(), data: JSON.parse(snapshot) };
   const extra = { 'Prefer': 'return=representation' };
   let res;
@@ -205,7 +205,7 @@ async function cloudDownloadStart() {
 }
 // auto = true (v4.28.0): ohne Rückfrage; nur mit gelungener Sicherheitskopie, danach zurück zur selben Stelle
 function cloudDownloadExecute(cloudData, updatedAt, auto) {
-  const previousSerialized = JSON.stringify(allData || {});
+  const previousSerialized = aktuellerStand();
   try {
     if (auto) {
       // Eigener Platz, damit die Kopie vom bewussten Laden (z. B. nach einem Konflikt) erhalten bleibt

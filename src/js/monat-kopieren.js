@@ -81,10 +81,9 @@ function performBudgetCopy() {
   const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
   const posten = postenUebernahme(sourceYear, sourceMonth, currentYear, currentMonth);
-  const [qJ, qM] = copyIncome ? [sourceYear, sourceMonth] : [currentYear, currentMonth];   // v4.22.0
-  const einkommen = gehaltAbweichend(qJ, qM) ? monatsEinnahme(qJ, qM) : null;
   planMonatAnlegen(currentYear, currentMonth).posten = posten;
-  setMonatsEinnahme(currentYear, currentMonth, einkommen);
+  // v5.2.0.2: Nutzt der Quellmonat nur den Standard, gibt es nichts zu kopieren und ein eigenes Gehalt im Zielmonat bleibt
+  if (copyIncome && gehaltAbweichend(sourceYear, sourceMonth)) setMonatsEinnahme(currentYear, currentMonth, monatsEinnahme(sourceYear, sourceMonth));
 
   saveAllData();
   inputsDirty = true;
@@ -94,7 +93,7 @@ function performBudgetCopy() {
 
 function showDeleteWarning() {
   const monthKey = MONTHS[currentMonth];
-  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?` + (Object.keys(planMonat(currentYear, currentMonth).einnahmen || {}).length ? ' Auch die Einnahmen, die du für diesen Monat eingetragen hast, werden gelöscht.' : '');
+  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?`;
   document.getElementById('deleteMonthModal').classList.add('active');
 }
 
@@ -108,8 +107,9 @@ function confirmDeleteMonth() {
 }
 
 function deleteMonth() {
-  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!)
-  delete (allData.users[currentUser].plan || {})[ymStr(currentYear, currentMonth)];
+  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!). v5.2.0.2: Einnahmen des Monats bleiben stehen
+  const plan = allData.users[currentUser].plan || {}, key = ymStr(currentYear, currentMonth);
+  if (plan[key] && plan[key].einnahmen) plan[key].posten = {}; else delete plan[key];
   // WICHTIG: Fixkosten bleiben UNVERÄNDERT!
   // Fixkosten sind separate Struktur und werden nicht gelöscht
   saveAllData();

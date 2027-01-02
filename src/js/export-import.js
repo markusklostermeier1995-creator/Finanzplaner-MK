@@ -29,7 +29,7 @@ function exportDataJSON() {
       appVersion: BACKUP_APP_VERSION,
       dataFormat: DATA_FORMAT,   // v4.30.0
       exportedAt: now.toISOString(),
-      data: allData,
+      data: JSON.parse(aktuellerStand()),
       buchungen: buchungenExport()   // v5.0.1
     };
 
@@ -107,7 +107,7 @@ function importDataJSON(inputEl) {
       'Achtung: Die aktuellen Daten auf diesem Gerät (' + currentCount + ' Benutzer) werden ersetzt.\n' + buchungenHinweis +
       'Tipp: Exportiere vorher, wenn du sie noch brauchst.',
       'Ersetzen', true, () => {
-      const previousSerialized = JSON.stringify(allData || {}), vorherBuchungen = localStorage.getItem(BUCHUNGEN_KEY);
+      const previousSerialized = aktuellerStand(), vorherBuchungen = localStorage.getItem(BUCHUNGEN_KEY);
       try {
         // Sicherheitskopie der bisherigen Daten (Notfall-Rückweg über die Browser-Konsole)
         try {

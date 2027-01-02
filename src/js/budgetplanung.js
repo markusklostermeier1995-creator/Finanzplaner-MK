@@ -49,7 +49,7 @@ function renderInputs() {
         const subcat = posten.name;
         const value = planBetrag(currentYear, currentMonth, posten.id) || '';
         const inputId = 'posten_' + posten.id;
-        subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange()"></div>`;
+        subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange(this)"></div>`;
       });
 
     // ✨ v3.8.0: Add dynamic Fixkosten items from same category

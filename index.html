@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.0.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.0.2 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -37,6 +37,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; c
 .user-select { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; background: white; }
 .user-name { font-size: 14px; font-weight: 600; color: #333; white-space: nowrap; }
 .autosave-line { font-size: 11px; color: #999; text-align: center; margin: 0 0 0.75rem 0; }
+html body #speicherBanner .speicher-export { flex-shrink: 0; padding: 8px 10px; background: #ffffff !important; color: #991b1b !important; border-color: #ffffff !important; }
+.betrag-falsch { border-color: #dc2626 !important; box-shadow: 0 0 0 2px #dc2626 !important; }
 .link-subtle { background: none; border: none; padding: 0; font-size: 11px; color: #6b7280; text-decoration: underline; cursor: pointer; font-weight: 500; }
 .empty-hint { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 12px; line-height: 1.5; }
 .jahr-zeile { display: flex; align-items: center; gap: 8px; border: 1.5px solid #ddd; border-radius: 8px; background: #f9f9f9; margin-bottom: 0.5rem; padding: 4px 6px 4px 12px; }
@@ -1095,6 +1097,7 @@ small { font-size: 12px; color: #999; }
   /* Schliessen-Buttons und Texte in Fenstern */
   .modal button[aria-label], .modal-content button[onclick*="close"]:not(.btn-primary) { color: #cfcfcf !important; }
   html body [style*="position: fixed; top: 70px"] { background-color: #047857 !important; color: #fff !important; }
+  html body .toast-fehler { background-color: #b91c1c !important; }
   /* Release Notes: Karten behalten ihre Farbzuordnung (getoent statt hell) */
   .settings-card[style*="background-color"] p, .settings-card[style*="background-color"] li { color: inherit; }
 }
@@ -1346,6 +1349,12 @@ small { font-size: 12px; color: #999; }
     <span id="appUpdateBannerText" style="flex: 1; min-width: 0;"></span>
     <button onclick="applyAppUpdate()" class="btn-primary" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0;" id="appUpdateBannerBtn">Installieren</button>
     <button onclick="dismissAppUpdateBanner()" id="appUpdateBannerClose" style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit; padding: 0 2px; flex-shrink: 0;" aria-label="Später">✕</button>
+  </div>
+
+  <!-- v5.2.0.2: Das Gerät kann nicht speichern -->
+  <div id="speicherBanner" role="alert" style="display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #b91c1c; color: #ffffff; font-size: 13px; font-weight: 600; flex-shrink: 0;">
+    <span style="flex: 1; min-width: 0;">⚠️ Nicht gespeichert: Dieses Gerät nimmt gerade nichts an, vielleicht ist der Speicher voll. Exportiere jetzt und lass die App offen.</span>
+    <button onclick="exportDataJSON()" class="speicher-export">Exportieren</button>
   </div>
 
   <!-- v4.16.0: Cloud-Hinweis-Banner (neuere Cloud-Daten / Konflikt) -->
@@ -1678,7 +1687,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.0.1</div>
+        <div class="version">v5.2.0.2</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -1769,7 +1778,7 @@ small { font-size: 12px; color: #999; }
       <div id="categoriesContainer" style="margin-bottom: 1.5rem;"></div>
 
       <!-- v4.22.0.1: Statuszeile mit unauffaelligem Link statt rotem Loeschen-Button -->
-      <p class="autosave-line">✓ Änderungen werden automatisch gespeichert<span id="clearMonthWrap"> · <button type="button" class="link-subtle" onclick="showDeleteWarning()">Monat leeren</button></span></p>
+      <p class="autosave-line"><span id="autosaveText">✓ Änderungen werden automatisch gespeichert</span><span id="clearMonthWrap"> · <button type="button" class="link-subtle" onclick="showDeleteWarning()">Monat leeren</button></span></p>
     </div>
 
 
@@ -2401,7 +2410,7 @@ small { font-size: 12px; color: #999; }
     <div style="background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px; margin-bottom: 1rem;">
       <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: #1e40af;">
         <input type="checkbox" id="budgetCopyIncomeCheck" style="width: 16px; height: 16px; cursor: pointer;">
-        <span>Gehalt ebenfalls kopieren</span>
+        <span>Gehalt ebenfalls kopieren<br><span style="font-size: 11px;">Nur ein abweichendes Gehalt. Gilt im Quellmonat der Standard, bleibt das Gehalt hier unverändert.</span></span>
       </label>
     </div>
 
@@ -2434,7 +2443,7 @@ small { font-size: 12px; color: #999; }
     <div class="modal-title" style="color: #EF4444;">⚠️ Monat löschen?</div>
     <p id="deleteMonthMessage" style="font-size: 13px; color: #666; margin: 1rem 0; line-height: 1.6;"></p>
     <div style="background: #fef3c7; border: 1px solid #d97706; border-radius: 6px; padding: 12px; margin-bottom: 1rem; font-size: 12px; color: #92400e;">
-      <strong>✅ Fixkosten bleiben erhalten!</strong><br>
+      <strong>✅ Einnahmen, Fixkosten und Sparkonten bleiben erhalten!</strong><br>
       Nur die Budget-Eingaben für diesen Monat werden gelöscht.
     </div>
     <div class="modal-buttons">
@@ -2902,12 +2911,46 @@ function initDOMCache() {
 // 2️⃣ DEBOUNCE für saveAllData - speichert nur alle 500ms
 let saveTimeout;
 let savePending = false;   // v4.21.0: wartet ein Speichern auf den Timer?
+// v5.2.0.2: Der gespeicherte Stand, auf dem die Daten in diesem Fenster beruhen. Steht im Speicher etwas anderes, hat ein zweites Fenster gespeichert.
+let basisText = localStorage.getItem(STORAGE_KEY);
+let speicherFehler = false;
+// Liefert den gespeicherten Text. null = nicht gespeichert: dann steht ein Banner da und es wird alle 5 Sekunden neu versucht.
 function writeAllDataNow() {
-  savePending = false;
+  clearTimeout(saveTimeout);
   jahreFesthalten();   // v5.1.0
-  const dataString = JSON.stringify(allData);
-  localStorage.setItem(STORAGE_KEY, dataString);
-  try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(dataString); } catch (e) { console.warn('cloudOnLocalSaved:', e); }
+  const eigen = JSON.stringify(allData);
+  let text = eigen;
+  try {
+    const gespeichert = localStorage.getItem(STORAGE_KEY);
+    if (gespeichert !== null && gespeichert !== basisText && gespeichert !== eigen) text = mitAnderemFenster(eigen, gespeichert);
+    localStorage.setItem(STORAGE_KEY, text);
+    if (localStorage.getItem(STORAGE_KEY) !== text) throw new Error('Der Browser hat die Daten nicht übernommen.');
+  } catch (e) {
+    console.warn('Speichern:', e);
+    savePending = true;
+    saveTimeout = setTimeout(writeAllDataNow, 5000);
+    speicherMeldung(true);
+    return null;
+  }
+  savePending = false;
+  basisText = eigen;
+  speicherMeldung(false);
+  if (text !== eigen) fremdenStandPruefen();   // die Änderungen des anderen Fensters auch hier zeigen
+  try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(text); } catch (e) { console.warn('cloudOnLocalSaved:', e); }
+  return text;
+}
+function speicherMeldung(fehler) {
+  if (fehler === speicherFehler) return;
+  speicherFehler = fehler;
+  document.getElementById('speicherBanner').style.display = fehler ? 'flex' : 'none';
+  document.getElementById('autosaveText').textContent = fehler ? '⚠️ Änderungen sind nicht gespeichert' : '✓ Änderungen werden automatisch gespeichert';
+  if (fehler) cloudToast('Nicht gespeichert! Bitte jetzt exportieren und die App offen lassen.', true);
+  else showSuccessMessage('✅ Speichern klappt wieder, alles ist gesichert');
+}
+// Der neueste Stand als Text, auch wenn das Speichern gerade nicht klappt oder dieses Fenster noch einen älteren zeigt
+function aktuellerStand() {
+  flushPendingSave();
+  return (!savePending && localStorage.getItem(STORAGE_KEY)) || JSON.stringify(allData || {});
 }
 function debouncedSaveAllData() {
   clearTimeout(saveTimeout);
@@ -3269,8 +3312,12 @@ function openKategorieDeleteModal(katId) {
   });
 
   const warningEl = document.getElementById('kategorieDeleteWarning');
-  if (fixCount > 0 || sparCount > 0) {
-    let warningText = '⚠️ Folgende Einträge nutzen diese Kategorie und werden ebenfalls gelöscht:<br>';
+  // v5.2.0.2: auch die Beträge aus der Budgetplanung nennen
+  const monate = [].concat(...kat.posten.map(p => Object.keys(user.plan || {}).filter(key => postenActiveIdx(p, ymIdx(key)) && (user.plan[key].posten || {})[p.id])));
+  const betragJahre = [...new Set(monate.map(key => key.slice(0, 4)))].sort();
+  if (fixCount > 0 || sparCount > 0 || monate.length > 0) {
+    let warningText = '⚠️ Das wird mit der Kategorie gelöscht, in allen Jahren:<br>';
+    if (monate.length > 0) warningText += `• <strong>${monate.length}</strong> ${monate.length === 1 ? 'Betrag' : 'Beträge'} aus der Budgetplanung (${betragJahre.join(', ')})<br>`;
     if (fixCount > 0) warningText += `• <strong>${fixCount}</strong> Fixkosten-Einträge<br>`;
     if (sparCount > 0) warningText += `• <strong>${sparCount}</strong> Sparkonten-Einträge<br>`;
     warningEl.innerHTML = warningText;
@@ -3724,7 +3771,7 @@ function szEditorHtml(sz) {
     <div style="font-size: 16px; font-weight: 700;">${esc(sz.name)}</div>
     <div style="font-size: 12px; color: #9ca3af; margin: 2px 0 1rem 0;">${sz.basis ? 'Start: ' + esc(szMonthLabel(sz.basis)) + ' (Kopie, deine echten Daten bleiben unverändert)' : 'Leer gestartet'}</div>
     <div class="summary-grid" style="margin-bottom: 1rem;">
-      <div class="kpi"><div class="kpi-label">Einnahmen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="szEditIncome(this.value)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
+      <div class="kpi"><div class="kpi-label">Einnahmen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="if (!this.validity.badInput) szEditIncome(this.value)" onfocus="this.dataset.alt = this.value" onchange="szBetragPruefen(this)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
       <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="szAus">€0</div><div class="sz-delta" id="szDeltaAus"></div></div>
       <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="szSpar">€0</div><div class="sz-delta" id="szDeltaSpar"></div></div>
       <div class="kpi"><div class="kpi-label">Sparquote</div><div class="kpi-value" id="szQuote">0%</div><div class="sz-delta" id="szDeltaQuote"></div></div>
@@ -3744,7 +3791,7 @@ function szEditorHtml(sz) {
       const mark = l.quelle === 'fix' ? '📌 ' : (l.quelle === 'spar' ? '🏦 ' : '');
       html += `<div style="display: flex; align-items: center; gap: 0.5rem; padding: 6px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px;">
         <span style="flex: 1; min-width: 0; font-size: 13px; color: #374151; overflow-wrap: anywhere;">${mark}${esc(l.name)}</span>
-        <input type="number" step="0.01" value="${l.betrag === 0 ? '' : l.betrag}" placeholder="0" oninput="szEditLine('${l.id}', this.value)" style="width: 96px; padding: 6px 8px; font-size: 14px; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box; text-align: right;">
+        <input type="number" step="0.01" value="${l.betrag === 0 ? '' : l.betrag}" placeholder="0" oninput="if (!this.validity.badInput) szEditLine('${l.id}', this.value)" onfocus="this.dataset.alt = this.value" onchange="szBetragPruefen(this, '${l.id}')" style="width: 96px; padding: 6px 8px; font-size: 14px; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box; text-align: right;">
         <button onclick="szDeleteLine('${l.id}')" style="padding: 4px 8px; font-size: 11px; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 4px; cursor: pointer;" title="Zeile entfernen">🗑️</button>
       </div>`;
     });
@@ -3778,6 +3825,13 @@ function szUpdateKpis() {
     const key = el.getAttribute('data-szcat');   // getAttribute liefert den entschluesselten Namen
     el.textContent = szFmt(sz.lines.filter(l => szKatKey(l) === key).reduce((a, l) => a + (parseFloat(l.betrag) || 0), 0));
   });
+}
+// v5.2.0.2: Keine lesbare Zahl: zurück auf den Betrag vor dem Tippen (beim Tippen wird schon laufend gespeichert)
+function szBetragPruefen(feld, zeile) {
+  if (!feld.validity.badInput) return;
+  const alt = parseFloat(feld.dataset.alt) || 0;
+  betragZurueck(feld, alt);
+  if (zeile) szEditLine(zeile, alt); else szEditIncome(alt);
 }
 function szEditIncome(v) {
   const sz = szFind(szOpenId); if (!sz) return;
@@ -3895,6 +3949,7 @@ function saveSzLine() {
   const katId = document.getElementById('szLineKat').value;
   if (!name) { alert('Name ist erforderlich!'); return; }
   if (!katId) { alert('Bitte eine Kategorie wählen. Kategorien legst du im Budgetplaner an.'); return; }
+  if (document.getElementById('szLineAmount').validity.badInput) { betragZurueck(document.getElementById('szLineAmount'), 0); return; }
   sz.lines.push({ id: generateId(), katId, name, betrag: parseFloat(document.getElementById('szLineAmount').value) || 0, quelle: 'neu' });
   closeSzLine(); saveAllData(); renderSzenarien();
 }
@@ -4533,7 +4588,7 @@ function renderInputs() {
         const subcat = posten.name;
         const value = planBetrag(currentYear, currentMonth, posten.id) || '';
         const inputId = 'posten_' + posten.id;
-        subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange()"></div>`;
+        subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange(this)"></div>`;
       });
 
     // ✨ v3.8.0: Add dynamic Fixkosten items from same category
@@ -4915,6 +4970,7 @@ function cloudProfileCount(d) { return d && d.users && typeof d.users === 'objec
 function cloudToast(text, isError) {
   const msg = document.createElement('div');
   msg.style.cssText = 'position: fixed; top: 70px; left: 50%; transform: translateX(-50%); max-width: 90vw; background: ' + (isError ? '#DC2626' : '#10B981') + '; color: white; padding: 0.75rem 1.25rem; border-radius: 6px; z-index: 100002; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.2);';
+  if (isError) msg.className = 'toast-fehler';   // v5.2.0.2: auch im dunklen Modus rot
   msg.textContent = text;
   document.body.appendChild(msg);
   setTimeout(() => msg.remove(), 4000);
@@ -5035,10 +5091,9 @@ async function cloudUploadCore(expectedUpdatedAt) {
   await cloudRefreshIfNeeded();
   const s = cloudLoadSession(), uid = cloudUserId();
   if (!s || !uid) return { error: 'Du bist nicht angemeldet. Bitte neu anmelden.' };
-  clearTimeout(saveTimeout);
-  try { writeAllDataNow(); } catch (e) { console.warn('cloudUploadCore:', e); }   // v4.28.0: Gerät und Cloud halten exakt denselben Stand (Vergleich über localHash)
+  const snapshot = writeAllDataNow();   // v4.28.0: Gerät und Cloud halten exakt denselben Stand (Vergleich über localHash)
+  if (snapshot === null) return { error: 'Dieses Gerät kann gerade nicht speichern. Bitte exportiere deine Daten.' };   // v5.2.0.2: sonst überschreibt nach dem Neustart der alte Stand die Cloud
   const counterBefore = cloudChangeCounter;
-  const snapshot = JSON.stringify(allData);
   const payload = { app: BACKUP_APP_NAME, appVersion: BACKUP_APP_VERSION, dataFormat: DATA_FORMAT, uploadedAt: new Date().toISOString(), data: JSON.parse(snapshot) };
   const extra = { 'Prefer': 'return=representation' };
   let res;
@@ -5091,7 +5146,7 @@ async function cloudDownloadStart() {
 }
 // auto = true (v4.28.0): ohne Rückfrage; nur mit gelungener Sicherheitskopie, danach zurück zur selben Stelle
 function cloudDownloadExecute(cloudData, updatedAt, auto) {
-  const previousSerialized = JSON.stringify(allData || {});
+  const previousSerialized = aktuellerStand();
   try {
     if (auto) {
       // Eigener Platz, damit die Kopie vom bewussten Laden (z. B. nach einem Konflikt) erhalten bleibt
@@ -5179,9 +5234,10 @@ async function cloudAutoUploadRun() {
     if (!g.ok || !Array.isArray(g.data)) { cloudState = 'error'; cloudLastError = cloudSyncErr(g); return; }
     const row = g.data[0] || null;
     if (cloudBlockIfTooNew(row)) return;
-    if (row && row.updated_at !== meta.updated_at) { if (!(await cloudAdoptIfSame())) cloudEnterConflict(row.updated_at); return; }
+    const stand = cloudLoadMeta() || meta;   // v5.2.0.2: Ein zweites Fenster kann inzwischen gesichert haben
+    if (row && row.updated_at !== stand.updated_at) { if (!(await cloudAdoptIfSame())) cloudEnterConflict(row.updated_at); return; }
     const r = await cloudUploadCore(row ? row.updated_at : null);
-    if (r.conflict) { cloudEnterConflict(null); }
+    if (r.conflict) { if ((cloudLoadMeta() || stand).updated_at === stand.updated_at && !(await cloudAdoptIfSame())) cloudEnterConflict(null); }
     else if (r.error) { cloudState = 'error'; cloudLastError = r.error; }
     else { cloudState = 'idle'; cloudLastError = ''; }
   } finally {
@@ -5355,6 +5411,65 @@ function cloudInitSync() {
   });
   window.addEventListener('focus', () => cloudCheckRemote(false));   // v4.28.0: am Mac zurück ins Fenster
   window.addEventListener('online', () => { if (cloudDirty) cloudScheduleAutoUpload(); cloudCheckRemote(true); });
+}
+
+// ===== v5.2.0.2: APP IN ZWEI FENSTERN =====
+// Jedes Fenster hält die Daten im Speicher und schreibt sie als Ganzes. Deshalb:
+// - Speichert ein anderes Fenster, übernimmt dieses den neuen Stand, sobald hier keine Eingabe und kein Fenster mehr offen ist.
+// - Wird vorher hier gespeichert, werden beide Stände zusammengeführt (Vergleich mit dem gemeinsamen Ausgangsstand basisText).
+let fremdTimer = null;
+window.addEventListener('storage', e => { if (e.key === STORAGE_KEY || e.key === null) fremdenStandPruefen(); });
+window.addEventListener('focus', () => fremdenStandPruefen());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fremdenStandPruefen(); });
+
+// Je Feld gilt, wer es geändert hat. Haben beide dasselbe Feld geändert, gilt dieses Fenster. Listen mit IDs werden je Eintrag verglichen.
+function staendeZusammenfuehren(basis, eigen, fremd) {
+  const gleich = (a, b) => cloudCanonical(a) === cloudCanonical(b);
+  if (gleich(eigen, basis)) return fremd;
+  if (gleich(fremd, basis)) return eigen;
+  const istObjekt = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const istListe = v => Array.isArray(v) && v.every(x => istObjekt(x) && x.id !== undefined) && new Set(v.map(x => x.id)).size === v.length;
+  if (istObjekt(eigen) && istObjekt(fremd)) {
+    const alt = istObjekt(basis) ? basis : {}, neu = {};
+    new Set(Object.keys(fremd).concat(Object.keys(eigen))).forEach(k => {
+      const wert = staendeZusammenfuehren(alt[k], eigen[k], fremd[k]);
+      if (wert !== undefined) neu[k] = wert;
+    });
+    return neu;
+  }
+  if (istListe(eigen) && istListe(fremd)) {
+    const nachId = l => new Map(l.map(x => [x.id, x])), b = nachId(istListe(basis) ? basis : []), e = nachId(eigen), f = nachId(fremd);
+    return [...new Set([...f.keys(), ...e.keys()])].map(id => staendeZusammenfuehren(b.get(id), e.get(id), f.get(id))).filter(x => x !== undefined);
+  }
+  return eigen;
+}
+function mitAnderemFenster(eigen, gespeichert) {
+  let fremd;
+  try { fremd = zuAktuellemFormat(JSON.parse(gespeichert)); } catch (e) { return eigen; }   // unlesbar: nichts zu retten
+  return JSON.stringify(staendeZusammenfuehren(JSON.parse(basisText || '{}'), JSON.parse(eigen), fremd));
+}
+function fremdenStandPruefen() {
+  clearTimeout(fremdTimer);
+  const text = localStorage.getItem(STORAGE_KEY);
+  if (text === null || text === basisText) return;
+  if (savePending || cloudUserBusy()) { fremdTimer = setTimeout(fremdenStandPruefen, 1000); return; }
+  let neu;
+  try { neu = zuAktuellemFormat(JSON.parse(text)); } catch (e) { console.warn('Stand des anderen Fensters:', e); return; }
+  if (!neu || !neu.users) return;
+  allData = neu;
+  basisText = text;
+  jahreGesehen = {};   // sonst kämen dort entfernte Jahre zurück
+  inputCache = {};
+  const angemeldet = !!currentUser, willkommen = document.getElementById('welcomeTab').classList.contains('active');
+  if (angemeldet && !allData.users[currentUser]) currentUser = null;
+  if (angemeldet && currentUser) {
+    const inhalt = document.querySelector('.content'), hoehe = inhalt ? inhalt.scrollTop : 0, tab = lastActiveTab;
+    renderUserUI(); renderInputs(); renderFixkosten(); renderSparkonten(); updateSummary();
+    if (tab > 2) { lastActiveTab = -1; switchTab(tab); }
+    if (inhalt) inhalt.scrollTop = hoehe;
+  } else if (angemeldet || willkommen) { lastActiveTab = -1; showWelcomeScreen(); }
+  cloudRenderSyncStatus();
+  if (angemeldet && document.visibilityState === 'visible') showSuccessMessage('🔄 Änderungen aus einem anderen Fenster übernommen');
 }
 
 // ===== v5.0.1: BUCHUNGEN (Beschreibung in DATENAUFBAU.md, Tabelle in supabase/buchungen.sql) =====
@@ -7129,11 +7244,7 @@ function saveSparkontenFromModal() {
   
   // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
   renderSparkonten();
-  // Nur renderInputs() wenn Tab 0 aktiv ist (nicht im Tab 2!)
-  const activeTab = document.querySelector('.tab-content.active');
-  if (activeTab && activeTab.id === 'tab0') {
-    renderInputs();  // Update input tab with new sparkonten items
-  }
+  renderInputs();   // v5.2.0.2: immer, sonst fehlt das Sparkonto in der Budgetplanung
   updateSummary();
   
   // Success Message anzeigen
@@ -7815,6 +7926,7 @@ function saveMonth() {
   if (Object.keys(inputCache).length === 0) buildInputCache();
   const posten = planMonatAnlegen(currentYear, currentMonth).posten;
   Object.keys(inputCache).forEach(id => {
+    if (inputCache[id].element.validity.badInput) return;   // v5.2.0.2: nicht lesbar, der alte Betrag bleibt
     const betrag = parseFloat(inputCache[id].element.value) || 0;
     if (betrag) posten[id] = betrag; else delete posten[id];
   });
@@ -7856,8 +7968,17 @@ function copyFromPreviousMonth() {
   performBudgetCopy();
 }
 
+// v5.2.0.2: Keine lesbare Zahl getippt: alten Betrag wieder zeigen, Feld kurz rot markieren
+function betragZurueck(feld, alt) {
+  feld.value = alt || '';
+  feld.classList.add('betrag-falsch');
+  setTimeout(() => feld.classList.remove('betrag-falsch'), 5000);
+  cloudToast('Das war kein Betrag. ' + (alt ? 'Es bleibt bei €' + formatNum(alt) + '. ' : '') + 'Bitte so eingeben: 47,80', true);
+}
+
 // v4.21.0: Jede Aenderung eines Betrags wird sofort uebernommen (synchron, damit ein Monatswechsel nichts verliert)
-function onBudgetInputChange() {
+function onBudgetInputChange(feld) {
+  if (feld && feld.validity.badInput) { betragZurueck(feld, planBetrag(currentYear, currentMonth, feld.id.slice('posten_'.length))); return; }
   saveMonth();
   debouncedUpdateSummary();
   updateEmptyMonthHint();
@@ -7946,10 +8067,9 @@ function performBudgetCopy() {
   const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
   const posten = postenUebernahme(sourceYear, sourceMonth, currentYear, currentMonth);
-  const [qJ, qM] = copyIncome ? [sourceYear, sourceMonth] : [currentYear, currentMonth];   // v4.22.0
-  const einkommen = gehaltAbweichend(qJ, qM) ? monatsEinnahme(qJ, qM) : null;
   planMonatAnlegen(currentYear, currentMonth).posten = posten;
-  setMonatsEinnahme(currentYear, currentMonth, einkommen);
+  // v5.2.0.2: Nutzt der Quellmonat nur den Standard, gibt es nichts zu kopieren und ein eigenes Gehalt im Zielmonat bleibt
+  if (copyIncome && gehaltAbweichend(sourceYear, sourceMonth)) setMonatsEinnahme(currentYear, currentMonth, monatsEinnahme(sourceYear, sourceMonth));
 
   saveAllData();
   inputsDirty = true;
@@ -7959,7 +8079,7 @@ function performBudgetCopy() {
 
 function showDeleteWarning() {
   const monthKey = MONTHS[currentMonth];
-  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?` + (Object.keys(planMonat(currentYear, currentMonth).einnahmen || {}).length ? ' Auch die Einnahmen, die du für diesen Monat eingetragen hast, werden gelöscht.' : '');
+  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?`;
   document.getElementById('deleteMonthModal').classList.add('active');
 }
 
@@ -7973,8 +8093,9 @@ function confirmDeleteMonth() {
 }
 
 function deleteMonth() {
-  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!)
-  delete (allData.users[currentUser].plan || {})[ymStr(currentYear, currentMonth)];
+  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!). v5.2.0.2: Einnahmen des Monats bleiben stehen
+  const plan = allData.users[currentUser].plan || {}, key = ymStr(currentYear, currentMonth);
+  if (plan[key] && plan[key].einnahmen) plan[key].posten = {}; else delete plan[key];
   // WICHTIG: Fixkosten bleiben UNVERÄNDERT!
   // Fixkosten sind separate Struktur und werden nicht gelöscht
   saveAllData();
@@ -8107,6 +8228,7 @@ function executeDeleteAllFixkosten(year, scope) {
   deleteAllInYear('fixkosten', year, scope);
   saveAllData();
   renderFixkosten();
+  renderInputs(); updateSummary();   // v5.2.0.2
   showSuccessMessage("✅ Alle Fixkosten von " + year + (scope === 'from' ? " und folgenden Jahren" : "") + " gelöscht!");
 }
 
@@ -8114,6 +8236,7 @@ function executeDeleteAllSparkonten(year, scope) {
   deleteAllInYear('sparkonten', year, scope);
   saveAllData();
   renderSparkonten();
+  renderInputs(); updateSummary();   // v5.2.0.2
   showSuccessMessage("✅ Alle Sparkonten von " + year + (scope === 'from' ? " und folgenden Jahren" : "") + " gelöscht!");
 }
 
@@ -8148,7 +8271,7 @@ function exportDataJSON() {
       appVersion: BACKUP_APP_VERSION,
       dataFormat: DATA_FORMAT,   // v4.30.0
       exportedAt: now.toISOString(),
-      data: allData,
+      data: JSON.parse(aktuellerStand()),
       buchungen: buchungenExport()   // v5.0.1
     };
 
@@ -8226,7 +8349,7 @@ function importDataJSON(inputEl) {
       'Achtung: Die aktuellen Daten auf diesem Gerät (' + currentCount + ' Benutzer) werden ersetzt.\n' + buchungenHinweis +
       'Tipp: Exportiere vorher, wenn du sie noch brauchst.',
       'Ersetzen', true, () => {
-      const previousSerialized = JSON.stringify(allData || {}), vorherBuchungen = localStorage.getItem(BUCHUNGEN_KEY);
+      const previousSerialized = aktuellerStand(), vorherBuchungen = localStorage.getItem(BUCHUNGEN_KEY);
       try {
         // Sicherheitskopie der bisherigen Daten (Notfall-Rückweg über die Browser-Konsole)
         try {
@@ -8461,9 +8584,12 @@ async function installAppUpdate(target) {
     return;
   }
   try {
-    clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern direkt ausführen
-    if (allData && allData.users && Object.keys(allData.users).length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+    // ausstehendes Speichern direkt ausführen. v5.2.0.2: Klappt das nicht, nicht neu laden, sonst wären die letzten Änderungen weg
+    if (allData && allData.users && Object.keys(allData.users).length > 0 && writeAllDataNow() === null) {
+      appInstallBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Installieren'; }
+      setAppUpdateStatus('⚠️ Update angehalten: Deine letzten Änderungen sind nicht gespeichert. Bitte zuerst exportieren.');
+      return;
     }
     sessionStorage.setItem('gp_update_expected', installed); // Marker für die Prüfung nach dem Neuladen
   } catch (e) {
@@ -8524,9 +8650,26 @@ initCloud();
         </p>
       </div>
 
-      <!-- v5.2.0.1: BUGFIX - FIXKOSTEN UND SPARKONTEN ÜBER MEHRERE JAHRE -->
+      <!-- v5.2.0.2: BUGFIX - NICHTS GEHT MEHR STILL VERLOREN -->
       <div class="settings-card" style="background: #fee2e2; border-color: #fecaca; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.1 - Bugfix: Fixkosten und Sparkonten über mehrere Jahre (aktuell)</p>
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.2 - Bugfix: Nichts geht mehr still verloren (aktuell)</p>
+        <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
+          <strong>Zwei Fenster:</strong> Ist die App im selben Browser zweimal offen, überschreiben sich die Fenster nicht mehr. Das andere Fenster übernimmt die Änderung von selbst. Ändern beide denselben Betrag, gilt der zuletzt gespeicherte.<br>
+          <strong>Vertippt:</strong> Kann die App eine Eingabe nicht als Zahl lesen, bleibt der alte Betrag stehen und das Feld wird kurz rot. Bisher wurde daraus 0. Das gilt auch im Schnellrechner.<br>
+          <strong>Monat leeren:</strong> Die Einnahmen des Monats bleiben stehen.<br>
+          <strong>Kategorie löschen:</strong> Die Rückfrage nennt jetzt auch, wie viele Beträge aus der Budgetplanung verloren gehen und aus welchen Jahren.<br>
+          <strong>Speichern klappt nicht:</strong> Kann das Gerät nicht speichern, erscheint oben ein roter Hinweis mit einem Knopf zum Exportieren. Die App versucht es alle paar Sekunden erneut.<br>
+          <strong>Budgetplanung aktuell:</strong> Nach dem Speichern eines Sparkontos und nach "Alle löschen" stimmen Karten und Kennzahlen sofort.<br>
+          <strong>Monat kopieren mit Gehalt:</strong> Gilt im Quellmonat der Standard, bleibt ein abweichendes Gehalt im Zielmonat stehen.<br>
+          <strong>Dunkler Modus:</strong> Fehlermeldungen sind jetzt rot statt grün.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> Die App am Mac in zwei Fenstern öffnen und abwechselnd einen Betrag ändern. In einem Probemonat "12-5" eintippen. Danach einen Monat mit abweichendem Gehalt leeren.
+        </p>
+      </div>
+
+      <!-- v5.2.0.1: BUGFIX - FIXKOSTEN UND SPARKONTEN ÜBER MEHRERE JAHRE -->
+      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca;">
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.1 - Bugfix: Fixkosten und Sparkonten über mehrere Jahre</p>
         <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
           <strong>Einträge fehlen nicht mehr im neuen Jahr:</strong> Hast du einen laufenden Eintrag mit "Nur 2027" geändert oder gelöscht, fehlte er in später angelegten Jahren. Jetzt gilt dort wieder sein eigentlicher Wert.<br>
           <strong>Spätere Erhöhungen bleiben:</strong> Eine Änderung "Ab 2026" oder "Alle Jahre" überträgt nur noch, was du geändert hast. Ein neuer Name setzt den höheren Betrag ab 2027 nicht mehr zurück. Änderst du den Betrag "Ab 2026", bleibt ein späterer, schon anderer Betrag stehen.<br>

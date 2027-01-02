@@ -116,8 +116,8 @@ const ok = t => console.log('ok  ' + t);
       // Jahr nur mit Dividenden gilt als eigenes Jahr und nennt sie vor dem Entfernen
       await p.evaluate(() => { setMonatsEinnahme(2029, 4, 15, 'dividenden'); saveAllData(); }); assert.ok((await p.evaluate(() => jahreListe())).includes(2029)); assert.match(await p.evaluate(() => jahrInhaltText(2029)), /1 Einnahme/);
       await p.evaluate(() => jahrEntfernen(2029)); d = await gespeichert(p); assert.equal(d.users[1].plan['2029-05'], undefined);
-      // Monat leeren warnt vor den Einnahmen
-      await monat(p, 2027, 11); await p.evaluate(() => showDeleteWarning()); assert.match(await p.textContent('#deleteMonthMessage'), /Auch die Einnahmen/); await monat(p, 2027, 5); await p.evaluate(() => showDeleteWarning()); assert.doesNotMatch(await p.textContent('#deleteMonthMessage'), /Einnahmen/);
+      // Monat leeren lässt die Einnahmen stehen (seit v5.2.0.2)
+      await monat(p, 2027, 11); await p.evaluate(() => { showDeleteWarning(); confirmDeleteMonth(); }); assert.deepEqual((await gespeichert(p)).users[1].plan['2027-12'], { posten: {}, einnahmen: { dividenden: 7, gehalt: 4100 } });
       ok('Monat kopieren, neues Jahr, Jahr entfernen, Monat leeren und Schnellrechner');
     },
     async abgleich() {

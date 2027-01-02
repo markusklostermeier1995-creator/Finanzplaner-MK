@@ -174,9 +174,12 @@ async function installAppUpdate(target) {
     return;
   }
   try {
-    clearTimeout(saveTimeout); // ausstehendes Debounce-Speichern direkt ausführen
-    if (allData && allData.users && Object.keys(allData.users).length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+    // ausstehendes Speichern direkt ausführen. v5.2.0.2: Klappt das nicht, nicht neu laden, sonst wären die letzten Änderungen weg
+    if (allData && allData.users && Object.keys(allData.users).length > 0 && writeAllDataNow() === null) {
+      appInstallBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Installieren'; }
+      setAppUpdateStatus('⚠️ Update angehalten: Deine letzten Änderungen sind nicht gespeichert. Bitte zuerst exportieren.');
+      return;
     }
     sessionStorage.setItem('gp_update_expected', installed); // Marker für die Prüfung nach dem Neuladen
   } catch (e) {

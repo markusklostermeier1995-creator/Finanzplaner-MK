@@ -63,12 +63,46 @@ function initDOMCache() {
 // 2️⃣ DEBOUNCE für saveAllData - speichert nur alle 500ms
 let saveTimeout;
 let savePending = false;   // v4.21.0: wartet ein Speichern auf den Timer?
+// v5.2.0.2: Der gespeicherte Stand, auf dem die Daten in diesem Fenster beruhen. Steht im Speicher etwas anderes, hat ein zweites Fenster gespeichert.
+let basisText = localStorage.getItem(STORAGE_KEY);
+let speicherFehler = false;
+// Liefert den gespeicherten Text. null = nicht gespeichert: dann steht ein Banner da und es wird alle 5 Sekunden neu versucht.
 function writeAllDataNow() {
-  savePending = false;
+  clearTimeout(saveTimeout);
   jahreFesthalten();   // v5.1.0
-  const dataString = JSON.stringify(allData);
-  localStorage.setItem(STORAGE_KEY, dataString);
-  try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(dataString); } catch (e) { console.warn('cloudOnLocalSaved:', e); }
+  const eigen = JSON.stringify(allData);
+  let text = eigen;
+  try {
+    const gespeichert = localStorage.getItem(STORAGE_KEY);
+    if (gespeichert !== null && gespeichert !== basisText && gespeichert !== eigen) text = mitAnderemFenster(eigen, gespeichert);
+    localStorage.setItem(STORAGE_KEY, text);
+    if (localStorage.getItem(STORAGE_KEY) !== text) throw new Error('Der Browser hat die Daten nicht übernommen.');
+  } catch (e) {
+    console.warn('Speichern:', e);
+    savePending = true;
+    saveTimeout = setTimeout(writeAllDataNow, 5000);
+    speicherMeldung(true);
+    return null;
+  }
+  savePending = false;
+  basisText = eigen;
+  speicherMeldung(false);
+  if (text !== eigen) fremdenStandPruefen();   // die Änderungen des anderen Fensters auch hier zeigen
+  try { if (typeof cloudOnLocalSaved === 'function') cloudOnLocalSaved(text); } catch (e) { console.warn('cloudOnLocalSaved:', e); }
+  return text;
+}
+function speicherMeldung(fehler) {
+  if (fehler === speicherFehler) return;
+  speicherFehler = fehler;
+  document.getElementById('speicherBanner').style.display = fehler ? 'flex' : 'none';
+  document.getElementById('autosaveText').textContent = fehler ? '⚠️ Änderungen sind nicht gespeichert' : '✓ Änderungen werden automatisch gespeichert';
+  if (fehler) cloudToast('Nicht gespeichert! Bitte jetzt exportieren und die App offen lassen.', true);
+  else showSuccessMessage('✅ Speichern klappt wieder, alles ist gesichert');
+}
+// Der neueste Stand als Text, auch wenn das Speichern gerade nicht klappt oder dieses Fenster noch einen älteren zeigt
+function aktuellerStand() {
+  flushPendingSave();
+  return (!savePending && localStorage.getItem(STORAGE_KEY)) || JSON.stringify(allData || {});
 }
 function debouncedSaveAllData() {
   clearTimeout(saveTimeout);

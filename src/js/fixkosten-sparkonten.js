@@ -529,11 +529,7 @@ function saveSparkontenFromModal() {
   
   // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
   renderSparkonten();
-  // Nur renderInputs() wenn Tab 0 aktiv ist (nicht im Tab 2!)
-  const activeTab = document.querySelector('.tab-content.active');
-  if (activeTab && activeTab.id === 'tab0') {
-    renderInputs();  // Update input tab with new sparkonten items
-  }
+  renderInputs();   // v5.2.0.2: immer, sonst fehlt das Sparkonto in der Budgetplanung
   updateSummary();
   
   // Success Message anzeigen
