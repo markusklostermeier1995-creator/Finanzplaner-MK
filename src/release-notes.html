@@ -7,9 +7,22 @@
         </p>
       </div>
 
+      <!-- v5.2.0.1: BUGFIX - FIXKOSTEN UND SPARKONTEN ÜBER MEHRERE JAHRE -->
+      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.1 - Bugfix: Fixkosten und Sparkonten über mehrere Jahre (aktuell)</p>
+        <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
+          <strong>Einträge fehlen nicht mehr im neuen Jahr:</strong> Hast du einen laufenden Eintrag mit "Nur 2027" geändert oder gelöscht, fehlte er in später angelegten Jahren. Jetzt gilt dort wieder sein eigentlicher Wert.<br>
+          <strong>Spätere Erhöhungen bleiben:</strong> Eine Änderung "Ab 2026" oder "Alle Jahre" überträgt nur noch, was du geändert hast. Ein neuer Name setzt den höheren Betrag ab 2027 nicht mehr zurück. Änderst du den Betrag "Ab 2026", bleibt ein späterer, schon anderer Betrag stehen.<br>
+          <strong>Enddatum gilt auch für Folgejahre:</strong> Ein beendeter Vertrag zählt im nächsten Jahr nicht wieder mit, auch wenn "Nur 2027" gewählt ist. Verlängerst du ihn, steht er auch in schon angelegten Folgejahren wieder.<br>
+          <strong>Nicht rückwirkend:</strong> Die App ändert beim Update nichts an deinen Daten. Was in einem schon angelegten Jahr fehlt oder zurückgesetzt wurde, musst du dort einmal selbst berichtigen.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Eine ältere App liest die Daten weiter richtig.<br>
+          <strong>Was testen:</strong> Fixkosten und Sparkonten deiner Jahre vergleichen. Danach einen laufenden Eintrag mit "Nur" diesem Jahr ändern, ein Probejahr anlegen, den Eintrag dort prüfen und beides wieder zurücknehmen.
+        </p>
+      </div>
+
       <!-- v5.2.0: FEATURE - EINNAHMEN AUFTEILEN -->
-      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.0 - Feature: Einnahmen aufteilen (aktuell)</p>
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.0 - Feature: Einnahmen aufteilen</p>
         <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
           <strong>Drei Arten von Einnahmen:</strong> Gehalt, Kapitalerträge (Zinsen und Dividenden) und Andere Erträge. Tippe in der Budgetplanung auf die Kachel "Einnahmen", bisher "Einkommen". Je Monat gibt es einen Betrag pro Posten, die Kachel zeigt die Summe.<br>
           <strong>Dein bisheriges Einkommen:</strong> Es steht jetzt unter Gehalt. Der Standard fürs Jahr gilt weiter wie bisher, alle Summen bleiben gleich.<br>

@@ -15,6 +15,7 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
   sparkonten: { "2026": [ ... wie fixkosten ... ] },
   jahre?: { "2028": true, "2029": false },
   serienEnde?: { "<id>": Jahr },
+  reihen?: { fixkosten?: { "2027": { "<id>": { ...Eintrag } } }, sparkonten?: { ... } },
   szenarien?: [{ id, name, income, basis, lines: [{ id, katId | kat, name, betrag, quelle }] }],
   altbestand?: { "2026-01": { "Gelöschte Kategorie": { "Posten": 12.5 } } }
 } } }
@@ -44,6 +45,13 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Beim Start und beim Ansehen wird `jahre` nie geschrieben, sonst sähe der Abgleich auf jedem Gerät eigene Änderungen.
 - Anlegen ist ohne Zeitstempel und Zufall: Zwei Geräte, die dasselbe Jahr gleich anlegen, haben danach denselben Stand. Einzelne Einträge erhalten die Kennung `<alte Kennung>-<Jahr>`.
 - Entfernen trägt geerbte Werte (Reihen, Standard-Einkommen) vorher in den späteren Jahren ein. Ein Jahr mit Buchungen lässt sich nicht entfernen.
+
+## Reihen "ab Jahr" in Fixkosten und Sparkonten (seit v5.2.0.1 vollständig)
+- Ein neues Jahr übernimmt den letzten Wert der Reihe aus den früheren Jahren (`serienVorlage()`). Einzeln angepasste Einträge (`ov`) zählen dabei nicht.
+- `reihen[Art][Jahr][id]` hält den Wert der Reihe fest, wenn er durch eine Änderung oder ein Löschen "Nur dieses Jahr" sonst nirgends mehr stünde. Steht im Jahr ein nicht angepasster Eintrag, gilt der. Ältere Apps übergehen das Feld, deshalb kein Pflicht-Update.
+- Übertragen werden nur geänderte Felder, Betrag und Art (Monat/Jahr) zusammen. Weicht ein späteres Jahr im Feld schon ab, endet die Übertragung dort.
+- `bis` gilt immer auch für die Folgejahre, auch für angepasste. Ein früheres Ende im Folgejahr bleibt.
+- Stände bis v5.2.0, denen der Wert fehlt: Neue Jahre übernehmen ersatzweise den angepassten Eintrag. Geschrieben wird dafür nichts.
 
 ## Umstellung von Aufbau 1
 - `zuAktuellemFormat()` nimmt jeden älteren Stand an (Gerät, Cloud, Import).

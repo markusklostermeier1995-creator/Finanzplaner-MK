@@ -165,6 +165,7 @@ function confirmDeleteKategorie() {
   Object.keys(user.sparkonten || {}).forEach(year => {
     user.sparkonten[year] = (user.sparkonten[year] || []).filter(i => i.katId !== kat.id);
   });
+  ['fixkosten', 'sparkonten'].forEach(kind => reihenJahre(kind).forEach(year => Object.values(reihenMerk(kind, year)).filter(i => i.katId === kat.id).forEach(i => reihenMerkLoeschen(kind, year, i.id))));   // v5.2.0.1
 
   kat.posten.forEach(p => deletePostenAmounts(user, p, () => true));
   (user.szenarien || []).forEach(sz => sz.lines.forEach(l => { if (l.katId === kat.id) { l.kat = kat.name; delete l.katId; } }));   // Szenarien behalten die Zeile
