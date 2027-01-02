@@ -171,8 +171,8 @@ const zahlen = jahre => {
       await ev(() => flushPendingSave()); await p.reload(); await g.an(); assert.deepEqual(await g.jahre(), [2024, 2025, 2026, 2027]);
       await g.anlegen(2028, ''); assert.equal(await ev(() => Object.keys(allData.users[1].plan).filter(k => k.startsWith('2028')).length), 0); await g.entfernen(2028);
       await ev(() => buchungAnlegen({ profil: '1', datum: '2026-04-02', betrag: 5, art: 'ausgabe', ziel: { art: 'posten', id: 'k2-0' } })); await ev(() => jahrEntfernenFragen(2026)); assert.ok(!await p.isVisible('#cloudConfirmModal')); assert.ok((await g.jahre()).includes(2026));
-      for (const y of [2024, 2025, 2027]) await g.entfernen(y); await ev(() => openJahrePop()); assert.deepEqual([await g.jahre(), await p.locator('.jahr-weg').count()], [[2026], 0]);
-      ok('Entfernen: nur nach Rückfrage, auch nach Neustart weg, neu anlegbar, geschützt mit Buchungen, das letzte Jahr bleibt');
+      for (const y of [2024, 2025, 2027]) await g.entfernen(y); await ev(() => openJahrePop()); assert.deepEqual([await g.jahre(), await p.locator('.jahr-weg').count()], [[2026], 1]);
+      ok('Entfernen: nur nach Rückfrage, auch nach Neustart weg, neu anlegbar, geschützt mit Buchungen, das letzte Jahr hat seit 5.2.3 auch einen Papierkorb');
     },
     // Zwei Geräte und ohne Internet
     async geraete() {

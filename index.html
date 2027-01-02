@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.2 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.3 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -1758,7 +1758,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.2</div>
+        <div class="version">v5.2.3</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -6618,13 +6618,22 @@ function jahrInhaltText(y) {
 function jahreListeZeigen() {
   const jahre = jahreListe();
   document.getElementById('jahreListe').innerHTML = jahre.reverse().map(y => '<div class="jahr-zeile' + (y === currentYear ? ' offen' : '') + '"><button type="button" class="jahr-auf" onclick="closeJahrePop(); jahrOeffnen(' + y + ')"><strong>' + y + '</strong>' + jahrInhaltText(y) + (y === currentYear ? ' · geöffnet' : '') + '</button>'
-    + (jahre.length > 1 ? '<button type="button" class="jahr-weg" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
+    + (jahre.length > 1 || y !== jahrHeute() || jahrHatInhalt(y) ? '<button type="button" class="jahr-weg" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
 }
+// v5.2.3: Auch das letzte Jahr lässt sich entfernen. Ganz ohne Jahr geht es nicht, deshalb beginnt danach das laufende Kalenderjahr leer, wie bei einem neuen Benutzer.
 function jahrEntfernenFragen(y) {
   const n = jahrBuchungen(y);
   if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
+  const heute = jahrHeute(), letztes = jahreListe().length < 2;
+  const weg = () => { if (!jahreListe().includes(y)) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage(letztes ? '✅ Neu begonnen, ' + currentYear + ' ist leer' : '✅ ' + y + ' entfernt'); };
+  if (letztes) {
+    const inhalt = jahrInhaltText(y);
+    openCloudConfirm('Letztes Jahr entfernen und neu anfangen?', y + ' ist dein letztes Jahr' + (jahrHatInhalt(y) && inhalt !== 'noch leer' ? ' (' + inhalt + ')' : '') + '. Gelöscht werden alle Beträge, Einnahmen und Notizen, das Standard-Gehalt und alle Fixkosten und Sparkonten. Das lässt sich nicht zurücknehmen.\n\nDanach beginnst du mit einem leeren Jahr ' + heute + '. Kategorien, Posten, eigene Einnahmen-Namen und der Schnellrechner bleiben.\n\nTipp: Exportiere vorher, wenn du die Zahlen noch brauchst.',
+      'Alles aus ' + y + ' löschen', true, weg);
+    return;
+  }
   openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und die Einnahmen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
-    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
+    y + ' entfernen', true, weg);
 }
 // Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen
 function jahrEntfernen(y) {
@@ -6645,6 +6654,8 @@ function jahrEntfernen(y) {
     const danach = letztes ? reihenStand(kind, letztes + 1) : {};
     reihen[kind].filter(it => cloudCanonical(danach[it.id]) !== cloudCanonical(it)).forEach(it => reiheMerken(kind, letztes, it));
   });
+  // v5.2.3: War es das letzte Jahr, bleibt nichts, was ein neues Jahr erben könnte (auch nicht das Gehalt aus alten Ständen)
+  if (jahre.length < 2) { u.fixkosten = {}; u.sparkonten = {}; u.einnahmenStandard = {}; delete u.reihen; delete u.income; }
   u.jahre = Object.assign({}, u.jahre, { [y]: false });
   jahreGesehen[currentUser].delete(y);
 }
@@ -9038,9 +9049,21 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.2.3: UI - AUCH DAS LETZTE JAHR ENTFERNEN -->
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.2.3 - UI: Auch das letzte Jahr entfernen (aktuell)</p>
+        <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
+          <strong>Neu anfangen:</strong> In "Deine Jahre" hat jetzt auch das letzte Jahr einen Papierkorb. Danach beginnst du mit einem leeren laufenden Jahr.<br>
+          <strong>Was gelöscht wird:</strong> Alle Beträge, Einnahmen und Notizen, das Standard-Gehalt und alle Fixkosten und Sparkonten. Eine Rückfrage nennt das vorher.<br>
+          <strong>Was bleibt:</strong> Kategorien, Posten, eigene Einnahmen-Namen und der Schnellrechner. Ein Jahr mit Buchungen lässt sich weiter nicht entfernen.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> Die Rückfrage öffnen, lesen und abbrechen. Zum echten Ausprobieren die Testseite nehmen, nicht deine eigenen Daten.
+        </p>
+      </div>
+
       <!-- v5.2.2: FEATURE - EINNAHMEN SELBST ANPASSEN, NOTIZ AM MONAT -->
-      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.2 - Feature: Einnahmen selbst anpassen und Notiz am Monat (aktuell)</p>
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.2 - Feature: Einnahmen selbst anpassen und Notiz am Monat</p>
         <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
           <strong>Ändern, wo du es siehst:</strong> Tippe auf die Kachel "Einnahmen" und dort auf einen Namen mit ✎. Du kannst umbenennen, in eine andere Kategorie verschieben und die Reihenfolge ändern.<br>
           <strong>Eigene Einnahmen:</strong> "+ Einnahme hinzufügen" legt zum Beispiel "Sonderzahlung" an. Eine eigene Kategorie entsteht gleich dort mit.<br>

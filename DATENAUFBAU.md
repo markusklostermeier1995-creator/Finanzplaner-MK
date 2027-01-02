@@ -65,6 +65,7 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Beim Start und beim Ansehen wird `jahre` nie geschrieben, sonst sähe der Abgleich auf jedem Gerät eigene Änderungen.
 - Anlegen ist ohne Zeitstempel und Zufall: Zwei Geräte, die dasselbe Jahr gleich anlegen, haben danach denselben Stand. Einzelne Einträge erhalten die Kennung `<alte Kennung>-<Jahr>`.
 - Entfernen trägt geerbte Werte (Reihen, Standard-Einkommen) vorher in den späteren Jahren ein. Ein Jahr mit Buchungen lässt sich nicht entfernen.
+- Wird das letzte Jahr entfernt (seit v5.2.3), fallen auch alle Reihen, Standards und das alte `income` weg. Danach gilt das laufende Kalenderjahr leer als angelegt, wie bei einem neuen Benutzer. Ein Stand ganz ohne Jahr kommt nicht vor.
 
 ## Reihen "ab Jahr" in Fixkosten und Sparkonten (seit v5.2.0.1 vollständig)
 - Ein neues Jahr übernimmt den letzten Wert der Reihe aus den früheren Jahren (`serienVorlage()`). Einzeln angepasste Einträge (`ov`) zählen dabei nicht.

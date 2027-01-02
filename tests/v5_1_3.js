@@ -44,11 +44,11 @@ const neu = bauen(), alt = execFileSync('git', ['show', '0e739578:index.html'], 
         await oeffneJahr(p, 2024); assert.deepEqual([await offen(p), await felder(p)], [[false, false, false], [2024, '2024', '2024', '2024', '2024']]); assert.equal(await p.evaluate(() => lastActiveTab), tab);
         await wahl.click(); await oeffneJahr(p, 2027);
       }
-      // Alle bis auf eins: das letzte hat keinen Papierkorb
+      // Alle bis auf eins: seit 5.2.3 hat auch das letzte einen Papierkorb (siehe v5_2_3.js)
       await p.click('#tab2 .jahr-wahl'); for (const y of [2027, 2025, 2024]) { await p.click(`#jahrePop [aria-label="${y} entfernen"]`); await p.click('#cloudConfirmOk'); }
-      assert.deepEqual([await liste(p), await p.locator('.jahr-weg').count()], [[2026], 0]); assert.notEqual(await daten(p), vorher);
+      assert.deepEqual([await liste(p), await p.locator('.jahr-weg').count()], [[2026], 1]); assert.notEqual(await daten(p), vorher);
     }));
-    console.log('ok  Deine Jahre in allen drei Ansichten (320, 390, 1280 Pixel, hell und dunkel): öffnen, anlegen, entfernen nur nach Rückfrage, letztes Jahr geschützt');
+    console.log('ok  Deine Jahre in allen drei Ansichten (320, 390, 1280 Pixel, hell und dunkel): öffnen, anlegen, entfernen nur nach Rückfrage');
     const [a, b] = await Promise.all([oeffnen('/alt', 390, 'light'), oeffnen('/neu', 390, 'light')]);
     await a.evaluate(() => goSection('settings')); await b.click('#tab0 .jahr-wahl');
     for (const p of [a, b]) for (const y of [2025, 2027]) { await p.click(`[aria-label="${y} entfernen"]`); await p.click('#cloudConfirmOk'); }
