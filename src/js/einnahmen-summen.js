@@ -91,22 +91,29 @@ function getSparkontenTotal() {
 // v5.2.0: Einnahmen-Fenster. Ein Feld je Posten, gespeichert wird beim Verlassen des Felds wie in der Budgetplanung.
 const einnahmeFeldId = id => id === EINNAHME_GEHALT ? 'monthlyIncome' : 'einnahme_' + id;
 const einnahmeFeldWert = id => monatsEinnahme(currentYear, currentMonth, id) || (id === EINNAHME_GEHALT && gehaltAbweichend(currentYear, currentMonth) ? 0 : '');
+const einNameKnopf = (art, x) => '<button type="button" class="posten-name" data-ein-' + art + '="' + esc(x.id) + '">' + esc(x.name) + '</button>';
 function renderEinnahmen() {
+  const versteckt = [];
   document.getElementById('einnahmenListe').innerHTML = einnahmenKategorien().map(kat => {
-    const einzeln = kat.posten.length === 1 && kat.posten[0].name === kat.name;   // "Gehalt > Gehalt" nicht doppelt zeigen
-    return (einzeln ? '' : '<div class="ein-kat"><span>' + esc(kat.name) + '</span><span data-ein-kat="' + esc(kat.id) + '"></span></div>')
-      + kat.posten.map(p => '<div class="ein-zeile' + (einzeln ? ' ein-haupt' : '') + '"><label for="' + esc(einnahmeFeldId(p.id)) + '">' + esc(p.name) + '</label><input type="number" inputmode="decimal" step="0.01" min="0" class="schritt-input" id="' + esc(einnahmeFeldId(p.id)) + '" data-ein="' + esc(p.id) + '" value="' + einnahmeFeldWert(p.id) + '" placeholder="0,00" onchange="einnahmeGeaendert(this)"></div>'
+    const einzeln = einAllein(kat), da = kat.posten.filter(p => einSichtbar(p) || (versteckt.push(p), false));   // v5.2.2: Namen sind antippbar
+    if (!da.length) return '';
+    return (einzeln ? '' : '<div class="ein-kat">' + einNameKnopf('kategorie', kat) + '<span data-ein-kat="' + esc(kat.id) + '"></span></div>')
+      + da.map(p => '<div class="ein-zeile' + (einzeln ? ' ein-haupt' : '') + '">' + einNameKnopf('posten', p) + '<input type="number" inputmode="decimal" step="0.01" min="0" class="schritt-input" aria-label="' + esc(p.name) + '" id="' + esc(einnahmeFeldId(p.id)) + '" data-ein="' + esc(p.id) + '" value="' + einnahmeFeldWert(p.id) + '" placeholder="0,00" onchange="einnahmeGeaendert(this)"></div>'
         + (p.id === EINNAHME_GEHALT ? '<div class="ein-hinweis"><span id="gehaltHinweis"></span><button type="button" class="link-subtle" id="gehaltStandardKnopf" onclick="resetToStandardIncome()">Standard nutzen</button></div>' : '')).join('');
   }).join('');
+  document.getElementById('einZusatz').innerHTML = einZusatzHtml(versteckt);
+  einNotizZeigen();
   updateEinnahmenSummen();
 }
 function updateEinnahmenSummen() {
   const gehalt = document.getElementById('monthlyIncome');
   if (!gehalt) return;
   const abweichend = gehaltAbweichend(currentYear, currentMonth), standard = getMonthlyStandard();
-  einnahmenKategorien().forEach(kat => {
-    const el = document.querySelector('[data-ein-kat="' + kat.id + '"]');
-    if (el) el.textContent = '€' + formatNum(kat.posten.reduce((s, p) => s + monatsEinnahme(currentYear, currentMonth, p.id), 0));
+  const felder = [...document.querySelectorAll('#einnahmenListe [data-ein-kat]')];
+  if (felder.length) einnahmenKategorien().forEach(kat => {
+    const el = felder.find(f => f.dataset.einKat === kat.id);
+    // v5.2.2: Steht das Gehalt in einer Kategorie mit anderen Posten, zählt dort auch der Standard mit
+    if (el) el.textContent = '€' + formatNum(kat.posten.reduce((s, p) => s + (p.id === EINNAHME_GEHALT && !abweichend ? standard : monatsEinnahme(currentYear, currentMonth, p.id)), 0));
   });
   gehalt.placeholder = standard ? formatNum(standard) : '0,00';
   document.getElementById('gehaltHinweis').textContent = abweichend ? 'Abweichend nur in diesem Monat.' : standard ? 'Leer = Standard gilt.' : 'Noch kein Standard festgelegt.';

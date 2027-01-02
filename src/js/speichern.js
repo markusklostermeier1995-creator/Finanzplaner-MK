@@ -123,6 +123,7 @@ document.addEventListener('change', () => { offenesFeld = null; }, true);
 function offenesFeldUebernehmen() {
   const feld = offenesFeld;
   offenesFeld = null;
+  if (feld && feld.id === 'einNotiz' && feld === document.activeElement && currentUser) { einNotizGeaendert(feld); return; }   // v5.2.2
   if (!feld || feld !== document.activeElement || !currentUser || feld.type !== 'number' || feld.validity.badInput) return;
   const betrag = feld.value === '' ? null : parseFloat(feld.value);
   if (feld.id.startsWith('posten_')) saveMonth();

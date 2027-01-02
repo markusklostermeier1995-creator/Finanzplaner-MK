@@ -12,7 +12,7 @@ function jahrHatInhalt(y) {
   const u = allData.users[currentUser];
   return MONTHS.some((_, m) => {
     const md = (u.plan || {})[ymStr(y, m)];
-    return !!md && (Object.values(md.posten || {}).some(Boolean) || Object.values(md.einnahmen || {}).some(Boolean));
+    return !!md && (Object.values(md.posten || {}).some(Boolean) || Object.values(md.einnahmen || {}).some(Boolean) || !!md.notiz);
   }) || Object.values((u.einnahmenStandard || {})[y] || {}).some(Boolean)
     || serieJahrEigen('fixkosten', y) || serieJahrEigen('sparkonten', y) || jahrBuchungen(y) > 0;
 }
@@ -211,6 +211,8 @@ function jahrInhaltText(y) {
   const einnahmen = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).einnahmen || {}).length, 0);   // v5.2.0
   if (betraege) teile.push(betraege + (betraege === 1 ? ' Betrag' : ' Beträge'));
   if (einnahmen) teile.push(einnahmen + (einnahmen === 1 ? ' Einnahme' : ' Einnahmen'));
+  const notizen = MONTHS.filter((_, m) => planMonat(y, m).notiz).length;   // v5.2.2
+  if (notizen) teile.push(notizen + (notizen === 1 ? ' Notiz' : ' Notizen'));
   if (eintraege) teile.push(eintraege + ' Fixkosten/Sparkonten');
   return teile.join(', ') || 'noch leer';
 }

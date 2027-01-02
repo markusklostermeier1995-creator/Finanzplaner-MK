@@ -196,8 +196,20 @@ function planBetrag(y, m, postenId) { return planMonat(y, m).posten[postenId] ||
 // Bis v5.1.5 steht in den Daten nur eine flache Liste mit "Gehalt". Sie wird nicht umgeschrieben (sonst sähe der Abgleich auf jedem Gerät
 // eigene Änderungen), es gilt dann die Startaufteilung.
 function einnahmenKategorien() {
-  const liste = allData.users[currentUser].einnahmen;
-  return Array.isArray(liste) && liste.some(k => k && Array.isArray(k.posten)) ? liste.filter(k => k && Array.isArray(k.posten)) : EINNAHMEN_START;
+  const u = allData.users[currentUser], liste = u.einnahmen, da = new Set();
+  // v5.2.2: Jeder Posten nur einmal, auch wenn zwei Fenster ihn gleichzeitig verschoben und umbenannt haben
+  const kats = (Array.isArray(liste) && liste.some(k => k && Array.isArray(k.posten)) ? liste.filter(k => k && Array.isArray(k.posten)) : EINNAHMEN_START)
+    .map(k => Object.assign({}, k, { posten: k.posten.filter(p => p && !da.has(p.id) && da.add(p.id)) }));
+  // Das Gehalt gibt es immer. Beträge ohne Posten (hier gelöscht, in einem anderen Fenster noch eingetragen) bleiben sichtbar.
+  if (!da.has(EINNAHME_GEHALT)) kats.unshift(JSON.parse(JSON.stringify(EINNAHMEN_START[0])));
+  const ohne = new Set();
+  Object.values(u.plan || {}).forEach(md => Object.keys((md && md.einnahmen) || {}).forEach(id => { if (id !== EINNAHME_GEHALT && !da.has(id) && md.einnahmen[id]) ohne.add(id); }));
+  if (ohne.size) {
+    const start = EINNAHMEN_START.reduce((l, k) => l.concat(k.posten), []), rest = [...ohne].sort().map(id => ({ id, name: (start.find(p => p.id === id) || { name: 'Einnahme ohne Namen' }).name }));
+    const kat = kats.find(k => k.id === 'ohne');
+    if (kat) kat.posten = kat.posten.concat(rest); else kats.push({ id: 'ohne', name: 'Ohne Kategorie', posten: rest });
+  }
+  return kats;
 }
 // Steht im Monat ein eigenes Gehalt? Auch 0 zählt (Monat ohne Gehalt), ohne Eintrag gilt der Standard.
 function gehaltAbweichend(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] !== undefined; }
