@@ -219,13 +219,22 @@ function jahrInhaltText(y) {
 function jahreListeZeigen() {
   const jahre = jahreListe();
   document.getElementById('jahreListe').innerHTML = jahre.reverse().map(y => '<div class="jahr-zeile' + (y === currentYear ? ' offen' : '') + '"><button type="button" class="jahr-auf" onclick="closeJahrePop(); jahrOeffnen(' + y + ')"><strong>' + y + '</strong>' + jahrInhaltText(y) + (y === currentYear ? ' · geöffnet' : '') + '</button>'
-    + (jahre.length > 1 ? '<button type="button" class="jahr-weg" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
+    + (jahre.length > 1 || y !== jahrHeute() || jahrHatInhalt(y) ? '<button type="button" class="jahr-weg" onclick="jahrEntfernenFragen(' + y + ')" aria-label="' + y + ' entfernen" title="' + y + ' entfernen">🗑️</button>' : '') + '</div>').join('');
 }
+// v5.2.3: Auch das letzte Jahr lässt sich entfernen. Ganz ohne Jahr geht es nicht, deshalb beginnt danach das laufende Kalenderjahr leer, wie bei einem neuen Benutzer.
 function jahrEntfernenFragen(y) {
   const n = jahrBuchungen(y);
   if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
+  const heute = jahrHeute(), letztes = jahreListe().length < 2;
+  const weg = () => { if (!jahreListe().includes(y)) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage(letztes ? '✅ Neu begonnen, ' + currentYear + ' ist leer' : '✅ ' + y + ' entfernt'); };
+  if (letztes) {
+    const inhalt = jahrInhaltText(y);
+    openCloudConfirm('Letztes Jahr entfernen und neu anfangen?', y + ' ist dein letztes Jahr' + (jahrHatInhalt(y) && inhalt !== 'noch leer' ? ' (' + inhalt + ')' : '') + '. Gelöscht werden alle Beträge, Einnahmen und Notizen, das Standard-Gehalt und alle Fixkosten und Sparkonten. Das lässt sich nicht zurücknehmen.\n\nDanach beginnst du mit einem leeren Jahr ' + heute + '. Kategorien, Posten, eigene Einnahmen-Namen und der Schnellrechner bleiben.\n\nTipp: Exportiere vorher, wenn du die Zahlen noch brauchst.',
+      'Alles löschen', true, weg);
+    return;
+  }
   openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und die Einnahmen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
-    y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
+    y + ' entfernen', true, weg);
 }
 // Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen
 function jahrEntfernen(y) {
@@ -246,6 +255,8 @@ function jahrEntfernen(y) {
     const danach = letztes ? reihenStand(kind, letztes + 1) : {};
     reihen[kind].filter(it => cloudCanonical(danach[it.id]) !== cloudCanonical(it)).forEach(it => reiheMerken(kind, letztes, it));
   });
+  // v5.2.3: War es das letzte Jahr, bleibt nichts, was ein neues Jahr erben könnte (auch nicht das Gehalt aus alten Ständen)
+  if (jahre.length < 2) { u.fixkosten = {}; u.sparkonten = {}; u.einnahmenStandard = {}; delete u.reihen; delete u.income; }
   u.jahre = Object.assign({}, u.jahre, { [y]: false });
   jahreGesehen[currentUser].delete(y);
 }
