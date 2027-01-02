@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.1.1 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -1727,7 +1727,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.1</div>
+        <div class="version">v5.2.1.1</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2596,6 +2596,9 @@ function formatNum(value) {
   if (!zahlenFormat) zahlenFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return zahlenFormat.format(+value);
 }
+// v5.2.1.1: Betrag mit Euro auf den Cent genau, Minus vor dem Zeichen und nie "-€0,00"
+function aufCent(v) { return parseFloat((+v).toFixed(2)) || 0; }
+function euro(v) { const r = aufCent(v); return (r < 0 ? '-€' : '€') + formatNum(Math.abs(r)); }
 
 // ============================================================
 // v4.6.0: NEUE DYNAMISCHE KATEGORIEN-DATENSTRUKTUR
@@ -2884,6 +2887,17 @@ function setStandardEinnahme(y, betrag) {
   u.einnahmenStandard[y] = Object.assign({}, u.einnahmenStandard[y], { [EINNAHME_GEHALT]: betrag });
 }
 // Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie
+// v5.2.1.1: Betrag eines Eintrags im Monat, je Eintrag auf Cent gerundet. Überall dieselbe Rechnung, damit Karten und Kennzahlen zusammenpassen
+function serieMonatsbetrag(item) { const b = parseFloat(item.betrag) || 0; return aufCent(item.type === 'jahresausgabe' ? b / 12 : b); }
+// Nach Kategorie gruppiert, über die ID: gleiche Namen bleiben getrennt. Gelöschte Kategorien (geloescht) nach ihrem alten Namen
+function serienGruppen(items, titel) {
+  const gruppen = {};
+  items.forEach(item => {
+    const da = !!katById(item.katId), name = serieKatName(item), key = da ? 'kat:' + item.katId : 'alt:' + name;
+    (gruppen[key] = gruppen[key] || { key, katId: da ? item.katId : null, name: titel ? titel(name, da) : name, geloescht: !da, items: [] }).items.push(item);
+  });
+  return Object.values(gruppen).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+}
 function serieKatName(item) { const kat = katById(item.katId); return kat ? kat.name : (item.category || ''); }
 
 // ========================================
@@ -3003,8 +3017,30 @@ function flushPendingSave() {
   clearTimeout(saveTimeout);
   try { writeAllDataNow(); } catch (e) { console.warn('flushPendingSave:', e); }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave(); });
-window.addEventListener('pagehide', flushPendingSave);
+// v5.2.1.1: Ein getippter Betrag zählt auch, wenn das Feld beim Schließen noch offen ist. Ohne Meldung und ohne das Feld umzuschreiben,
+// damit man nach einem kurzen Wechsel in eine andere App weitertippen kann. Nicht lesbare Eingaben werden übergangen.
+let offenesFeld = null;
+document.addEventListener('input', e => { offenesFeld = e.target; }, true);
+document.addEventListener('change', () => { offenesFeld = null; }, true);
+function offenesFeldUebernehmen() {
+  const feld = offenesFeld;
+  offenesFeld = null;
+  if (!feld || feld !== document.activeElement || !currentUser || feld.type !== 'number' || feld.validity.badInput) return;
+  const betrag = feld.value === '' ? null : parseFloat(feld.value);
+  if (feld.id.startsWith('posten_')) saveMonth();
+  else if (betrag < 0) return;
+  else if (feld.dataset.ein) setMonatsEinnahme(currentYear, currentMonth, betrag, feld.dataset.ein);
+  else if (feld.id === 'standardGehaltInput') setStandardEinnahme(currentYear, betrag);
+  else return;
+  saveAllData();
+  updateSummary();
+}
+function beimVerlassen() {
+  try { offenesFeldUebernehmen(); } catch (e) { console.warn('offenesFeldUebernehmen:', e); }
+  flushPendingSave();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') beimVerlassen(); });
+window.addEventListener('pagehide', beimVerlassen);
 
 // saveAllData → leitet immer durch debouncedSaveAllData (v4.7.4: Doppel-Definition entfernt)
 function saveAllData() {
@@ -3071,7 +3107,7 @@ function precomputeFixkostenChartData() {
       if (item.type === 'jahresausgabe') {
         if (!jahresdaten[item.name]) jahresdaten[item.name] = 0;
         jahresdaten[item.name] += betrag;
-        gesamtdaten[item.name] += betrag / 12;
+        gesamtdaten[item.name] += serieMonatsbetrag(item);
       } else {
         if (!monatsdaten[item.name]) monatsdaten[item.name] = 0;
         monatsdaten[item.name] += betrag;
@@ -3126,7 +3162,7 @@ function precomputeSparkontenChartData() {
       if (item.type === 'jahresausgabe') {
         if (!jahresdaten[item.name]) jahresdaten[item.name] = 0;
         jahresdaten[item.name] += betrag;
-        gesamtdaten[item.name] += betrag / 12;
+        gesamtdaten[item.name] += serieMonatsbetrag(item);
       } else {
         if (!monatsdaten[item.name]) monatsdaten[item.name] = 0;
         monatsdaten[item.name] += betrag;
@@ -3266,7 +3302,8 @@ function renderKategorienTab() {
   }).join('');
 }
 
-function postenKey(n) { return String(n).replace(/[^a-zA-Z0-9]/g, '').toLowerCase(); }
+// v5.2.1.1: Umlaute zählen mit, Namen nur aus Symbolen werden als Ganzes verglichen
+function postenKey(n) { return String(n).replace(/[^\p{L}\p{N}]/gu, '').toLowerCase() || String(n).trim(); }
 
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
@@ -3805,8 +3842,7 @@ function szList() {
 }
 function szFind(id) { return szList().find(x => x.id === id) || null; }
 function szFmt(v) {
-  const r = Math.round(v);
-  return (r < 0 ? '-€' : '€') + Math.abs(r).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return euro(v);   // v5.2.1.1: genaue Cent statt ganzer Euro
 }
 function szMonthLabel(b) { return b ? MONTHS[b.m] + ' ' + b.y : ''; }
 
@@ -3822,8 +3858,7 @@ function szBasisFromMonth(y, m) {
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
-        const b = parseFloat(it.betrag) || 0;
-        const mon = it.type === 'jahresausgabe' ? parseFloat((b / 12).toFixed(2)) : b;
+        const mon = serieMonatsbetrag(it);
         lines.push(Object.assign({ id: generateId(), name: it.name, betrag: mon, quelle: pair[1] }, katById(it.katId) ? { katId: it.katId } : { kat: it.category || '' }));
       });
     });
@@ -3940,11 +3975,11 @@ function szUpdateKpis() {
   const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
   set('szAus', szFmt(t.aus)); set('szSpar', szFmt(t.spar)); set('szQuote', t.quote + '%'); set('szSaldo', szFmt(t.saldo));
   const sd = document.getElementById('szSaldo');
-  if (sd) sd.className = 'kpi-value ' + (t.saldo >= 0 ? 'sz-pos' : 'sz-neg');
+  if (sd) sd.className = 'kpi-value ' + (aufCent(t.saldo) >= 0 ? 'sz-pos' : 'sz-neg');
   const dl = (cur, base, unit) => {
-    const d = Math.round(cur - base);
+    const d = aufCent(cur - base);
     if (!d) return 'wie Ist';
-    return (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('de-DE') + unit + ' ggü. Ist';
+    return (d > 0 ? '+' : '−') + (unit === ' €' ? formatNum(Math.abs(d)) : Math.abs(d)) + unit + ' ggü. Ist';
   };
   set('szDeltaIncome', ist ? dl(t.income, ist.income, ' €') : '');
   set('szDeltaAus', ist ? dl(t.aus, ist.aus, ' €') : '');
@@ -4192,8 +4227,8 @@ function renderUserMenuGrid() {
              onclick="switchToUser('${id}')"
              onmouseover="this.style.background='#dcfce7';"
              onmouseout="this.style.background='#f0fdf4';">
-          <div style="font-size: 20px; margin-bottom: 0.25rem;">${u.avatar || '?'}</div>
-          <div style="font-weight: 600; color: #065f46; margin-bottom: 0.1rem;">${u.name || 'Unbekannt'}</div>
+          <div style="font-size: 20px; margin-bottom: 0.25rem;">${esc(u.avatar || '?')}</div>
+          <div style="font-weight: 600; color: #065f46; margin-bottom: 0.1rem;">${esc(u.name || 'Unbekannt')}</div>
           <div style="font-size: 11px; color: #059669;">✅ Anmelden</div>
         </button>
       `).join('');
@@ -4213,8 +4248,8 @@ function renderUserMenuGrid() {
            onclick="switchToUser('${id}')"
            onmouseover="this.style.background='#efefef'; this.style.borderColor='#3B82F6';"
            onmouseout="this.style.background='#f9f9f9'; this.style.borderColor='#ddd';">
-        <div style="font-size: 20px; margin-bottom: 0.25rem;">${u.avatar || '?'}</div>
-        <div style="font-weight: 600; color: #333; margin-bottom: 0.1rem;">${u.name || 'Unbekannt'}</div>
+        <div style="font-size: 20px; margin-bottom: 0.25rem;">${esc(u.avatar || '?')}</div>
+        <div style="font-weight: 600; color: #333; margin-bottom: 0.1rem;">${esc(u.name || 'Unbekannt')}</div>
       </button>
     `).join('');
     
@@ -4470,9 +4505,9 @@ function showWelcomeScreen() {
         onmouseout="this.style.background='#f0fdf4'">
         <div style="width: 44px; height: 44px; border-radius: 50%; background: #10B981;
           color: white; display: flex; align-items: center; justify-content: center;
-          font-size: 18px; font-weight: 700; flex-shrink: 0;">${u.avatar || '?'}</div>
+          font-size: 18px; font-weight: 700; flex-shrink: 0;">${esc(u.avatar || '?')}</div>
         <div style="flex: 1;">
-          <div style="font-size: 15px; font-weight: 600; color: #065f46;">${u.name || 'Unbekannt'}</div>
+          <div style="font-size: 15px; font-weight: 600; color: #065f46;">${esc(u.name || 'Unbekannt')}</div>
         </div>
         <div style="font-size: 13px; color: #10B981; font-weight: 600;">Anmelden →</div>
       </button>
@@ -4728,7 +4763,7 @@ function renderInputs() {
     const categoryFixkosten = fixkosten.filter(item => item.katId === kat.id);
     categoryFixkosten.forEach(fkItem => {
       // Calculate monthly amount
-      const monthlyAmount = parseFloat((fkItem.type === 'jahresausgabe' ? (fkItem.betrag / 12) : fkItem.betrag).toFixed(2));
+      const monthlyAmount = serieMonatsbetrag(fkItem);
       const value = monthlyAmount; // v4.16.1: immer der Betrag aus dem Tab, nicht ueberschreibbar
       const inputId = 'fix_' + fkItem.id;
       
@@ -4746,7 +4781,7 @@ function renderInputs() {
     const categorySparkonten = sparkonten.filter(item => item.katId === kat.id);
     categorySparkonten.forEach(skItem => {
       // Calculate monthly amount
-      const monthlyAmount = parseFloat((skItem.type === 'jahresausgabe' ? (skItem.betrag / 12) : skItem.betrag).toFixed(2));
+      const monthlyAmount = serieMonatsbetrag(skItem);
       const value = monthlyAmount; // v4.16.1: immer der Betrag aus dem Tab, nicht ueberschreibbar
       const inputId = 'spar_' + skItem.id;
       
@@ -4765,7 +4800,7 @@ function renderInputs() {
     const postenCount = activePosten(kat).length + categoryFixkosten.length + categorySparkonten.length;
     html += `<div class="category-section kat-card" data-kat="${katIdx}" onclick="openKatModal(${katIdx})" role="button" tabindex="0">
       <div class="kat-card-main">
-        <div class="kat-card-name">${catName}</div>
+        <div class="kat-card-name">${esc(catName)}</div>
         <div class="kat-card-meta">${postenCount} Posten</div>
       </div>
       <div class="kat-card-right"><span class="kat-card-total" id="katTotal_${katIdx}">€0,00</span><span class="kat-card-chev">›</span></div>
@@ -4821,7 +4856,7 @@ function renderInputs() {
 // v4.9.0: KATEGORIE CARD → MODAL
 // ============================================================
 function formatKatEuro(value) {
-  return '€' + formatNum(value);
+  return euro(value);
 }
 
 // Summe aller Eingabefelder einer Kategorie (egal ob Grid in der Card oder im Modal liegt)
@@ -6721,7 +6756,7 @@ function getFixkostenTotal() {
   
   for (let i = 0; i < fixkosten.length; i++) {
     const item = fixkosten[i];
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieMonatsbetrag(item);   // v5.2.1.1: Jahresausgaben je Eintrag als Zwölftel
     const sparKat = isSparKategorie(item.katId);
     
     if (item.type === 'jahresausgabe') {
@@ -6733,8 +6768,8 @@ function getFixkostenTotal() {
     }
   }
   
-  const jahresmonatlich = Math.round((jahresausgaben / 12) * 100) / 100;
-  const jahresmonatlichSpar = Math.round((jahresausgabenSpar / 12) * 100) / 100;
+  const jahresmonatlich = aufCent(jahresausgaben);
+  const jahresmonatlichSpar = aufCent(jahresausgabenSpar);
   const total = jahresmonatlich + monatsausgaben;
   const totalSpar = jahresmonatlichSpar + monatsausgabenSpar;
   const totalGesamt = total + totalSpar;
@@ -6754,7 +6789,7 @@ function getSparkontenTotal() {
   
   for (let i = 0; i < sparkonten.length; i++) {
     const item = sparkonten[i];
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieMonatsbetrag(item);   // v5.2.1.1: Jahresausgaben je Eintrag als Zwölftel
     const sparKat = isSparKategorie(item.katId);
     
     if (item.type === 'jahresausgabe') {
@@ -6766,13 +6801,13 @@ function getSparkontenTotal() {
     }
   }
   
-  const jahresmonatlich = Math.round((jahresausgaben / 12) * 100) / 100;
-  const jahresmonatlichSpar = Math.round((jahresausgabenSpar / 12) * 100) / 100;
+  const jahresmonatlich = aufCent(jahresausgaben);
+  const jahresmonatlichSpar = aufCent(jahresausgabenSpar);
   const total = jahresmonatlich + monatsausgaben;           // → nur Ausgaben-Tag (für KPI)
   const totalSpar = jahresmonatlichSpar + monatsausgabenSpar; // → nur Sparen-Tag (für KPI)
   
   // v4.6.9.1: totalAll für Anzeige (unabhängig vom Tag)
-  const jahresmonatlichAll = Math.round(((jahresausgaben + jahresausgabenSpar) / 12) * 100) / 100;
+  const jahresmonatlichAll = aufCent(jahresausgaben + jahresausgabenSpar);
   const monatsausgabenAll = monatsausgaben + monatsausgabenSpar;
   const totalAll = jahresmonatlichAll + monatsausgabenAll;
   
@@ -6846,6 +6881,9 @@ function updateYearSettingDisplay() {
 // ============================================================
 // v4.4.0: NEW INTEGRATED STANDARD GEHALT FUNCTIONS
 // ============================================================
+// v5.2.1.1: Kennung der aufklappbaren Kategorie über ihre ID (Namen aus Symbolen ergaben alle dieselbe)
+function gruppenId(art, gruppe, nr) { return 'accordion-' + art + '-' + (gruppe.katId ? esc(gruppe.katId) : 'alt' + nr); }
+
 
 
 function renderFixkosten() {
@@ -6863,22 +6901,12 @@ function renderFixkosten() {
     const fixkosten = serienList('fixkosten');
     
     // Gruppiere Fixkosten nach Kategorie
-    const groupedByCategory = {};
-    fixkosten.forEach((item, idx) => {
-      let category = serieKatName(item);
-      // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
-      if (!category) {
-        category = '⚠️ Keine Kategorie';
-      } else if (!katById(item.katId)) {
-        category = `⚠️ Kategorie "${category}" gelöscht`;
-      }
-      if (!groupedByCategory[category]) groupedByCategory[category] = [];
-      groupedByCategory[category].push({ ...item, idx });
-    });
+    // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
+    const gruppen = serienGruppen(fixkosten.map((item, idx) => ({ ...item, idx })), (name, da) => da ? name : name ? `⚠️ Kategorie "${name}" gelöscht` : '⚠️ Keine Kategorie');
     
     const totalItems = fixkosten.length;
     const totalMonthly = fixkosten.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
     // Überprüfe ob die Section collapsiert sein sollte (aus localStorage)
@@ -6903,21 +6931,18 @@ function renderFixkosten() {
   
   htmlParts.push('<button onclick="addFixkosten()" class="btn-success" style="padding: 8px 12px; font-size: 12px; margin-bottom: 1rem; width: 100%;">+ Neue Fixkosten</button>');
   
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
-  sortedCategories.forEach(category => {
-    const items = groupedByCategory[category];
+  gruppen.forEach((gruppe, nr) => {
+    const category = gruppe.name, items = gruppe.items;
     const total = items.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+    const categoryId = gruppenId('fix', gruppe, nr);
     
     htmlParts.push(`<div class="accordion-header" onclick="toggleAccordion('${categoryId}')">
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 1rem;">
         <div>
-          <div style="font-size: 13px; font-weight: 600;">${category}</div>
+          <div style="font-size: 13px; font-weight: 600;">${esc(category)}</div>
           <div style="font-size: 11px; color: #999; font-weight: normal;">${items.length} Einträge • €${total.toFixed(2)}/Monat</div>
         </div>
         <div class="accordion-toggle">▼</div>
@@ -6927,18 +6952,18 @@ function renderFixkosten() {
     htmlParts.push(`<div id="${categoryId}" class="accordion-content">`);
     
     items.forEach(item => {
-      const monthlyAmount = item.type === 'jahresausgabe' ? (item.betrag / 12).toFixed(2) : item.betrag.toFixed(2);
+      const monthlyAmount = serieMonatsbetrag(item).toFixed(2);
       const standardBadge = item.isStandard ? '<span style="display: inline-block; background: #3B82F6; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 0.5rem;">📌 STANDARD</span>' : '';
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: ${item.isStandard ? '#eff6ff' : '#f9fafb'}; border: 1px solid ${item.isStandard ? '#bfdbfe' : '#e5e7eb'}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openFixkostenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
-          <div style="font-size: 13px; font-weight: 600; color: #333;">${item.name}${standardBadge}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${standardBadge}</div>
           <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #3B82F6;">€${monthlyAmount}</div>
           <div style="font-size: 11px; color: #999;">pro Monat</div>
         </div>
-        <button onclick="openDeleteConfirm(event, ${item.idx}, '${item.name.replace(/'/g, "\\'")}'); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
+        <button onclick="openDeleteConfirm(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
     });
     
@@ -7014,22 +7039,12 @@ function renderSparkonten() {
     const sparkonten = serienList('sparkonten');
     
     // Gruppiere Sparkonten nach Kategorie
-    const groupedByCategory = {};
-    sparkonten.forEach((item, idx) => {
-      let category = serieKatName(item);
-      // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
-      if (!category) {
-        category = '⚠️ Keine Kategorie';
-      } else if (!katById(item.katId)) {
-        category = `⚠️ Kategorie "${category}" gelöscht`;
-      }
-      if (!groupedByCategory[category]) groupedByCategory[category] = [];
-      groupedByCategory[category].push({ ...item, idx });
-    });
+    // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
+    const gruppen = serienGruppen(sparkonten.map((item, idx) => ({ ...item, idx })), (name, da) => da ? name : name ? `⚠️ Kategorie "${name}" gelöscht` : '⚠️ Keine Kategorie');
     
     const totalItems = sparkonten.length;
     const totalMonthly = sparkonten.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
     // Überprüfe ob die Section collapsiert sein sollte (aus localStorage)
@@ -7054,24 +7069,21 @@ function renderSparkonten() {
   
   htmlParts.push('<button onclick="addSparkonten()" class="btn-success" style="padding: 8px 12px; font-size: 12px; margin-bottom: 1rem; width: 100%;">+ Neuer Sparkonten</button>');
   
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
-  sortedCategories.forEach(category => {
-    const items = groupedByCategory[category];
+  gruppen.forEach((gruppe, nr) => {
+    const category = gruppe.name, items = gruppe.items;
     const total = items.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-    const isWarning = category.startsWith('⚠️');
+    const categoryId = gruppenId('spar', gruppe, nr);
+    const isWarning = gruppe.geloescht;
     
     // v4.7.2.3: Warning-Kategorie bekommt direkten "Alle löschen"-Button
     if (isWarning) {
       const idxList = items.map(i => i.idx).join(',');
       htmlParts.push(`<div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
         <div>
-          <div style="font-size: 13px; font-weight: 600; color: #92400e;">${category}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #92400e;">${esc(category)}</div>
           <div style="font-size: 11px; color: #b45309;">${items.length} Einträge • €${total.toFixed(2)}/Monat — Kategorie nicht mehr vorhanden</div>
         </div>
         <button onclick="deleteOrphanedSparkonten([${idxList}])" class="btn-danger" style="padding: 6px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">🗑️ Alle löschen</button>
@@ -7082,7 +7094,7 @@ function renderSparkonten() {
     htmlParts.push(`<div class="accordion-header" onclick="toggleAccordion('${categoryId}')">
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 1rem;">
         <div>
-          <div style="font-size: 13px; font-weight: 600;">${category}</div>
+          <div style="font-size: 13px; font-weight: 600;">${esc(category)}</div>
           <div style="font-size: 11px; color: #999; font-weight: normal;">${items.length} Einträge • €${total.toFixed(2)}/Monat</div>
         </div>
         <div class="accordion-toggle">▼</div>
@@ -7092,18 +7104,18 @@ function renderSparkonten() {
     htmlParts.push(`<div id="${categoryId}" class="accordion-content">`);
     
     items.forEach(item => {
-      const monthlyAmount = item.type === 'jahresausgabe' ? (item.betrag / 12).toFixed(2) : item.betrag.toFixed(2);
+      const monthlyAmount = serieMonatsbetrag(item).toFixed(2);
       const sparenBadge = '<span style="display: inline-block; background: #16a34a; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 0.5rem;">🏦 SPAREN</span>';
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: #f0fdf4; border: 1px solid #86efac; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openSparkontenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
-          <div style="font-size: 13px; font-weight: 600; color: #333;">${item.name}${sparenBadge}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${sparenBadge}</div>
           <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #16a34a;">€${monthlyAmount}</div>
           <div style="font-size: 11px; color: #999;">pro Monat</div>
         </div>
-        <button onclick="openDeleteConfirmSparkonten(event, ${item.idx}, '${item.name.replace(/'/g, "\\'")}'); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
+        <button onclick="openDeleteConfirmSparkonten(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
     });
     
@@ -7312,7 +7324,7 @@ function saveFixkostenFromModal() {
   
   // Accordion wieder öffnen für die gespeicherte Kategorie
   setTimeout(() => {
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+    const categoryId = gruppenId('fix', { katId });
     const content = document.getElementById(categoryId);
     const header = content ? content.previousElementSibling : null;
     
@@ -7385,7 +7397,7 @@ function saveSparkontenFromModal() {
   
   // Accordion wieder öffnen für die gespeicherte Kategorie
   setTimeout(() => {
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+    const categoryId = gruppenId('spar', { katId });
     const content = document.getElementById(categoryId);
     const header = content ? content.previousElementSibling : null;
     
@@ -7445,18 +7457,18 @@ function showSparkontenSuccessMessage(message) {
 // Global variable für delete-Bestätigung
 let pendingDeleteIdx = null;
 
-function openDeleteConfirm(event, idx, itemName) {
+function openDeleteConfirm(event, idx) {
   event.stopPropagation();
   pendingDeleteIdx = idx;
-  document.getElementById('deleteItemName').textContent = itemName;
+  document.getElementById('deleteItemName').textContent = serienList('fixkosten')[idx].name;
   fillDeleteScope('deleteScopeBox', 'deleteScope', serienList('fixkosten')[idx]);
   document.getElementById('deleteConfirmModal').classList.add('active');
 }
 
-function openDeleteConfirmSparkonten(event, idx, itemName) {
+function openDeleteConfirmSparkonten(event, idx) {
   event.stopPropagation();
   window.pendingDeleteIdxSparkonten = idx;
-  document.getElementById('deleteItemNameSparkonten').textContent = itemName;
+  document.getElementById('deleteItemNameSparkonten').textContent = serienList('sparkonten')[idx].name;
   fillDeleteScope('deleteScopeBoxSparkonten', 'deleteScopeSparkonten', serienList('sparkonten')[idx]);
   document.getElementById('deleteConfirmModalSparkonten').classList.add('active');
 }
@@ -7547,32 +7559,13 @@ function updateFixkostenMonthlyDisplay() {
   if (!allData.users[currentUser].fixkosten) allData.users[currentUser].fixkosten = {};
   const fixkosten = serienActive('fixkosten');
   
-  // Gruppiere nach tatsächlichen Kategorien UND nach Type
-  const groupedByCategory = {};
-  fixkosten.forEach(item => {
-    const category = serieKatName(item) || '-- Keine Kategorie --';
-    if (!groupedByCategory[category]) {
-      groupedByCategory[category] = { jahresausgabe: 0, monatsausgabe: 0 };
-    }
-    const betrag = parseFloat(item.betrag) || 0;
-    if (item.type === 'jahresausgabe') {
-      groupedByCategory[category].jahresausgabe += betrag;
-    } else if (item.type === 'monatsausgabe') {
-      groupedByCategory[category].monatsausgabe += betrag;
-    }
-  });
-  
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
+  // Gruppiere nach tatsächlichen Kategorien
   let displayHtml = '';
-  sortedCategories.forEach(catName => {
-    const categoryData = groupedByCategory[catName];
-    const jahresmonatlich = Math.round((categoryData.jahresausgabe / 12) * 100) / 100;
-    const monthly = jahresmonatlich + categoryData.monatsausgabe;
+  serienGruppen(fixkosten).forEach(gruppe => {   // v5.2.1.1
+    const catName = gruppe.name || '-- Keine Kategorie --', monthly = gruppe.items.reduce((s, item) => s + serieMonatsbetrag(item), 0);
     
     if (monthly > 0) {
-      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #3B82F6;">€${formatNum(monthly)}</div></div>`;
+      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${esc(catName)}</label><div style="font-size: 14px; font-weight: 600; color: #3B82F6;">€${formatNum(monthly)}</div></div>`;
     }
   });
   
@@ -7599,32 +7592,13 @@ function updateSparkontenMonthlyDisplay() {
   if (!allData.users[currentUser].sparkonten) allData.users[currentUser].sparkonten = {};
   const sparkonten = serienActive('sparkonten');
   
-  // Gruppiere nach tatsächlichen Kategorien UND nach Type
-  const groupedByCategory = {};
-  sparkonten.forEach(item => {
-    const category = serieKatName(item) || '-- Keine Kategorie --';
-    if (!groupedByCategory[category]) {
-      groupedByCategory[category] = { jahresausgabe: 0, monatsausgabe: 0 };
-    }
-    const betrag = parseFloat(item.betrag) || 0;
-    if (item.type === 'jahresausgabe') {
-      groupedByCategory[category].jahresausgabe += betrag;
-    } else if (item.type === 'monatsausgabe') {
-      groupedByCategory[category].monatsausgabe += betrag;
-    }
-  });
-  
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
+  // Gruppiere nach tatsächlichen Kategorien
   let displayHtml = '';
-  sortedCategories.forEach(catName => {
-    const categoryData = groupedByCategory[catName];
-    const jahresmonatlich = Math.round((categoryData.jahresausgabe / 12) * 100) / 100;
-    const monthly = jahresmonatlich + categoryData.monatsausgabe;
+  serienGruppen(sparkonten).forEach(gruppe => {   // v5.2.1.1
+    const catName = gruppe.name || '-- Keine Kategorie --', monthly = gruppe.items.reduce((s, item) => s + serieMonatsbetrag(item), 0);
     
     if (monthly > 0) {
-      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #16a34a;">€${formatNum(monthly)}</div></div>`;
+      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${esc(catName)}</label><div style="font-size: 14px; font-weight: 600; color: #16a34a;">€${formatNum(monthly)}</div></div>`;
     }
   });
   
@@ -7829,7 +7803,7 @@ function createLegendHtml(labels, values, colors, total) {
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <div style="width: 12px; height: 12px; background: ${colors[idx % colors.length]}; border-radius: 2px; flex-shrink: 0;"></div>
         <div style="font-size: 11px; flex: 1;">
-          <div style="font-weight: 600; color: #333;">${label}</div>
+          <div style="font-weight: 600; color: #333;">${esc(label)}</div>
           <div style="color: #666;">€${value.toFixed(2)} (${percent}%)</div>
         </div>
       </div>
@@ -7850,7 +7824,7 @@ function createLegendHtmlGesamt(labels, values, colors, total) {
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <div style="width: 16px; height: 16px; background: ${colors[idx % colors.length]}; border-radius: 3px; flex-shrink: 0;"></div>
         <div style="font-size: 11px;">
-          <div style="font-weight: 600; color: #333;">${label}</div>
+          <div style="font-weight: 600; color: #333;">${esc(label)}</div>
           <div style="color: #666;">€${value.toFixed(2)} (${percent}%)</div>
         </div>
       </div>
@@ -8008,15 +7982,15 @@ function updateSummary() {
     const budgetAusgaben = totalSpent - sparenAmount;
     const ausgaben = budgetAusgaben + fixkostenTotals.total + sparkontenTotals.total;
     const totalSavings = sparenAmount + fixkostenTotals.totalSpar + sparkontenTotals.totalSpar;
-    const saldo = income - ausgaben - totalSavings;
+    const saldo = aufCent(income - ausgaben - totalSavings);   // v5.2.1.1: genaue Cent statt ganzer Euro
     
     const saverate = income > 0 ? Math.round((totalSavings / income) * 100) : 0;   // v4.20.0: Einkommen kann 0 sein (neuer Benutzer)
     
     // v4.7.1: Batch DOM updates via DOM_CACHE (kein getElementById mehr in Hot-Path)
-    if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = '€' + formatNum(Math.round(income));
+    if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = euro(income);
     updateIncomeHint();
-    if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = '€' + formatNum(Math.round(ausgaben));
-    if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = '€' + formatNum(Math.round(totalSavings));
+    if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = euro(ausgaben);
+    if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = euro(totalSavings);
     if (DOM_CACHE.kpiSaverate) DOM_CACHE.kpiSaverate.textContent = saverate + '%';
     
     // v4.5.7: Fixkosten KPI = Gesamte Fixkosten (zur Anzeige)
@@ -8028,25 +8002,11 @@ function updateSummary() {
       const currentColor = DOM_CACHE.kpiSaldo.style.color;
       const shouldUpdate = (isPositive && currentColor !== '#10B981') || (!isPositive && currentColor !== '#EF4444');
       
+      DOM_CACHE.kpiSaldo.textContent = euro(saldo);
       if (shouldUpdate) {
-        if (isPositive) {
-          DOM_CACHE.kpiSaldo.textContent = '€' + formatNum(Math.round(saldo));
-          DOM_CACHE.kpiSaldo.style.color = '#10B981';
-          DOM_CACHE.kpiSaldoBox.style.background = '#f0fdf4';
-          DOM_CACHE.kpiSaldoBox.style.borderColor = '#10B981';
-        } else {
-          DOM_CACHE.kpiSaldo.textContent = '-€' + formatNum(Math.round(Math.abs(saldo)));
-          DOM_CACHE.kpiSaldo.style.color = '#EF4444';
-          DOM_CACHE.kpiSaldoBox.style.background = '#fef2f2';
-          DOM_CACHE.kpiSaldoBox.style.borderColor = '#EF4444';
-        }
-      } else {
-        // Just update text even if styles don't change
-        if (isPositive) {
-          DOM_CACHE.kpiSaldo.textContent = '€' + formatNum(Math.round(saldo));
-        } else {
-          DOM_CACHE.kpiSaldo.textContent = '-€' + formatNum(Math.round(Math.abs(saldo)));
-        }
+        DOM_CACHE.kpiSaldo.style.color = isPositive ? '#10B981' : '#EF4444';
+        DOM_CACHE.kpiSaldoBox.style.background = isPositive ? '#f0fdf4' : '#fef2f2';
+        DOM_CACHE.kpiSaldoBox.style.borderColor = isPositive ? '#10B981' : '#EF4444';
       }
     }
   } catch (e) {
@@ -8783,9 +8743,23 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.2.1.1: BUGFIX - GENAUE CENT, SONDERZEICHEN, OFFENES FELD -->
+      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.1.1 - Bugfix: Genaue Cent und Namen mit Sonderzeichen (aktuell)</p>
+        <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
+          <strong>Offenes Feld:</strong> Schließt du die App, während ein Betrag noch im Feld steht, wird er jetzt gespeichert. Das gilt für die Budgetplanung, die Einnahmen und das Standard-Gehalt.<br>
+          <strong>Genaue Cent:</strong> Einnahmen, Ausgaben, Sparen und Saldo zeigen den genauen Betrag statt gerundeter Euro. Das gilt auch im Schnellrechner. Jahresausgaben werden überall gleich durch zwölf geteilt, deshalb können sich Monatssummen um wenige Cent ändern.<br>
+          <strong>Sonderzeichen:</strong> Fixkosten und Sparkonten mit Anführungszeichen im Namen lassen sich wieder über ✕ löschen. Text in spitzen Klammern wird normal angezeigt.<br>
+          <strong>Kategorien mit Symbolen:</strong> Heißt eine Kategorie nur 🎁 oder 🚗, öffnet sich in den Tabs Fixkosten und Sparkonten die richtige. Zwei Kategorien mit gleichem Namen bleiben dort getrennt.<br>
+          <strong>Namen von Posten:</strong> Auch Posten, die nur aus einem Symbol bestehen oder sich nur durch Umlaute unterscheiden, gelten nicht mehr als doppelt.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> In einem Probemonat einen Betrag eintippen und die App sofort schließen, ohne das Feld zu verlassen. Nach dem Öffnen muss er da sein. Danach Einnahmen und Ausgaben mit Cent vergleichen.
+        </p>
+      </div>
+
       <!-- v5.2.1: UI - POSTEN DIREKT BEARBEITEN -->
-      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.2.1 - UI: Posten direkt in der Budgetplanung bearbeiten (aktuell)</p>
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.2.1 - UI: Posten direkt in der Budgetplanung bearbeiten</p>
         <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
           <strong>Name und Betrag an einer Stelle:</strong> Öffne eine Kategorie und tippe auf einen Namen mit ✎. Ein Fenster zeigt Name und Betrag. Vor dem Speichern steht dort in einem Satz, was sich ändert. Das Betragsfeld in der Kategorie kannst du weiter direkt ausfüllen.<br>
           <strong>Nur dieser oder ab diesem Monat:</strong> Ein Betrag gilt zum Beispiel "Nur März" oder "Ab März" bis zum Ende deines letzten angelegten Jahres. Hat ein späterer Monat einen eigenen Betrag, warnt dich das Fenster vor dem Überschreiben.<br>

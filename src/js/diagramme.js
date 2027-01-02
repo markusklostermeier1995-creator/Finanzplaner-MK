@@ -9,32 +9,13 @@ function updateFixkostenMonthlyDisplay() {
   if (!allData.users[currentUser].fixkosten) allData.users[currentUser].fixkosten = {};
   const fixkosten = serienActive('fixkosten');
   
-  // Gruppiere nach tatsächlichen Kategorien UND nach Type
-  const groupedByCategory = {};
-  fixkosten.forEach(item => {
-    const category = serieKatName(item) || '-- Keine Kategorie --';
-    if (!groupedByCategory[category]) {
-      groupedByCategory[category] = { jahresausgabe: 0, monatsausgabe: 0 };
-    }
-    const betrag = parseFloat(item.betrag) || 0;
-    if (item.type === 'jahresausgabe') {
-      groupedByCategory[category].jahresausgabe += betrag;
-    } else if (item.type === 'monatsausgabe') {
-      groupedByCategory[category].monatsausgabe += betrag;
-    }
-  });
-  
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
+  // Gruppiere nach tatsächlichen Kategorien
   let displayHtml = '';
-  sortedCategories.forEach(catName => {
-    const categoryData = groupedByCategory[catName];
-    const jahresmonatlich = Math.round((categoryData.jahresausgabe / 12) * 100) / 100;
-    const monthly = jahresmonatlich + categoryData.monatsausgabe;
+  serienGruppen(fixkosten).forEach(gruppe => {   // v5.2.1.1
+    const catName = gruppe.name || '-- Keine Kategorie --', monthly = gruppe.items.reduce((s, item) => s + serieMonatsbetrag(item), 0);
     
     if (monthly > 0) {
-      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #3B82F6;">€${formatNum(monthly)}</div></div>`;
+      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${esc(catName)}</label><div style="font-size: 14px; font-weight: 600; color: #3B82F6;">€${formatNum(monthly)}</div></div>`;
     }
   });
   
@@ -61,32 +42,13 @@ function updateSparkontenMonthlyDisplay() {
   if (!allData.users[currentUser].sparkonten) allData.users[currentUser].sparkonten = {};
   const sparkonten = serienActive('sparkonten');
   
-  // Gruppiere nach tatsächlichen Kategorien UND nach Type
-  const groupedByCategory = {};
-  sparkonten.forEach(item => {
-    const category = serieKatName(item) || '-- Keine Kategorie --';
-    if (!groupedByCategory[category]) {
-      groupedByCategory[category] = { jahresausgabe: 0, monatsausgabe: 0 };
-    }
-    const betrag = parseFloat(item.betrag) || 0;
-    if (item.type === 'jahresausgabe') {
-      groupedByCategory[category].jahresausgabe += betrag;
-    } else if (item.type === 'monatsausgabe') {
-      groupedByCategory[category].monatsausgabe += betrag;
-    }
-  });
-  
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
+  // Gruppiere nach tatsächlichen Kategorien
   let displayHtml = '';
-  sortedCategories.forEach(catName => {
-    const categoryData = groupedByCategory[catName];
-    const jahresmonatlich = Math.round((categoryData.jahresausgabe / 12) * 100) / 100;
-    const monthly = jahresmonatlich + categoryData.monatsausgabe;
+  serienGruppen(sparkonten).forEach(gruppe => {   // v5.2.1.1
+    const catName = gruppe.name || '-- Keine Kategorie --', monthly = gruppe.items.reduce((s, item) => s + serieMonatsbetrag(item), 0);
     
     if (monthly > 0) {
-      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${catName}</label><div style="font-size: 14px; font-weight: 600; color: #16a34a;">€${formatNum(monthly)}</div></div>`;
+      displayHtml += `<div class="subcategory-box"><label class="subcat-label">${esc(catName)}</label><div style="font-size: 14px; font-weight: 600; color: #16a34a;">€${formatNum(monthly)}</div></div>`;
     }
   });
   
@@ -291,7 +253,7 @@ function createLegendHtml(labels, values, colors, total) {
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <div style="width: 12px; height: 12px; background: ${colors[idx % colors.length]}; border-radius: 2px; flex-shrink: 0;"></div>
         <div style="font-size: 11px; flex: 1;">
-          <div style="font-weight: 600; color: #333;">${label}</div>
+          <div style="font-weight: 600; color: #333;">${esc(label)}</div>
           <div style="color: #666;">€${value.toFixed(2)} (${percent}%)</div>
         </div>
       </div>
@@ -312,7 +274,7 @@ function createLegendHtmlGesamt(labels, values, colors, total) {
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <div style="width: 16px; height: 16px; background: ${colors[idx % colors.length]}; border-radius: 3px; flex-shrink: 0;"></div>
         <div style="font-size: 11px;">
-          <div style="font-weight: 600; color: #333;">${label}</div>
+          <div style="font-weight: 600; color: #333;">${esc(label)}</div>
           <div style="color: #666;">€${value.toFixed(2)} (${percent}%)</div>
         </div>
       </div>

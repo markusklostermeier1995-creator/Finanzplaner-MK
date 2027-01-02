@@ -115,8 +115,30 @@ function flushPendingSave() {
   clearTimeout(saveTimeout);
   try { writeAllDataNow(); } catch (e) { console.warn('flushPendingSave:', e); }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave(); });
-window.addEventListener('pagehide', flushPendingSave);
+// v5.2.1.1: Ein getippter Betrag zählt auch, wenn das Feld beim Schließen noch offen ist. Ohne Meldung und ohne das Feld umzuschreiben,
+// damit man nach einem kurzen Wechsel in eine andere App weitertippen kann. Nicht lesbare Eingaben werden übergangen.
+let offenesFeld = null;
+document.addEventListener('input', e => { offenesFeld = e.target; }, true);
+document.addEventListener('change', () => { offenesFeld = null; }, true);
+function offenesFeldUebernehmen() {
+  const feld = offenesFeld;
+  offenesFeld = null;
+  if (!feld || feld !== document.activeElement || !currentUser || feld.type !== 'number' || feld.validity.badInput) return;
+  const betrag = feld.value === '' ? null : parseFloat(feld.value);
+  if (feld.id.startsWith('posten_')) saveMonth();
+  else if (betrag < 0) return;
+  else if (feld.dataset.ein) setMonatsEinnahme(currentYear, currentMonth, betrag, feld.dataset.ein);
+  else if (feld.id === 'standardGehaltInput') setStandardEinnahme(currentYear, betrag);
+  else return;
+  saveAllData();
+  updateSummary();
+}
+function beimVerlassen() {
+  try { offenesFeldUebernehmen(); } catch (e) { console.warn('offenesFeldUebernehmen:', e); }
+  flushPendingSave();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') beimVerlassen(); });
+window.addEventListener('pagehide', beimVerlassen);
 
 // saveAllData → leitet immer durch debouncedSaveAllData (v4.7.4: Doppel-Definition entfernt)
 function saveAllData() {

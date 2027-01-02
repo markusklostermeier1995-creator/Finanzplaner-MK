@@ -225,5 +225,16 @@ function setStandardEinnahme(y, betrag) {
   u.einnahmenStandard[y] = Object.assign({}, u.einnahmenStandard[y], { [EINNAHME_GEHALT]: betrag });
 }
 // Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie
+// v5.2.1.1: Betrag eines Eintrags im Monat, je Eintrag auf Cent gerundet. Überall dieselbe Rechnung, damit Karten und Kennzahlen zusammenpassen
+function serieMonatsbetrag(item) { const b = parseFloat(item.betrag) || 0; return aufCent(item.type === 'jahresausgabe' ? b / 12 : b); }
+// Nach Kategorie gruppiert, über die ID: gleiche Namen bleiben getrennt. Gelöschte Kategorien (geloescht) nach ihrem alten Namen
+function serienGruppen(items, titel) {
+  const gruppen = {};
+  items.forEach(item => {
+    const da = !!katById(item.katId), name = serieKatName(item), key = da ? 'kat:' + item.katId : 'alt:' + name;
+    (gruppen[key] = gruppen[key] || { key, katId: da ? item.katId : null, name: titel ? titel(name, da) : name, geloescht: !da, items: [] }).items.push(item);
+  });
+  return Object.values(gruppen).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+}
 function serieKatName(item) { const kat = katById(item.katId); return kat ? kat.name : (item.category || ''); }
 

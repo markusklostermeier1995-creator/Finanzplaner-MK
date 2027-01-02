@@ -49,7 +49,8 @@ function renderKategorienTab() {
   }).join('');
 }
 
-function postenKey(n) { return String(n).replace(/[^a-zA-Z0-9]/g, '').toLowerCase(); }
+// v5.2.1.1: Umlaute zählen mit, Namen nur aus Symbolen werden als Ganzes verglichen
+function postenKey(n) { return String(n).replace(/[^\p{L}\p{N}]/gu, '').toLowerCase() || String(n).trim(); }
 
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 

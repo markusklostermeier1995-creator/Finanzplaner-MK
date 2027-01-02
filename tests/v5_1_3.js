@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..'), bilder = process.argv[2];
 const neu = bauen(), alt = execFileSync('git', ['show', '0e739578:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/alt') ? alt : neu); }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   const oeffnen = async (ort, width, colorScheme) => {
     const p = await (await browser.newContext({ viewport: { width, height: 844 }, colorScheme, locale: 'de-DE', serviceWorkers: 'block' })).newPage();
     p.on('pageerror', e => fehler.push(e.message)); p.on('dialog', d => { fehler.push('Dialog ' + d.message()); d.accept(); });

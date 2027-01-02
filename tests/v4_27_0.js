@@ -10,7 +10,7 @@ async function pruefe(scheme) {
   let served = html;
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(served); }).listen(0);
   const url = 'http://localhost:' + srv.address().port + '/';
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(require('./hilfen').ohneInternet);
   const ok = t => console.log('ok  ' + t);
   try {
     {

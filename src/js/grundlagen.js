@@ -8,6 +8,9 @@ function formatNum(value) {
   if (!zahlenFormat) zahlenFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return zahlenFormat.format(+value);
 }
+// v5.2.1.1: Betrag mit Euro auf den Cent genau, Minus vor dem Zeichen und nie "-€0,00"
+function aufCent(v) { return parseFloat((+v).toFixed(2)) || 0; }
+function euro(v) { const r = aufCent(v); return (r < 0 ? '-€' : '€') + formatNum(Math.abs(r)); }
 
 // ============================================================
 // v4.6.0: NEUE DYNAMISCHE KATEGORIEN-DATENSTRUKTUR

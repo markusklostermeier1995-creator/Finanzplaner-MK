@@ -29,7 +29,7 @@ function getFixkostenTotal() {
   
   for (let i = 0; i < fixkosten.length; i++) {
     const item = fixkosten[i];
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieMonatsbetrag(item);   // v5.2.1.1: Jahresausgaben je Eintrag als Zwölftel
     const sparKat = isSparKategorie(item.katId);
     
     if (item.type === 'jahresausgabe') {
@@ -41,8 +41,8 @@ function getFixkostenTotal() {
     }
   }
   
-  const jahresmonatlich = Math.round((jahresausgaben / 12) * 100) / 100;
-  const jahresmonatlichSpar = Math.round((jahresausgabenSpar / 12) * 100) / 100;
+  const jahresmonatlich = aufCent(jahresausgaben);
+  const jahresmonatlichSpar = aufCent(jahresausgabenSpar);
   const total = jahresmonatlich + monatsausgaben;
   const totalSpar = jahresmonatlichSpar + monatsausgabenSpar;
   const totalGesamt = total + totalSpar;
@@ -62,7 +62,7 @@ function getSparkontenTotal() {
   
   for (let i = 0; i < sparkonten.length; i++) {
     const item = sparkonten[i];
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieMonatsbetrag(item);   // v5.2.1.1: Jahresausgaben je Eintrag als Zwölftel
     const sparKat = isSparKategorie(item.katId);
     
     if (item.type === 'jahresausgabe') {
@@ -74,13 +74,13 @@ function getSparkontenTotal() {
     }
   }
   
-  const jahresmonatlich = Math.round((jahresausgaben / 12) * 100) / 100;
-  const jahresmonatlichSpar = Math.round((jahresausgabenSpar / 12) * 100) / 100;
+  const jahresmonatlich = aufCent(jahresausgaben);
+  const jahresmonatlichSpar = aufCent(jahresausgabenSpar);
   const total = jahresmonatlich + monatsausgaben;           // → nur Ausgaben-Tag (für KPI)
   const totalSpar = jahresmonatlichSpar + monatsausgabenSpar; // → nur Sparen-Tag (für KPI)
   
   // v4.6.9.1: totalAll für Anzeige (unabhängig vom Tag)
-  const jahresmonatlichAll = Math.round(((jahresausgaben + jahresausgabenSpar) / 12) * 100) / 100;
+  const jahresmonatlichAll = aufCent(jahresausgaben + jahresausgabenSpar);
   const monatsausgabenAll = monatsausgaben + monatsausgabenSpar;
   const totalAll = jahresmonatlichAll + monatsausgabenAll;
   

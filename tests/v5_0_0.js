@@ -19,7 +19,7 @@ u1.data[2026].Mai.Weg = { Alt: 33, Null: 0 }; u1.data[2026].Mai.monthlyIncome = 
 u1.fixkosten[2026].push({ type: 'jahresausgabe', category: 'Leben', name: 'Verein', betrag: 120, sid: 'sabc', scope: 'from', von: 2026, bis: '' });
 
 (async () => {
-  const browser = await chromium.launch(), errs = [];
+  const browser = await chromium.launch(require('./hilfen').ohneInternet), errs = [];
   let n = 0, schreiben = 0;
   const stempel = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++n)).toISOString();
   const cloud = { data: jsonb({ app: 'x', appVersion: '4.30.0', dataFormat: 1, data: kopie(daten) }), updated_at: stempel() };

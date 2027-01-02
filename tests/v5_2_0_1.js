@@ -11,7 +11,7 @@ const stand = (kind, liste, extra) => { const kat = kind === 'fixkosten' ? 'k1' 
   kategorien: [{ id: 'k1', name: 'Wohnen', tag: 'ausgaben', posten: [] }, { id: 'k2', name: 'Sparen', tag: 'sparen', posten: [] }], plan: {}, einnahmen: [{ id: 'gehalt', name: 'Gehalt' }], einnahmenStandard: { 2026: { gehalt: 3000 } }, fixkosten: {}, sparkonten: {}, jahre: { 2026: true, 2027: true }, [kind]: liste }, extra) } }; };
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/alt') ? alt : neu); }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   const oeffnen = async (ort, daten) => {
     const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block' })).newPage(); p.setDefaultTimeout(10000);
     p.on('pageerror', e => fehler.push(e.message)); p.on('dialog', d => { fehler.push(d.message()); d.accept(); });

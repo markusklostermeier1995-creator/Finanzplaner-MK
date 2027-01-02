@@ -13,7 +13,7 @@ const stand = () => {
   d.users[1].plan['2027-06'].posten['k2-1'] = 200; return d;
 };
 (async () => {
-  const html = bauen(), srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); }).listen(0), ort = 'http://localhost:' + srv.address().port, b = await chromium.launch(), fehler = [];
+  const html = bauen(), srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); }).listen(0), ort = 'http://localhost:' + srv.address().port, b = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   try { for (const [n, width, colorScheme] of [['hell', 390, 'light'], ['dunkel', 320, 'dark'], ['mac', 1280, 'light']]) {
     const ctx = await b.newContext({ viewport: { width, height: 844 }, colorScheme, locale: 'de-DE', serviceWorkers: 'block' }); await ctx.route(u => !u.href.startsWith(ort), r => r.abort());
     const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => fehler.push(e.stack)); p.on('dialog', d => { fehler.push('Dialog: ' + d.message()); d.accept(); });

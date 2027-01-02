@@ -13,7 +13,7 @@ const stand = () => ({ format: 2, users: { 1: { id: '1', name: 'Test Tina', avat
   szenarien: [{ id: 's1', name: 'Idee', basis: null, income: 3000, lines: [{ id: 'l1', katId: 'k1', name: 'Miete', betrag: 950, quelle: 'neu' }] }] } } });
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/alt') ? alt : neu); }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   // cloud = { data, stamp, geschrieben } nachgebaut, sonst kein Internet
   const umgebung = async cloud => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block' });

@@ -34,15 +34,15 @@ function updateSummary() {
     const budgetAusgaben = totalSpent - sparenAmount;
     const ausgaben = budgetAusgaben + fixkostenTotals.total + sparkontenTotals.total;
     const totalSavings = sparenAmount + fixkostenTotals.totalSpar + sparkontenTotals.totalSpar;
-    const saldo = income - ausgaben - totalSavings;
+    const saldo = aufCent(income - ausgaben - totalSavings);   // v5.2.1.1: genaue Cent statt ganzer Euro
     
     const saverate = income > 0 ? Math.round((totalSavings / income) * 100) : 0;   // v4.20.0: Einkommen kann 0 sein (neuer Benutzer)
     
     // v4.7.1: Batch DOM updates via DOM_CACHE (kein getElementById mehr in Hot-Path)
-    if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = '€' + formatNum(Math.round(income));
+    if (DOM_CACHE.kpiIncome) DOM_CACHE.kpiIncome.textContent = euro(income);
     updateIncomeHint();
-    if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = '€' + formatNum(Math.round(ausgaben));
-    if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = '€' + formatNum(Math.round(totalSavings));
+    if (DOM_CACHE.kpiSpent) DOM_CACHE.kpiSpent.textContent = euro(ausgaben);
+    if (DOM_CACHE.kpiRemaining) DOM_CACHE.kpiRemaining.textContent = euro(totalSavings);
     if (DOM_CACHE.kpiSaverate) DOM_CACHE.kpiSaverate.textContent = saverate + '%';
     
     // v4.5.7: Fixkosten KPI = Gesamte Fixkosten (zur Anzeige)
@@ -54,25 +54,11 @@ function updateSummary() {
       const currentColor = DOM_CACHE.kpiSaldo.style.color;
       const shouldUpdate = (isPositive && currentColor !== '#10B981') || (!isPositive && currentColor !== '#EF4444');
       
+      DOM_CACHE.kpiSaldo.textContent = euro(saldo);
       if (shouldUpdate) {
-        if (isPositive) {
-          DOM_CACHE.kpiSaldo.textContent = '€' + formatNum(Math.round(saldo));
-          DOM_CACHE.kpiSaldo.style.color = '#10B981';
-          DOM_CACHE.kpiSaldoBox.style.background = '#f0fdf4';
-          DOM_CACHE.kpiSaldoBox.style.borderColor = '#10B981';
-        } else {
-          DOM_CACHE.kpiSaldo.textContent = '-€' + formatNum(Math.round(Math.abs(saldo)));
-          DOM_CACHE.kpiSaldo.style.color = '#EF4444';
-          DOM_CACHE.kpiSaldoBox.style.background = '#fef2f2';
-          DOM_CACHE.kpiSaldoBox.style.borderColor = '#EF4444';
-        }
-      } else {
-        // Just update text even if styles don't change
-        if (isPositive) {
-          DOM_CACHE.kpiSaldo.textContent = '€' + formatNum(Math.round(saldo));
-        } else {
-          DOM_CACHE.kpiSaldo.textContent = '-€' + formatNum(Math.round(Math.abs(saldo)));
-        }
+        DOM_CACHE.kpiSaldo.style.color = isPositive ? '#10B981' : '#EF4444';
+        DOM_CACHE.kpiSaldoBox.style.background = isPositive ? '#f0fdf4' : '#fef2f2';
+        DOM_CACHE.kpiSaldoBox.style.borderColor = isPositive ? '#10B981' : '#EF4444';
       }
     }
   } catch (e) {
