@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.0.2 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.1 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -1325,6 +1325,36 @@ small { font-size: 12px; color: #999; }
   .empty-hint { background-color: #182e3f !important; border-color: #3b5f85 !important; color: #bcd4f5 !important; }
   .link-subtle { background: none !important; border: none !important; color: #9ca3af !important; }
 }
+
+/* v5.2.1: Posten direkt in der Budgetplanung bearbeiten */
+/* Name im Kategorie-Fenster: antippbar */
+.posten-name { display: block; width: 100%; min-height: 44px; margin: -4px 0 0; padding: 0; background: none !important; border: none !important; text-align: left; font-size: 13px; font-weight: 600; color: #1e293b !important; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
+.posten-name::after { content: ' ✎'; color: #3B82F6; font-size: 15px; }
+.posten-fix .posten-name { color: #2563eb !important; } .posten-spar .posten-name { color: #15803d !important; }
+.posten-fix, .posten-spar { cursor: pointer; } .posten-fix input, .posten-spar input { cursor: pointer !important; pointer-events: none; }
+.posten-neu { animation: postenNeu 1.8s ease-out; } @keyframes postenNeu { from { box-shadow: 0 0 0 3px #3B82F6; } to { box-shadow: 0 0 0 3px transparent; } }
+/* Fenster "Posten bearbeiten" */
+.posten-fenster { outline: none; } @media (min-width: 601px) { .posten-fenster { max-width: 440px; width: 94%; } }
+.posten-oben { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 0.9rem; }
+.posten-oben h2 { margin: 0; font-size: 18px; color: #1e293b; overflow-wrap: anywhere; } .posten-oben p { margin: 2px 0 0; font-size: 13px; color: #6b7280; }
+.posten-zu { flex: none; background: none !important; border: none; font-size: 20px; min-width: 44px; min-height: 44px; margin: -8px -8px 0 0; padding: 0; cursor: pointer; color: #666; }
+.posten-feld { margin-bottom: 0.9rem; } .posten-feld > label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+.posten-feld input { width: 100%; box-sizing: border-box; min-height: 48px; margin: 0; padding: 8px 10px; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; } .posten-feld input.posten-betrag { font-size: 22px; font-weight: 700; }
+.posten-feld input:focus { outline: none; border-color: #3B82F6; } .posten-feld input[aria-invalid=true] { border-color: #dc2626; }
+.posten-fehler { font-size: 13px; color: #b91c1c; margin: 4px 0 0; } .posten-fehler:empty { display: none; }
+.posten-wahl { display: flex; gap: 4px; background: #e5e7eb; border-radius: 9px; padding: 4px; margin-top: 8px; }
+.posten-wahl button { flex: 1; min-width: 0; min-height: 44px; border: none; border-radius: 6px; background: transparent !important; color: #374151; font-size: 14px; font-weight: 600; padding: 2px 4px; cursor: pointer; white-space: normal; }
+.posten-wahl button[aria-pressed=true] { background: #fff !important; color: #1e40af; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.posten-folge { min-height: 58px; box-sizing: border-box; margin: 0 0 4px; padding: 9px 11px; border-radius: 6px; background: #f0f7ff; font-size: 13px; line-height: 1.45; color: #374151; } .posten-folge b { color: #b45309; font-weight: 600; }
+.posten-link { display: block; background: none !important; border: none !important; color: #2563eb !important; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0; cursor: pointer; text-align: left; } .posten-rot { color: #b91c1c !important; }
+.posten-fuss { display: flex; gap: 8px; margin-top: 0.5rem; } .posten-fuss button { flex: 1; min-height: 46px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .posten-neu { animation: none; } }
+@media (prefers-color-scheme: dark) {
+  .posten-name, .posten-oben h2 { color: #e6e6e6 !important; } .posten-name::after { color: #8ab4ff; } .posten-fix .posten-name { color: #8ab4ff !important; } .posten-spar .posten-name { color: #86efac !important; }
+  .posten-oben p { color: #b0b0b0; } .posten-feld input { background: #222 !important; color: #eee !important; border-color: #666 !important; } .posten-feld input:focus { border-color: #8ab4ff !important; } .posten-feld input[aria-invalid=true] { border-color: #f87171 !important; } .posten-fehler, .posten-rot { color: #fca5a5 !important; }
+  .posten-wahl { background: #444; } .posten-wahl button { color: #d4d4d4; } .posten-wahl button[aria-pressed=true] { background: #1e3a5f !important; color: #cfe1ff; } .posten-folge { background: #182e3f; color: #d4d4d4; } .posten-folge b { color: #fbbf24; } .posten-link:not(.posten-rot) { color: #8ab4ff !important; }
+}
+.posten-wahl[hidden], .posten-link[hidden], .posten-folge[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -1571,15 +1601,23 @@ small { font-size: 12px; color: #999; }
   </div>
 
   <!-- Posten Modal -->
-  <div id="postenModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
-    <div style="background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 380px; max-height: 90vh; overflow-y: auto;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-        <h3 id="postenModalTitle" style="margin: 0; font-size: 16px;">🆕 Neuer Posten</h3>
-        <button onclick="closePostenModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;">✕</button>
+  <!-- v5.2.1: ein Fenster für neue und vorhandene Posten, dazu der Name von Fixkosten und Sparkonten -->
+  <div id="postenModal" class="modal" onclick="if (event.target === this && !postenGeaendert()) closePostenModal()">
+    <div class="modal-content posten-fenster" role="dialog" aria-modal="true" aria-labelledby="postenModalTitle" tabindex="-1">
+      <div class="posten-oben">
+        <div><h2 id="postenModalTitle"></h2><p id="postenModalUnter"></p></div>
+        <button type="button" class="posten-zu" onclick="closePostenModal()" aria-label="Schließen">✕</button>
       </div>
-      <div style="margin-bottom: 1.25rem;">
-        <label style="font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 0.4rem;">Name</label>
-        <input type="text" id="postenModalName" placeholder="z.B. Miete" style="width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      <div class="posten-feld">
+        <label for="postenModalName">Name</label>
+        <input type="text" id="postenModalName" maxlength="60" autocomplete="off" placeholder="z. B. Lebensmittel" aria-describedby="postenNameFehler" oninput="postenEingabe(this)">
+        <p class="posten-fehler" id="postenNameFehler" role="alert"></p>
+      </div>
+      <div class="posten-feld" id="postenBetragBox">
+        <label for="postenModalBetrag">Betrag</label>
+        <input type="text" id="postenModalBetrag" class="posten-betrag" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="postenBetragFehler" oninput="postenEingabe(this)">
+        <p class="posten-fehler" id="postenBetragFehler" role="alert"></p>
+        <div class="posten-wahl" id="postenBereich" role="group" aria-label="Betrag gilt"><button type="button" onclick="postenBereichSetzen('nur')"></button><button type="button" onclick="postenBereichSetzen('ab')"></button></div>
       </div>
       <!-- v4.25.0: Geltungsbereich (nur beim Neuanlegen) -->
       <div id="postenScopeBox" style="margin-bottom: 1.25rem;">
@@ -1601,10 +1639,12 @@ small { font-size: 12px; color: #999; }
         </div>
         <p id="postenScopeHint" style="font-size: 12px; color: #666; margin: 0.6rem 0 0 0; line-height: 1.5;"></p>
       </div>
-      <p id="postenRangeInfo" style="display: none; font-size: 12px; color: #666; margin: 0 0 1.25rem 0; line-height: 1.5;"></p>
-      <div style="display: flex; gap: 0.75rem;">
-        <button onclick="savePostenFromModal()" style="flex: 1; padding: 0.75rem; background: #3B82F6; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">Speichern</button>
-        <button onclick="closePostenModal()" style="flex: 1; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; cursor: pointer;">Abbrechen</button>
+      <p id="postenFolge" class="posten-folge" aria-live="polite"></p>
+      <button type="button" id="postenLoeschen" class="posten-link posten-rot" onclick="postenAusFensterLoeschen()">🗑️ Posten löschen</button>
+      <button type="button" id="postenZumTab" class="posten-link" onclick="postenZumTab()"></button>
+      <div class="posten-fuss">
+        <button type="button" onclick="closePostenModal()">Abbrechen</button>
+        <button type="button" class="btn-primary" onclick="savePostenFromModal()">Speichern</button>
       </div>
     </div>
   </div>
@@ -1687,7 +1727,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.0.2</div>
+        <div class="version">v5.2.1</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -3468,53 +3508,144 @@ function updatePostenScopeHint() {
   if (sc.error) { hint.textContent = sc.error; return; }
   const o = { von: sc.von }; if (sc.bis) o.bis = sc.bis;
   const n = sc.bis ? (ymIdx(sc.bis) - ymIdx(sc.von) + 1) : 0;
-  hint.textContent = 'Gilt: ' + postenRangeText(o) + (n ? ' (' + n + (n === 1 ? ' Monat' : ' Monate') + ')' : '') + '. In anderen Monaten erscheint der Posten nicht.';
+  hint.textContent = 'Gilt: ' + postenRangeText(o) + (n ? ' (' + n + (n === 1 ? ' Monat' : ' Monate') + ')' : '') + '. In anderen Monaten erscheint der Posten nicht.' + (n === 1 ? '' : ' Der Betrag steht in jedem dieser Monate, soweit das Jahr schon angelegt ist.');
 }
 
-function openPostenModal(katId, postenId = null, returnKatIdx = null) {
+// ===== v5.2.1: FENSTER "POSTEN" =====
+// Drei Aufgaben: neuer Posten, vorhandener Posten (Name und Betrag), Fixkosten/Sparkonto (nur der Name, den Betrag ändert der Tab).
+let postenSerie = null;      // { kind, id } bei Fixkosten und Sparkonten
+let postenBereich = 'nur';   // Betrag "nur" in diesem Monat oder "ab" diesem Monat
+let postenStart = { name: '', betrag: '' };   // Inhalt der Felder beim Öffnen
+
+// Betrag aus einem Textfeld: 47,80 oder 1.200,50 oder 47.80. Leer = 0, keine lesbare Zahl = null
+function betragLesen(text) {
+  let t = String(text).replace(/[€\s]/g, '');
+  if (!t) return 0;
+  if (/^-?(\d+|[1-9]\d{0,2}(\.\d{3})+)?(,\d*)?$/.test(t) && /\d/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else if (!/^-?\d*\.\d+$/.test(t)) return null;
+  return Math.round(parseFloat(t) * 100) / 100;
+}
+function postenDaten() {
+  const kat = katById(currentPostenKatId), posten = kat && currentPostenId ? kat.posten.find(p => p.id === currentPostenId) : null;
+  return { kat, posten, serie: postenSerie ? serienList(postenSerie.kind).find(i => i.id === postenSerie.id) : null };
+}
+// Monate in angelegten Jahren, in denen es den Posten gibt und für die pred(k) gilt
+function postenMonate(p, pred) {
+  const l = [];
+  [...new Set(jahreListe().concat(currentYear))].sort((a, b) => a - b).forEach(y => { for (let k = y * 12; k < y * 12 + 12; k++) if (postenActiveIdx(p, k) && pred(k)) l.push(k); });
+  return l;
+}
+const postenHeute = () => currentYear * 12 + currentMonth;
+const postenSpaeter = p => postenMonate(p, k => k > postenHeute());
+const planBetragIdx = (k, id) => planBetrag(Math.floor(k / 12), k % 12, id);
+function planBetragSetzen(k, id, betrag) {
+  const y = Math.floor(k / 12), m = k % 12;
+  if (betrag) planMonatAnlegen(y, m).posten[id] = betrag; else delete planMonat(y, m).posten[id];
+}
+
+function openPostenModal(katId, postenId = null, returnKatIdx = null, serie = null) {
   currentPostenKatId = katId;
   currentPostenId = postenId;
   postenReturnKatIdx = returnKatIdx;
-  const modal = document.getElementById('postenModal');
-  const title = document.getElementById('postenModalTitle');
-  const nameInput = document.getElementById('postenModalName');
-  const scopeBox = document.getElementById('postenScopeBox');
-  const info = document.getElementById('postenRangeInfo');
+  postenSerie = serie;
+  const d = postenDaten(), neu = !postenId && !serie, g = id => document.getElementById(id), monat = MONTHS[currentMonth];
+  const name = serie ? d.serie.name : d.posten ? d.posten.name : '', betrag = d.posten ? planBetrag(currentYear, currentMonth, postenId) : 0, tab = serie && serie.kind === 'fixkosten' ? 'Fixkosten' : 'Sparkonten';
+  g('postenModalTitle').textContent = neu ? '🆕 Neuer Posten' : name;
+  g('postenModalUnter').textContent = serie ? tab + ' · ' + currentYear : (d.kat ? d.kat.name + ' · ' : '') + monat + ' ' + currentYear;
+  g('postenModalName').value = name;
+  g('postenModalBetrag').value = betrag ? formatNum(betrag) : '';
+  postenStart = { name, betrag: g('postenModalBetrag').value };
+  g('postenBetragBox').hidden = !!serie;
+  g('postenScopeBox').style.display = neu ? 'block' : 'none';
+  g('postenFolge').hidden = neu;
+  g('postenLoeschen').hidden = !d.posten;
+  g('postenZumTab').hidden = !serie;
+  g('postenZumTab').textContent = 'Betrag im Tab ' + tab + ' ändern ›';
+  const wahl = g('postenBereich');
+  wahl.hidden = !d.posten || !postenSpaeter(d.posten).length;
+  wahl.children[0].textContent = 'Nur ' + monat; wahl.children[1].textContent = 'Ab ' + monat;
+  postenFehler('Name'); postenFehler('Betrag');
+  if (neu) initPostenScope();
+  postenBereichSetzen('nur');
 
-  if (postenId) {
-    const kat = getKategorien().find(k => k.id === katId);
-    const posten = kat?.posten.find(p => p.id === postenId);
-    title.textContent = '✏️ Posten bearbeiten';
-    nameInput.value = posten?.name || '';
-    scopeBox.style.display = 'none';
-    info.style.display = 'block';
-    info.textContent = 'Gilt: ' + (posten ? postenRangeText(posten) : '') + '. Der Zeitraum lässt sich nicht ändern. Dafür den Posten löschen und neu anlegen.';
-  } else {
-    title.textContent = '🆕 Neuer Posten';
-    nameInput.value = '';
-    scopeBox.style.display = 'block';
-    info.style.display = 'none';
-    initPostenScope();
+  const modal = g('postenModal'), inhalt = modal.querySelector('.modal-content');
+  modal.classList.add('active');
+  inhalt.scrollTop = 0;
+  (neu ? g('postenModalName') : inhalt).focus({ preventScroll: true });   // beim Bearbeiten springt am iPhone nicht gleich die Tastatur auf
+}
+function postenFehler(feld, text) {
+  document.getElementById('posten' + feld + 'Fehler').textContent = text || '';
+  const i = document.getElementById('postenModal' + feld);
+  i.setAttribute('aria-invalid', text ? 'true' : 'false');
+  if (text) i.focus();
+}
+function postenEingabe(feld) {
+  postenFehler(feld.id.slice('postenModal'.length));
+  postenFolgeZeigen();
+}
+function postenBereichSetzen(wert) {
+  postenBereich = wert;
+  [...document.getElementById('postenBereich').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (wert === 'ab'))));
+  postenFolgeZeigen();
+}
+function postenGeaendert() {
+  return document.getElementById('postenModalName').value !== postenStart.name || document.getElementById('postenModalBetrag').value !== postenStart.betrag || postenBereich === 'ab';
+}
+// Ein Satz sagt vor dem Speichern, was sich ändert
+function postenFolgeZeigen() {
+  const { posten, serie } = postenDaten(), host = document.getElementById('postenFolge');
+  if (!posten && !serie) return;
+  const name = document.getElementById('postenModalName').value.trim(), s = [], warnung = [], k0 = postenHeute(), f = k => MONTHS[k % 12] + ' ' + Math.floor(k / 12);
+  if (name && name !== postenStart.name) s.push('„' + postenStart.name + '“ heißt dann ' + (serie && serie.scope !== 'from' ? currentYear : 'überall') + ' „' + name + '“.');
+  if (serie) s.push((s.length ? 'Der Betrag bleibt: ' : 'Betrag: ') + '€' + formatNum(serie.betrag) + (serie.type === 'jahresausgabe' ? ' im Jahr.' : ' im Monat.'));
+  else {
+    const text = document.getElementById('postenModalBetrag').value, alt = planBetragIdx(k0, posten.id), neu = text === postenStart.betrag ? alt : betragLesen(text);
+    if (neu !== null && postenBereich === 'ab') {
+      const l = postenSpaeter(posten), anders = l.filter(k => { const b = planBetragIdx(k, posten.id); return b && Math.abs(b - neu) > 0.004 && Math.abs(b - alt) > 0.004; });
+      s.push('€' + formatNum(neu) + ' gilt von ' + f(k0) + ' bis ' + f(l[l.length - 1]) + (postenHasRange(posten) ? ', soweit es den Posten gibt.' : '.'));
+      if (anders.length) warnung.push(anders.length > 2 ? anders.length + ' Monate mit eigenem Betrag werden überschrieben.' : anders.map(k => f(k) + ' (bisher €' + formatNum(planBetragIdx(k, posten.id)) + ')').join(' und ') + (anders.length > 1 ? ' werden' : ' wird') + ' überschrieben.');
+    } else if (neu !== null && neu !== alt) s.push('€' + formatNum(neu) + ' gilt nur im ' + f(k0) + '.');
+    if (!s.length) s.push(postenHasRange(posten) ? 'Diesen Posten gibt es: ' + postenRangeText(posten) + '.' : 'Diesen Posten gibt es in allen Monaten.');
   }
-
-  modal.style.display = 'flex';
-  nameInput.focus();
+  host.textContent = s.join(' ') + (warnung.length ? ' ' : '');
+  warnung.forEach(t => { const b = document.createElement('b'); b.textContent = t; host.appendChild(b); });
 }
 
 function closePostenModal() {
-  document.getElementById('postenModal').style.display = 'none';
+  document.getElementById('postenModal').classList.remove('active');
   currentPostenKatId = null;
   currentPostenId = null;
+  postenSerie = null;
   // v4.24.0: Abbrechen fuehrt zurueck in das Kategorie-Fenster der Budgetplanung
   const ret = postenReturnKatIdx; postenReturnKatIdx = null;
   if (ret !== null) { try { openKatModal(ret); } catch (e) {} }
+}
+// Escape schließt nur dieses Fenster, Enter speichert
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('postenModal').classList.contains('active')) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closePostenModal(); }
+  else if (e.key === 'Enter' && (e.target.id === 'postenModalName' || e.target.id === 'postenModalBetrag')) { e.preventDefault(); savePostenFromModal(); }
+});
+function postenAusFensterLoeschen() {
+  const katId = currentPostenKatId, id = currentPostenId, ret = postenReturnKatIdx;
+  postenReturnKatIdx = null;
+  closePostenModal();
+  deletePosten(katId, id);
+  postenReturnKatIdx = ret;
+}
+function postenZumTab() {
+  const { kind, id } = postenSerie;
+  postenReturnKatIdx = null;
+  closePostenModal();
+  switchTab(kind === 'fixkosten' ? 1 : 2);
+  (kind === 'fixkosten' ? openFixkostenModal : openSparkontenModal)(serienList(kind).findIndex(i => i.id === id));
 }
 
 // v4.24.0: Aus dem Kategorie-Fenster der Budgetplanung heraus
 function katAddPosten() { katPostenAction('add'); }
 function katEditPosten(pid) { katPostenAction('edit', pid); }
-function katDeletePosten(pid) { katPostenAction('del', pid); }
-function katPostenAction(kind, pid) {
+function katEditSerie(kind, id) { katPostenAction('serie', id, kind); }   // v5.2.1
+function katPostenAction(kind, pid, serie) {
   if (activeKatIdx === null) return;
   const idx = activeKatIdx;
   const kat = getKategorien()[idx];
@@ -3522,68 +3653,67 @@ function katPostenAction(kind, pid) {
   closeKatModal();   // Eingaben sichern, Felder zurueck in die Card
   if (kind === 'add') openPostenModal(kat.id, null, idx);
   else if (kind === 'edit') openPostenModal(kat.id, pid, idx);
-  else { deletePosten(kat.id, pid); postenReturnKatIdx = idx; }
+  else openPostenModal(kat.id, null, idx, { kind: serie, id: pid });
 }
 function renderKatPostenManage(idx) {
   const host = document.getElementById('katPostenManage');
   if (!host) return;
   const kat = getKategorien()[idx];
   if (!kat) { host.innerHTML = ''; return; }
-  const list = activePosten(kat);   // v4.25.0: nur Posten, die in diesem Monat gelten
-  let html = `<button onclick="katAddPosten()" style="width: 100%; padding: 7px; font-size: 12px; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 6px; cursor: pointer; color: #166534; font-weight: 500;">➕ Posten hinzufügen</button>`;
-  if (list.length) {
-    html += `<details style="margin-top: 0.5rem;"><summary style="font-size: 12px; cursor: pointer;">Posten umbenennen oder löschen</summary><div style="margin-top: 0.5rem;">` +
-      list.map(pp => `
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px;">
-          <div style="min-width: 0;">
-            <span style="font-size: 13px; color: #374151;">${esc(pp.name)}</span>
-            ${postenHasRange(pp) ? `<div style="font-size: 11px; color: #9ca3af;">${esc(postenRangeText(pp))}</div>` : ''}
-          </div>
-          <div style="display: flex; gap: 4px; flex-shrink: 0;">
-            <button onclick="katEditPosten('${pp.id}')" style="padding: 4px 9px; font-size: 11px; background: white; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer;">✏️</button>
-            <button onclick="katDeletePosten('${pp.id}')" style="padding: 4px 9px; font-size: 11px; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 4px; cursor: pointer;">🗑️</button>
-          </div>
-        </div>`).join('') + `</div></details>`;
-  }
-  host.innerHTML = html;
+  host.innerHTML = `<button onclick="katAddPosten()" style="width: 100%; min-height: 44px; padding: 7px; font-size: 13px; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 6px; cursor: pointer; color: #166534; font-weight: 500;">➕ Posten hinzufügen</button>`;   // v5.2.1: Umbenennen und Löschen stehen im Fenster des Postens
 }
 
 function savePostenFromModal() {
-  const name = document.getElementById('postenModalName').value.trim();
-  if (!name) { alert('Name ist erforderlich!'); return; }
-
-  const user = allData.users[currentUser];
-  const kat = user.kategorien.find(k => k.id === currentPostenKatId);
+  const { kat, posten, serie } = postenDaten();
   if (!kat) return;
+  const name = document.getElementById('postenModalName').value.trim(), text = document.getElementById('postenModalBetrag').value.trim(), betrag = betragLesen(text);
+  const doppelt = p => kat.posten.some(x => x.id !== p.id && postenKey(x.name) === postenKey(name) && postenOverlap(x, p));
+  const doppeltText = '„' + name + '“ gibt es in ' + kat.name + ' im selben Zeitraum schon.';
+  if (!name) { postenFehler('Name', 'Bitte einen Namen eingeben.'); return; }
+  let id, art = 'posten_';
 
-  const dupKey = postenKey(name);
-  const conflictMsg = 'Einen Posten mit diesem Namen gibt es in dieser Kategorie im selben Zeitraum schon. Bitte einen anderen Namen oder Zeitraum wählen.';
-
-  if (currentPostenId) {
-    // Bearbeiten (nur Name)
-    const posten = kat.posten.find(p => p.id === currentPostenId);
+  if (serie) {
+    // Nur der Name, in allen Jahren
+    id = serie.id;
+    art = postenSerie.kind === 'fixkosten' ? 'fix_' : 'spar_';
+    if (name !== serie.name) serienSaveItem(postenSerie.kind, serienList(postenSerie.kind).indexOf(serie), Object.assign({}, serie, { name }), serie.scope === 'from' ? 'all' : 'year');
+  } else {
+    if (betrag === null) { postenFehler('Betrag', 'Das ist kein Betrag. Bitte so eingeben: 47,80'); return; }
     if (posten) {
       // v4.24.0.1 + v4.25.0: gleicher Name ist nur erlaubt, wenn sich die Zeitraeume nicht ueberschneiden
-      if (kat.posten.some(p => p.id !== posten.id && postenKey(p.name) === dupKey && postenOverlap(p, posten))) { alert(conflictMsg); return; }
+      if (name !== posten.name && doppelt(posten)) { postenFehler('Name', doppeltText); return; }
+      id = posten.id;
       posten.name = name;
+      const k0 = postenHeute(), wert = text === postenStart.betrag ? planBetragIdx(k0, id) : betrag;
+      if (text !== postenStart.betrag) planBetragSetzen(k0, id, wert);
+      if (postenBereich === 'ab') postenSpaeter(posten).forEach(k => planBetragSetzen(k, id, wert));
+    } else {
+      // Neu, mit Geltungsbereich. Der Betrag ist Pflicht und gilt für jeden Monat des Zeitraums in angelegten Jahren
+      if (!text) { postenFehler('Betrag', 'Bitte einen Betrag eingeben. 0 ist auch erlaubt.'); return; }
+      const sc = readPostenScope();
+      if (sc.error) { cloudToast(sc.error, true); return; }
+      const neu = { id: generateId(), name, von: sc.von };
+      if (sc.bis) neu.bis = sc.bis;
+      if (doppelt(neu)) { postenFehler('Name', doppeltText); return; }
+      id = neu.id;
+      kat.posten.push(neu);
+      postenMonate(neu, () => true).forEach(k => planBetragSetzen(k, id, betrag));
     }
-  } else {
-    // Neu, mit Geltungsbereich
-    const sc = readPostenScope();
-    if (sc.error) { alert(sc.error); return; }
-    const neu = { id: generateId(), name, von: sc.von };
-    if (sc.bis) neu.bis = sc.bis;
-    if (kat.posten.some(p => postenKey(p.name) === dupKey && postenOverlap(p, neu))) { alert(conflictMsg); return; }
-    kat.posten.push(neu);
   }
 
   saveAllData();
-  const ret = postenReturnKatIdx; postenReturnKatIdx = null;   // v4.24.0: vor closeModal sichern
-  closePostenModal();
+  closePostenModal();   // öffnet das Kategorie-Fenster wieder, aus dem es aufgerufen wurde
+  const ret = activeKatIdx;
   renderKategorienTab();
+  if (serie) { renderFixkosten(); renderSparkonten(); }
   inputsDirty = true; // v4.7.3: Posten geändert → Tab 0 neu rendern
   renderInputs();     // v4.24.0: Budgetplanung sofort aktualisieren
-  if (ret !== null) { try { openKatModal(ret); } catch (e) {} }
+  buildInputCache();
+  if (ret === null) return;
+  openKatModal(ret);
+  const feld = document.getElementById(art + id), box = feld && feld.closest('.subcategory-box');
+  if (box) { box.classList.add('posten-neu'); box.scrollIntoView({ block: 'nearest' }); }
+  showSuccessMessage('✅ Gespeichert');
 }
 
 function deletePosten(katId, postenId) {
@@ -4537,6 +4667,9 @@ function updateYearDisplay() {
   let yearDisplay = document.getElementById('yearDisplay4a');
   if (yearDisplay) yearDisplay.textContent = currentYear;
 }
+// v5.2.1: Name im Kategorie-Fenster, ein Tipp öffnet das Fenster zum Bearbeiten
+function postenNameKnopf(name, tun) { return `<button type="button" class="posten-name" aria-label="${esc(name)} bearbeiten"${tun ? ` onclick="${tun}"` : ''}>${esc(name)}</button>`; }
+
 function renderInputs() {
   try {
     // Safety check
@@ -4588,7 +4721,7 @@ function renderInputs() {
         const subcat = posten.name;
         const value = planBetrag(currentYear, currentMonth, posten.id) || '';
         const inputId = 'posten_' + posten.id;
-        subHtml += `<div class="subcategory-box"><label class="subcat-label">${subcat}</label><input type="number" step="0.01" id="${inputId}" value="${value}" onchange="onBudgetInputChange(this)"></div>`;
+        subHtml += `<div class="subcategory-box">${postenNameKnopf(subcat, `katEditPosten('${posten.id}')`)}<input type="number" step="0.01" id="${inputId}" value="${value}" aria-label="Betrag ${esc(subcat)}" onchange="onBudgetInputChange(this)"></div>`;
       });
 
     // ✨ v3.8.0: Add dynamic Fixkosten items from same category
@@ -4600,11 +4733,11 @@ function renderInputs() {
       const inputId = 'fix_' + fkItem.id;
       
       // Show with STANDARD badge
-      subHtml += `<div class="subcategory-box" style="background: #eff6ff; border-color: #bfdbfe;">
-        <label class="subcat-label" style="color: #3B82F6; font-weight: 600;">📌 ${fkItem.name}</label>
+      subHtml += `<div class="subcategory-box posten-fix" style="background: #eff6ff; border-color: #bfdbfe;" onclick="katEditSerie('fixkosten', '${fkItem.id}')">
+        ${postenNameKnopf('📌 ' + fkItem.name, '')}
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 10px; background: #3B82F6; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">STANDARD</span>
-          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" title="Betrag im Tab Fixkosten bzw. Sparkonten ändern" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
+          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
       </div>`;
     });
@@ -4618,11 +4751,11 @@ function renderInputs() {
       const inputId = 'spar_' + skItem.id;
       
       // Show with SPAREN badge
-      subHtml += `<div class="subcategory-box" style="background: #f0fdf4; border-color: #86efac;">
-        <label class="subcat-label" style="color: #16a34a; font-weight: 600;">🏦 ${skItem.name}</label>
+      subHtml += `<div class="subcategory-box posten-spar" style="background: #f0fdf4; border-color: #86efac;" onclick="katEditSerie('sparkonten', '${skItem.id}')">
+        ${postenNameKnopf('🏦 ' + skItem.name, '')}
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 10px; background: #16a34a; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">SPAREN</span>
-          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" title="Betrag im Tab Fixkosten bzw. Sparkonten ändern" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
+          <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
       </div>`;
     });
@@ -4651,7 +4784,7 @@ function renderInputs() {
       <div style="font-size: 11px; color: #666; line-height: 1.6;">
         <strong style="color: #3B82F6;">📌 STANDARD</strong> = Fixkosten (z.B. Netflix → Abos & Verträge)<br>
         <strong style="color: #16a34a;">🏦 SPAREN</strong> = Sparkonten (z.B. Notfallfonds → Sparkonten)<br>
-        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Ändern kannst du den Betrag im Tab Fixkosten bzw. Sparkonten ("nur dieses Jahr" oder "ab diesem Jahr").
+        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Tippe einen Eintrag an, um seinen Namen zu ändern. Den Betrag änderst du im Tab Fixkosten bzw. Sparkonten, das Fenster bringt dich direkt dorthin.
       </div>
     </div>
   </div>`;
@@ -8650,9 +8783,23 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.2.1: UI - POSTEN DIREKT BEARBEITEN -->
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.2.1 - UI: Posten direkt in der Budgetplanung bearbeiten (aktuell)</p>
+        <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
+          <strong>Name und Betrag an einer Stelle:</strong> Öffne eine Kategorie und tippe auf einen Namen mit ✎. Ein Fenster zeigt Name und Betrag. Vor dem Speichern steht dort in einem Satz, was sich ändert. Das Betragsfeld in der Kategorie kannst du weiter direkt ausfüllen.<br>
+          <strong>Nur dieser oder ab diesem Monat:</strong> Ein Betrag gilt zum Beispiel "Nur März" oder "Ab März" bis zum Ende deines letzten angelegten Jahres. Hat ein späterer Monat einen eigenen Betrag, warnt dich das Fenster vor dem Überschreiben.<br>
+          <strong>Neuer Posten mit Betrag:</strong> "Posten hinzufügen" fragt gleich nach dem Betrag. Er ist Pflicht, 0 ist erlaubt. Er steht dann in jedem Monat, für den der Posten gilt.<br>
+          <strong>Fixkosten und Sparkonten:</strong> Antippen ändert den Namen. Für den Betrag bringt dich das Fenster in den passenden Tab.<br>
+          <strong>Aufgeräumt:</strong> Die Liste "Posten umbenennen oder löschen" entfällt. Beides steht jetzt im Fenster des Postens.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Am Aufbau der Daten ändert sich nichts.<br>
+          <strong>Was testen:</strong> In einem Probemonat einen Posten umbenennen und den Betrag mit "Ab" ändern. Danach die Monate davor und danach vergleichen. Einen neuen Posten ohne Betrag speichern, die App muss nachfragen.
+        </p>
+      </div>
+
       <!-- v5.2.0.2: BUGFIX - NICHTS GEHT MEHR STILL VERLOREN -->
-      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.2 - Bugfix: Nichts geht mehr still verloren (aktuell)</p>
+      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca;">
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.0.2 - Bugfix: Nichts geht mehr still verloren</p>
         <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
           <strong>Zwei Fenster:</strong> Ist die App im selben Browser zweimal offen, überschreiben sich die Fenster nicht mehr. Das andere Fenster übernimmt die Änderung von selbst. Ändern beide denselben Betrag, gilt der zuletzt gespeicherte.<br>
           <strong>Vertippt:</strong> Kann die App eine Eingabe nicht als Zahl lesen, bleibt der alte Betrag stehen und das Feld wird kurz rot. Bisher wurde daraus 0. Das gilt auch im Schnellrechner.<br>

@@ -62,7 +62,7 @@ function anzeige(jahre) {
     aus[y + '-' + (m + 1)] = {
       kpi: ['income', 'spent', 'remaining', 'saverate', 'saldo', 'fixkostenKpiValue', 'incomeHint'].map(text),
       karten: [...document.querySelectorAll('.kat-card')].map(c => c.querySelector('.kat-card-name').textContent + ' ' + c.querySelector('.kat-card-meta').textContent + ' ' + c.querySelector('.kat-card-total').textContent),
-      felder: [...document.querySelectorAll('#categoriesContainer .subcategory-box')].map(b => b.querySelector('label').textContent + '=' + (b.querySelector('input') || {}).value),
+      felder: [...document.querySelectorAll('#categoriesContainer .subcategory-box')].map(b => b.querySelector('label, .posten-name').textContent + '=' + (b.querySelector('input') || {}).value),
       listen: ['fixkostenCategoryContainer', 'sparkontenCategoryContainer'].map(id => document.getElementById(id).textContent.replace(/\s+/g, ' ')),
       leer: monthHasManualAmounts(y, m),
       rechner: (b => { const t = szTotals(b.income, b.lines); return [t.income, t.aus.toFixed(2), t.spar.toFixed(2), t.quote, b.lines.length]; })(szBasisFromMonth(y, m))
@@ -95,7 +95,7 @@ function schritt([art, a, b, c, d, n]) {
       if (f.length) { f[a % f.length].value = (b * 13 % 700) + 0.5; onBudgetInputChange(); } return 'Betrag'; }
     case 2: if (kat) { openKategorieModal(kat.id); set('kategorieModalName', 'Kat ' + n); saveKategorieFromModal(); } return 'Kategorie umbenennen';
     case 3: if (pp) { openPostenModal(kat.id, pp.id); set('postenModalName', 'Posten ' + n); savePostenFromModal(); } return 'Posten umbenennen';
-    case 4: if (kat) { openPostenModal(kat.id); set('postenModalName', b % 3 ? 'Posten neu ' + n : 'Monatlich'); postenScopePreset(['month', 'year', 'from'][b % 3]); savePostenFromModal(); } return 'Posten neu';
+    case 4: if (kat) { openPostenModal(kat.id); set('postenModalName', b % 3 ? 'Posten neu ' + n : 'Monatlich'); if (document.getElementById('postenModalBetrag')) set('postenModalBetrag', '0'); postenScopePreset(['month', 'year', 'from'][b % 3]); savePostenFromModal(); } return 'Posten neu';
     case 5: if (pp) { deletePosten(kat.id, pp.id); set('postenDeleteScope', ['month', 'year', 'from', 'all'][d % 4]); confirmDeletePosten(); } return 'Posten löschen';
     case 6: budgetCopyPending = { sourceMonth: a % 12, sourceYear: 2025 + b % 3, copyIncome: !!(d % 2) }; performBudgetCopy(); return 'Monat kopieren';
     case 7: set('monthlyIncome', a % 3 ? 1000 + b : ''); window.setMonthlyIncome ? setMonthlyIncome() : einnahmeGeaendert(document.getElementById('monthlyIncome')); return 'Einkommen Monat';

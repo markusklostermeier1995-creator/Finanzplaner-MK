@@ -1297,3 +1297,33 @@ small { font-size: 12px; color: #999; }
   .empty-hint { background-color: #182e3f !important; border-color: #3b5f85 !important; color: #bcd4f5 !important; }
   .link-subtle { background: none !important; border: none !important; color: #9ca3af !important; }
 }
+
+/* v5.2.1: Posten direkt in der Budgetplanung bearbeiten */
+/* Name im Kategorie-Fenster: antippbar */
+.posten-name { display: block; width: 100%; min-height: 44px; margin: -4px 0 0; padding: 0; background: none !important; border: none !important; text-align: left; font-size: 13px; font-weight: 600; color: #1e293b !important; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
+.posten-name::after { content: ' ✎'; color: #3B82F6; font-size: 15px; }
+.posten-fix .posten-name { color: #2563eb !important; } .posten-spar .posten-name { color: #15803d !important; }
+.posten-fix, .posten-spar { cursor: pointer; } .posten-fix input, .posten-spar input { cursor: pointer !important; pointer-events: none; }
+.posten-neu { animation: postenNeu 1.8s ease-out; } @keyframes postenNeu { from { box-shadow: 0 0 0 3px #3B82F6; } to { box-shadow: 0 0 0 3px transparent; } }
+/* Fenster "Posten bearbeiten" */
+.posten-fenster { outline: none; } @media (min-width: 601px) { .posten-fenster { max-width: 440px; width: 94%; } }
+.posten-oben { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 0.9rem; }
+.posten-oben h2 { margin: 0; font-size: 18px; color: #1e293b; overflow-wrap: anywhere; } .posten-oben p { margin: 2px 0 0; font-size: 13px; color: #6b7280; }
+.posten-zu { flex: none; background: none !important; border: none; font-size: 20px; min-width: 44px; min-height: 44px; margin: -8px -8px 0 0; padding: 0; cursor: pointer; color: #666; }
+.posten-feld { margin-bottom: 0.9rem; } .posten-feld > label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+.posten-feld input { width: 100%; box-sizing: border-box; min-height: 48px; margin: 0; padding: 8px 10px; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; } .posten-feld input.posten-betrag { font-size: 22px; font-weight: 700; }
+.posten-feld input:focus { outline: none; border-color: #3B82F6; } .posten-feld input[aria-invalid=true] { border-color: #dc2626; }
+.posten-fehler { font-size: 13px; color: #b91c1c; margin: 4px 0 0; } .posten-fehler:empty { display: none; }
+.posten-wahl { display: flex; gap: 4px; background: #e5e7eb; border-radius: 9px; padding: 4px; margin-top: 8px; }
+.posten-wahl button { flex: 1; min-width: 0; min-height: 44px; border: none; border-radius: 6px; background: transparent !important; color: #374151; font-size: 14px; font-weight: 600; padding: 2px 4px; cursor: pointer; white-space: normal; }
+.posten-wahl button[aria-pressed=true] { background: #fff !important; color: #1e40af; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.posten-folge { min-height: 58px; box-sizing: border-box; margin: 0 0 4px; padding: 9px 11px; border-radius: 6px; background: #f0f7ff; font-size: 13px; line-height: 1.45; color: #374151; } .posten-folge b { color: #b45309; font-weight: 600; }
+.posten-link { display: block; background: none !important; border: none !important; color: #2563eb !important; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0; cursor: pointer; text-align: left; } .posten-rot { color: #b91c1c !important; }
+.posten-fuss { display: flex; gap: 8px; margin-top: 0.5rem; } .posten-fuss button { flex: 1; min-height: 46px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .posten-neu { animation: none; } }
+@media (prefers-color-scheme: dark) {
+  .posten-name, .posten-oben h2 { color: #e6e6e6 !important; } .posten-name::after { color: #8ab4ff; } .posten-fix .posten-name { color: #8ab4ff !important; } .posten-spar .posten-name { color: #86efac !important; }
+  .posten-oben p { color: #b0b0b0; } .posten-feld input { background: #222 !important; color: #eee !important; border-color: #666 !important; } .posten-feld input:focus { border-color: #8ab4ff !important; } .posten-feld input[aria-invalid=true] { border-color: #f87171 !important; } .posten-fehler, .posten-rot { color: #fca5a5 !important; }
+  .posten-wahl { background: #444; } .posten-wahl button { color: #d4d4d4; } .posten-wahl button[aria-pressed=true] { background: #1e3a5f !important; color: #cfe1ff; } .posten-folge { background: #182e3f; color: #d4d4d4; } .posten-folge b { color: #fbbf24; } .posten-link:not(.posten-rot) { color: #8ab4ff !important; }
+}
+.posten-wahl[hidden], .posten-link[hidden], .posten-folge[hidden] { display: none; }
