@@ -20,7 +20,8 @@ function serieJahrEigen(kind, y) {
   const liste = (allData.users[currentUser][kind] || {})[y];
   if (!Array.isArray(liste)) return false;
   const kern = l => l.filter(it => it.scope !== 'from' || it.ov || serieAktiv(it, y, 0)).map(it => cloudCanonical(Object.assign({}, it, { ov: !!it.ov }))).sort().join();
-  return kern(liste) !== kern(serienVorlage(kind, y));
+  // v5.2.0.1: Ein Jahr, das nur angesehen wurde, solange der Reihenwert fehlte, soll nicht plötzlich als angelegt gelten
+  return kern(liste) !== kern(serienVorlage(kind, y)) && kern(liste) !== kern(serienVorlage(kind, y, true));
 }
 function jahrBuchungen(y) { return buchungenVon(currentUser).filter(b => b.datum.startsWith(y + '-')).length; }
 
@@ -231,10 +232,18 @@ function jahrEntfernen(y) {
     spaeter.forEach(j => { ensureSerienForYear(kind, j); if (!u[kind][j]) u[kind][j] = []; });
     serienYears(kind).filter(j => !jahre.includes(j)).forEach(j => { delete u[kind][j]; });   // nur angesehene Jahre: entstehen bei Bedarf neu
   });
+  // v5.2.0.1: Was spätere, noch nicht angelegte Jahre über dieses Jahr geerbt hätten, im letzten Jahr danach festhalten
+  const letztes = spaeter[spaeter.length - 1], reihen = {};
+  ['fixkosten', 'sparkonten'].forEach(kind => { reihen[kind] = letztes ? serienVorlage(kind, letztes + 1) : []; });
   const erbe = spaeter.find(j => getStandardInfo(j).from === y);
   if (erbe) setStandardEinnahme(erbe, getStandardInfo(erbe).value);
   MONTHS.forEach((_, m) => { delete (u.plan || {})[ymStr(y, m)]; });
   ['einnahmenStandard', 'fixkosten', 'sparkonten'].forEach(f => { if (u[f]) delete u[f][y]; });
+  ['fixkosten', 'sparkonten'].forEach(kind => {
+    Object.keys(reihenMerk(kind, y)).forEach(id => reihenMerkLoeschen(kind, y, id));
+    const danach = letztes ? reihenStand(kind, letztes + 1) : {};
+    reihen[kind].filter(it => cloudCanonical(danach[it.id]) !== cloudCanonical(it)).forEach(it => reiheMerken(kind, letztes, it));
+  });
   u.jahre = Object.assign({}, u.jahre, { [y]: false });
   jahreGesehen[currentUser].delete(y);
 }

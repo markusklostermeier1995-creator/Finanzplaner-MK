@@ -88,6 +88,7 @@ function schritt([art, a, b, c, d, n]) {
     set(vor + 'Type', d % 2 ? 'monatsausgabe' : 'jahresausgabe'); set(vor + 'Name', 'Eintrag ' + n); set(vor + 'Betrag', (a * 7 % 900) + 1.25);
     fix ? saveFixkostenFromModal() : saveSparkontenFromModal();
   };
+  const reihe = i => liste[i] && liste[i].scope === 'from';   // Reihen ändern und löschen sich seit 5.2.0.1 bewusst anders, das prüft tests/v5_2_0_1.js
   switch (art) {
     case 0: case 1: {   // Betrag ändern
       const f = [...document.querySelectorAll('#categoriesContainer input:not([readonly])')];
@@ -100,13 +101,13 @@ function schritt([art, a, b, c, d, n]) {
     case 7: set('monthlyIncome', a % 3 ? 1000 + b : ''); window.setMonthlyIncome ? setMonthlyIncome() : einnahmeGeaendert(document.getElementById('monthlyIncome')); return 'Einkommen Monat';
     case 8: set('standardGehaltInput', 2000 + a); saveStandardGehaltInline(); return 'Standard';
     case 9: serieDialog(-1); return kind + ' neu';
-    case 10: if (liste.length) serieDialog(a % liste.length); return kind + ' ändern';
-    case 11: if (liste.length) { const i = a % liste.length; (fix ? openDeleteConfirm : openDeleteConfirmSparkonten)({ stopPropagation() {} }, i, 'x'); const s = document.getElementById(fix ? 'deleteScope' : 'deleteScopeSparkonten'); if (s.options.length) s.selectedIndex = b % s.options.length; (fix ? confirmDelete : confirmDeleteSparkonten)(); } return kind + ' löschen';
+    case 10: if (liste.length && !reihe(a % liste.length)) serieDialog(a % liste.length); return kind + ' ändern';
+    case 11: if (liste.length && !reihe(a % liste.length)) { const i = a % liste.length; (fix ? openDeleteConfirm : openDeleteConfirmSparkonten)({ stopPropagation() {} }, i, 'x'); const s = document.getElementById(fix ? 'deleteScope' : 'deleteScopeSparkonten'); if (s.options.length) s.selectedIndex = b % s.options.length; (fix ? confirmDelete : confirmDeleteSparkonten)(); } return kind + ' löschen';
     case 12: deleteMonth(); return 'Monat leeren';
     case 13: if (kats.length > 3) { openKategorieDeleteModal(kat.id); confirmDeleteKategorie(); } return 'Kategorie löschen';
     case 14: openKategorieModal(); set('kategorieModalName', 'Neue Kat ' + n); document.querySelector(`input[name="kategorieTag"][value="${a % 2 ? 'sparen' : 'ausgaben'}"]`).checked = true; saveKategorieFromModal(); return 'Kategorie neu';
     case 15: resetToStandardIncome(); return 'Standard wiederherstellen';
-    case 16: deleteAllInYear(kind, currentYear, a % 2 ? 'from' : 'year'); saveAllData(); return kind + ' alle löschen';
+    case 16: if (liste.some((_, i) => reihe(i))) return 'alle löschen übersprungen'; deleteAllInYear(kind, currentYear, a % 2 ? 'from' : 'year'); saveAllData(); return kind + ' alle löschen';
     case 17: saveMonth(); return 'Monat speichern';
   }
 }
