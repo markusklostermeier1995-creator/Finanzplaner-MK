@@ -25,7 +25,7 @@ const neu = bauen(), alt = execFileSync('git', ['show', 'e79b722d:index.html'], 
   };
   const daten = p => p.evaluate(() => { flushPendingSave(); return cloudCanonical(allData); });
   const fenster = async (p, ziel) => { await p.keyboard.press('Escape'); await p.click('#tab0 .jahr-neu-knopf'); if (ziel) await p.selectOption('#jahrNeu', String(ziel)); return stand1(p); };
-  const stand1 = p => p.evaluate(() => { const f = document.getElementById('jahrQuelle'), t = i => document.getElementById(i), s = i => t(i).style.display !== 'none'; return { liste: [...f.options].map(o => o.text), wahl: f.value, werte: t('jahrInfoWerte').textContent, reihen: t('jahrInfoReihen').textContent, einkommen: s('jahrEinkommenZeile'), einzeln: s('jahrEinzelnZeile') }; });
+  const stand1 = p => p.evaluate(() => { const f = document.getElementById('jahrQuelle'), t = i => document.getElementById(i), s = i => t(i).style.display !== 'none'; return { liste: [...f.options].map(o => o.text), wahl: f.value, werte: t('jahrInfoWerte').textContent, reihen: t('jahrInfoReihen').textContent.replace('Einkommen', 'Gehalt'), einkommen: s('jahrEinkommenZeile'), einzeln: s('jahrEinzelnZeile') }; });
   const W = y => `Werte aus ${y} übernehmen`, N = y => `${y} (nichts zu übernehmen)`, L = 'Leer beginnen', GRUND = y => `In der Budgetplanung ${y} stehen keine Beträge, deshalb gibt es nichts zu übernehmen.`;
   const teile = {
     // Überall Beträge: Vorschlag, Texte und angelegtes Jahr wie in 5.1.3
@@ -42,7 +42,7 @@ const neu = bauen(), alt = execFileSync('git', ['show', 'e79b722d:index.html'], 
     async leer() {
       const o = { leeren: [2024, 2025, 2026, 2027], ohneEinkommen: true }, [a, b] = await Promise.all([oeffnen('/alt', o), oeffnen('/neu', o)]);
       assert.ok(!(await fenster(a, 2028)).liste.includes(W(2027)));
-      const s = await fenster(b, 2028); assert.deepEqual(s.liste, [2024, 2025, 2026, 2027].map(N).concat(L)); assert.equal(s.wahl, '2027'); assert.equal(s.werte, GRUND(2027)); assert.match(s.reihen, /^Von selbst gelten: \d+ Einträge aus Fixkosten und Sparkonten, Einkommen/); assert.ok(!s.einkommen && !s.einzeln);
+      const s = await fenster(b, 2028); assert.deepEqual(s.liste, [2024, 2025, 2026, 2027].map(N).concat(L)); assert.equal(s.wahl, '2027'); assert.equal(s.werte, GRUND(2027)); assert.match(s.reihen, /^Von selbst gelten: \d+ Einträge aus Fixkosten und Sparkonten, Gehalt/); assert.ok(!s.einkommen && !s.einzeln);
       // Mit diesem Jahr angelegt ist dasselbe wie leer begonnen
       const c = await oeffnen('/neu', o); await fenster(c, 2028); await c.selectOption('#jahrQuelle', ''); assert.equal((await stand1(c)).werte, 'Alle zwölf Monate beginnen ohne Beträge.');
       for (const p of [b, c]) await p.click('#jahrAnlegenKnopf'); assert.equal(await daten(b), await daten(c));

@@ -182,14 +182,17 @@ function updateIncomeHint() {
   const note = document.getElementById('standardInheritNote');
   const info = getStandardInfo(currentYear);
   if (h) {
-    if (monatsEinnahme(currentYear, currentMonth)) h.textContent = 'abweichend in diesem Monat';
+    const weitere = weitereEinnahmen(currentYear, currentMonth);   // v5.2.0
+    if (gehaltAbweichend(currentYear, currentMonth)) h.textContent = weitere ? 'Gehalt abweichend' : 'abweichend in diesem Monat';
     else if (!info.value) h.textContent = 'Standard festlegen';
     else if (info.legacy) h.textContent = 'Standard (bisheriger Wert)';
     else if (info.from !== currentYear) h.textContent = 'Standard (aus ' + info.from + ')';
     else h.textContent = 'Standard ' + currentYear;
+    if (weitere) h.textContent += ', dazu €' + formatNum(weitere);
   }
+  updateEinnahmenSummen();
   if (note) {
-    if (!info.value) note.textContent = 'Noch kein Standard festgelegt. Gib hier dein monatliches Einkommen ein.';
+    if (!info.value) note.textContent = 'Noch kein Standard festgelegt. Gib hier dein monatliches Gehalt ein.';
     else if (info.legacy) note.textContent = 'Bisheriger Wert aus dem Profil. Gib einen Betrag ein, um ' + currentYear + ' festzulegen.';
     else if (info.from !== currentYear) note.textContent = 'Übernommen aus ' + info.from + '. Gib einen Betrag ein, um ' + currentYear + ' festzulegen.';
     else note.textContent = '';
@@ -214,9 +217,11 @@ function stepMonth(delta) {
 function openIncomeModal() {
   const names = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   document.getElementById('incomeModalMonth').textContent = names[currentMonth] + ' ' + currentYear;
+  renderEinnahmen();
   document.getElementById('incomeModal').classList.add('active');
 }
 function closeIncomeModal() {
+  if (document.activeElement && document.activeElement.closest('#incomeModal')) document.activeElement.blur();   // v5.2.0: offene Eingabe noch übernehmen
   document.getElementById('incomeModal').classList.remove('active');
   try { updateSummary(); } catch (e) {}
 }
@@ -277,10 +282,6 @@ function ensureReleaseNotes() {
 }
 
 function updateYearDisplay() {
-  document.getElementById('yearLabel').textContent = currentYear;
-  const monthlyStandard = getMonthlyStandard();
-  document.getElementById('standardDisplay').textContent = monthlyStandard.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  
   // v4.4.4: Update year display in button if it exists
   let yearDisplay = document.getElementById('yearDisplay4a');
   if (yearDisplay) yearDisplay.textContent = currentYear;

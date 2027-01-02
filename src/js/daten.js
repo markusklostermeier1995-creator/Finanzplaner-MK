@@ -3,12 +3,18 @@
 // ============================================================
 // DATA_FORMAT nur erhöhen, wenn eine ältere App die Daten falsch lesen, überschreiben oder verlieren könnte (= Pflicht-Update).
 // Steht als dataFormat neben den Daten im Cloud-Paket und im Export; fehlt die Angabe (bis v4.29.0), gilt 1.
-const DATA_FORMAT = 3;   // 3 (v5.0.1): Buchungen neben den Daten. Der Aufbau von allData selbst ist weiter 2.
+const DATA_FORMAT = 4;   // 3 (v5.0.1): Buchungen neben den Daten. 4 (v5.2.0): mehrere Einnahmen je Monat, ältere Apps zählen nur das Gehalt. allData selbst bleibt Aufbau 2.
 const STORAGE_KEY = 'gehaltsplaner_daten';
 const STORAGE_KEY_V1 = 'haushaltsbuch_multiuser';   // Aufbau 1 (bis v4.30.0): wird nur noch gelesen und bleibt als alter Stand liegen
 const MIGRATION_KEY = 'gp_umstellung';
 const CLOUD_META_KEY = 'gp_cloud_meta';
-const EINNAHME_GEHALT = 'gehalt';   // erste Einnahmen-Kategorie, weitere kommen mit 5.2
+const EINNAHME_GEHALT = 'gehalt';   // der einzige Einnahmen-Posten mit Standard fürs Jahr
+// v5.2.0: Einnahmen mit Kategorien und Posten. Die IDs der Posten stehen in plan[Monat].einnahmen und ändern sich nie.
+const EINNAHMEN_START = [
+  { id: 'gehalt', name: 'Gehalt', posten: [{ id: EINNAHME_GEHALT, name: 'Gehalt' }] },
+  { id: 'kapital', name: 'Kapitalerträge', posten: [{ id: 'zinsen', name: 'Zinsen' }, { id: 'dividenden', name: 'Dividenden' }] },
+  { id: 'andere', name: 'Andere Erträge', posten: [{ id: 'andere', name: 'Andere Erträge' }] }
+];
 
 // Aufbau 1 -> 2 für einen Benutzer. Die vergebenen IDs hängen nur von den Daten ab: Zwei Geräte mit gleichem Stand
 // kommen zum selben Ergebnis, sonst sähe der Abgleich einen Konflikt.
@@ -187,18 +193,35 @@ function planMonatAnlegen(y, m) {
   return u.plan[key];
 }
 function planBetrag(y, m, postenId) { return planMonat(y, m).posten[postenId] || 0; }
-// Abweichendes Einkommen eines Monats; 0 = es gilt der Standard
-function monatsEinnahme(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] || 0; }
-function setMonatsEinnahme(y, m, betrag) {
-  if (betrag > 0) { const md = planMonatAnlegen(y, m); md.einnahmen = Object.assign({}, md.einnahmen, { [EINNAHME_GEHALT]: betrag }); return; }
+// Bis v5.1.5 steht in den Daten nur eine flache Liste mit "Gehalt". Sie wird nicht umgeschrieben (sonst sähe der Abgleich auf jedem Gerät
+// eigene Änderungen), es gilt dann die Startaufteilung.
+function einnahmenKategorien() {
+  const liste = allData.users[currentUser].einnahmen;
+  return Array.isArray(liste) && liste.some(k => k && Array.isArray(k.posten)) ? liste.filter(k => k && Array.isArray(k.posten)) : EINNAHMEN_START;
+}
+// Steht im Monat ein eigenes Gehalt? Auch 0 zählt (Monat ohne Gehalt), ohne Eintrag gilt der Standard.
+function gehaltAbweichend(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] !== undefined; }
+// Eingetragener Betrag eines Einnahmen-Postens, 0 ohne Eintrag
+function monatsEinnahme(y, m, id = EINNAHME_GEHALT) { return (planMonat(y, m).einnahmen || {})[id] || 0; }
+// Alles außer Gehalt: Zinsen, Dividenden, andere Erträge. Dafür gibt es keinen Standard.
+function weitereEinnahmen(y, m) {
+  const e = planMonat(y, m).einnahmen || {};
+  return Object.keys(e).reduce((s, id) => id === EINNAHME_GEHALT ? s : s + (e[id] || 0), 0);
+}
+function monatsEinnahmen(y, m) { return (gehaltAbweichend(y, m) ? monatsEinnahme(y, m) : getStandardInfo(y).value) + weitereEinnahmen(y, m); }
+// betrag null = Eintrag entfernen. 0 wird nur beim Gehalt gespeichert, sonst ist es dasselbe wie kein Eintrag.
+function setMonatsEinnahme(y, m, betrag, id = EINNAHME_GEHALT) {
+  if (betrag > 0 || (betrag === 0 && id === EINNAHME_GEHALT)) { const md = planMonatAnlegen(y, m); md.einnahmen = Object.assign({}, md.einnahmen, { [id]: betrag }); return; }
   const md = planMonat(y, m);
   if (!md.einnahmen) return;
-  delete md.einnahmen[EINNAHME_GEHALT];
+  delete md.einnahmen[id];
   if (!Object.keys(md.einnahmen).length) delete md.einnahmen;
 }
+// betrag null = eigenen Standard des Jahres entfernen (dann gilt der frühere). 0 = ab diesem Jahr kein Standard.
 function setStandardEinnahme(y, betrag) {
   const u = allData.users[currentUser];
   if (!u.einnahmenStandard) u.einnahmenStandard = {};
+  if (betrag === null) { delete u.einnahmenStandard[y]; return; }
   u.einnahmenStandard[y] = Object.assign({}, u.einnahmenStandard[y], { [EINNAHME_GEHALT]: betrag });
 }
 // Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie

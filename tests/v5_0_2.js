@@ -20,7 +20,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
 
 (async () => {
   assert.equal(bauen(), neu, 'index.html passt nicht zu src/, bitte "node bauen.js" ausführen');
-  assert.ok(neu.includes('const DATA_FORMAT = 3;')); ok('index.html entspricht src/, Datenversion unverändert');
+  assert.ok(neu.includes('const DATA_FORMAT = 4;')); ok('index.html entspricht src/');
   let chartDa = true, netz = true, served = null, chartWarten = 0;
   const srv = http.createServer((q, r) => {
     if (!netz) return q.socket.destroy();
@@ -60,7 +60,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
       kopie.querySelectorAll('[id*="ChartLegend"], #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
-      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
+      return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/Einkommen/g, 'Einnahmen').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
     const aktionen = {
       monat: d => { switchTab(0); if (currentYear * 12 + currentMonth === (d ? 2027 * 12 + 11 : 2024 * 12)) return; stepMonth(d ? 1 : -1); },   // nur in vorhandenen Jahren (seit 5.1.0 fragt die App sonst). Monat und Jahr lassen sich nur in der Budgetplanung wechseln
@@ -68,7 +68,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       tab: x => switchTab(x % 4), menue: x => goSection(['users', 'settings', 'calc', 'notes', 'budget'][x % 5]),
       benutzer: x => switchToUser(String(1 + x % 2)),
       betrag: x => { const l = document.querySelectorAll('#categoriesContainer input:not([readonly])'); if (!l.length) return; const e = l[x % l.length]; e.value = x * 1.25; e.dispatchEvent(new Event('change', { bubbles: true })); },
-      einkommen: x => { document.getElementById('monthlyIncome').value = x % 3 ? 2000 + x : ''; setMonthlyIncome(); },
+      einkommen: x => { document.getElementById('monthlyIncome').value = x % 3 ? 2000 + x : ''; window.setMonthlyIncome ? setMonthlyIncome() : einnahmeGeaendert(document.getElementById('monthlyIncome')); },
       fixkosten: x => { switchTab(1); const l = serienList('fixkosten'), i = x % (l.length + 1) - 1; openFixkostenModal(i, i < 0); document.getElementById('modalName').value = 'Fix ' + x; document.getElementById('modalBetrag').value = 5 + x; if (i < 0) document.getElementById('modalCategory').selectedIndex = 1 + x % 3; document.getElementById('modalScope').value = x % 2 ? 'from' : 'year'; saveFixkostenFromModal(); },
       sparkonto: x => { switchTab(2); const l = serienList('sparkonten'), i = x % (l.length + 1) - 1; openSparkontenModal(i, i < 0); document.getElementById('sparkontenModalName').value = 'Spar ' + x; document.getElementById('sparkontenModalBetrag').value = 5 + x; if (i < 0) document.getElementById('sparkontenModalCategory').selectedIndex = 1 + x % 3; saveSparkontenFromModal(); },
       fixWeg: x => { switchTab(1); const l = serienList('fixkosten'); if (l.length > 2) deleteFixkosten(x % l.length); },

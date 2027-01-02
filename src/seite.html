@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.1.5 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -157,34 +157,30 @@
     </div>
   </div>
 
-  <!-- v4.19.0: Einkommen-Fenster (Standard fürs Jahr + Ausnahme für einen Monat) -->
+  <!-- v4.19.0: Einnahmen-Fenster; v5.2.0: ein Betrag je Posten für den Monat, darunter der Standard fürs Jahr (nur Gehalt) -->
   <div class="modal" id="incomeModal" style="z-index: 99997;">
-    <div class="modal-content" style="max-width: 380px; width: 92%;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="margin: 0; font-size: 18px;">💰 Einkommen</h2>
-        <button onclick="closeIncomeModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0;" aria-label="Schließen">✕</button>
+    <div class="modal-content" style="max-width: 400px; width: 92%;" role="dialog" aria-labelledby="incomeModalTitel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <h2 id="incomeModalTitel" style="margin: 0; font-size: 18px;">💰 Einnahmen</h2>
+        <button onclick="closeIncomeModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0; min-width: 44px; min-height: 44px;" aria-label="Schließen">✕</button>
       </div>
 
       <div class="income-section">
-        <h3>Standard für <span id="standardGehaltYear">2025</span></h3>
+        <h3><span id="incomeModalMonth">Januar</span></h3>
+        <div id="einnahmenListe"></div>
+        <div class="ein-summe"><span>Summe</span><span id="einnahmenSumme"></span></div>
+      </div>
+
+      <div class="income-section">
+        <h3><label for="standardGehaltInput">Standard-Gehalt für <span id="standardGehaltYear">2025</span></label></h3>
         <div class="schritt-row">
-          <input type="number" id="standardGehaltInput" placeholder="4000" class="schritt-input" onchange="saveStandardGehaltInline()">
+          <input type="number" inputmode="decimal" step="0.01" id="standardGehaltInput" placeholder="4000" class="schritt-input" onchange="saveStandardGehaltInline()">
         </div>
-        <p class="schritt-hint" style="margin-top: 6px;">Gilt für alle Monate des Jahres, wenn nichts anderes gesetzt ist.</p>
+        <p class="schritt-hint" style="margin-top: 6px;">Gilt für alle Monate des Jahres, in denen oben kein Gehalt steht.</p>
         <p class="schritt-hint" id="standardInheritNote" style="margin-top: 4px;"></p>
       </div>
 
-      <div class="income-section">
-        <h3>Nur <span id="incomeModalMonth">Januar</span> abweichend</h3>
-        <div class="schritt-row">
-          <input type="number" id="monthlyIncome" placeholder="Betrag nur für diesen Monat" class="schritt-input">
-          <button onclick="setMonthlyIncome()" class="btn-schritt btn-schritt-primary">Setzen</button>
-          <button onclick="resetToStandardIncome()" class="btn-schritt btn-schritt-success">🔄 Standard</button>
-        </div>
-        <p class="schritt-hint" style="margin-top: 6px;">Standard <span id="yearLabel">2024</span>: <span id="standardDisplay">4395</span></p>
-      </div>
-
-      <button class="btn-primary" style="width: 100%;" onclick="closeIncomeModal()">Fertig</button>
+      <button class="btn-primary" style="width: 100%; min-height: 44px;" onclick="closeIncomeModal()">Fertig</button>
     </div>
   </div>
 
@@ -387,7 +383,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.1.5</div>
+        <div class="version">v5.2.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -463,7 +459,7 @@
 
       <!-- KPI ZUSAMMENFASSUNG -->
       <div class="summary-grid" style="margin-bottom: 1.5rem;">
-        <div class="kpi kpi-click" onclick="openIncomeModal()" role="button" tabindex="0" title="Einkommen ändern"><div class="kpi-label">Einkommen <span class="kpi-edit">✎</span></div><div class="kpi-value" id="income">€0</div><div class="kpi-sub" id="incomeHint"></div></div>
+        <div class="kpi kpi-click" onclick="openIncomeModal()" role="button" tabindex="0" title="Einnahmen ändern"><div class="kpi-label">Einnahmen <span class="kpi-edit">✎</span></div><div class="kpi-value" id="income">€0</div><div class="kpi-sub" id="incomeHint"></div></div>
         <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="spent">€0</div></div>
         <div class="kpi"><div class="kpi-label">Fixkosten</div><div class="kpi-value" id="fixkostenKpiValue">€0</div><div style="font-size: 10px; color: #aaa; margin-top: 3px;">in Ausgaben enthalten</div></div>
         <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="remaining">€0</div></div>

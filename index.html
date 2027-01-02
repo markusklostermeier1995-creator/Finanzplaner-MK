@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.1.5 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.0 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -994,7 +994,10 @@ small { font-size: 12px; color: #999; }
   .jahr-neu-knopf { background: #182f3f !important; color: #9fb2ef !important; }
   .jahr-neu-knopf:active { background: #18293f !important; }
   .income-section { background: #182f3f !important; }
-  .income-section h3 { color: #9fb2ef !important; }
+  .income-section h3, .ein-summe { color: #9fb2ef !important; }
+  .ein-kat, .ein-zeile label { color: #e6e6e6 !important; }
+  .ein-kat, .ein-kat ~ .ein-haupt, .ein-summe { border-color: #35516b !important; }
+  .ein-hinweis { color: #a8b3c0 !important; }
   .schritt-card { background: #182f3f !important; }
   .schritt-label { color: #9fb2ef !important; }
   .schritt-select, .schritt-input { background: #2a2a2a !important; color: #abc0e3 !important; }
@@ -1184,6 +1187,17 @@ small { font-size: 12px; color: #999; }
 .kpi-sub { font-size: 10px; color: #aaa; margin-top: 3px; min-height: 12px; }
 .income-section { background: #f0f9ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.75rem; }
 .income-section h3 { margin: 0 0 0.5rem 0; font-size: 13px; color: #1e40af; }
+/* v5.2.0: Einnahmen je Posten */
+.ein-kat { display: flex; justify-content: space-between; gap: 8px; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #bfdbfe; font-size: 13px; font-weight: 700; color: #333; }
+.ein-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.ein-zeile label { flex: 1; min-width: 0; font-size: 13px; color: #333; overflow-wrap: anywhere; }
+.income-section .schritt-input { min-height: 44px; }
+.ein-zeile .schritt-input { flex: none; width: 130px; text-align: right; font-size: 16px; }
+.ein-haupt label { font-weight: 700; }
+.ein-kat ~ .ein-haupt { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #bfdbfe; }
+.ein-hinweis { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 8px; margin-top: 4px; font-size: 11px; color: #64748b; text-align: right; }
+.ein-hinweis .link-subtle { padding: 6px 0; }
+.ein-summe { display: flex; justify-content: space-between; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 2px solid #93c5fd; font-size: 15px; font-weight: 700; color: #1e40af; }
 /* SCHRITT-KARTE: einheitliches Design */
 .schritt-card {
   background: #f0f9ff;
@@ -1438,34 +1452,30 @@ small { font-size: 12px; color: #999; }
     </div>
   </div>
 
-  <!-- v4.19.0: Einkommen-Fenster (Standard fürs Jahr + Ausnahme für einen Monat) -->
+  <!-- v4.19.0: Einnahmen-Fenster; v5.2.0: ein Betrag je Posten für den Monat, darunter der Standard fürs Jahr (nur Gehalt) -->
   <div class="modal" id="incomeModal" style="z-index: 99997;">
-    <div class="modal-content" style="max-width: 380px; width: 92%;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="margin: 0; font-size: 18px;">💰 Einkommen</h2>
-        <button onclick="closeIncomeModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0;" aria-label="Schließen">✕</button>
+    <div class="modal-content" style="max-width: 400px; width: 92%;" role="dialog" aria-labelledby="incomeModalTitel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <h2 id="incomeModalTitel" style="margin: 0; font-size: 18px;">💰 Einnahmen</h2>
+        <button onclick="closeIncomeModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 0; min-width: 44px; min-height: 44px;" aria-label="Schließen">✕</button>
       </div>
 
       <div class="income-section">
-        <h3>Standard für <span id="standardGehaltYear">2025</span></h3>
+        <h3><span id="incomeModalMonth">Januar</span></h3>
+        <div id="einnahmenListe"></div>
+        <div class="ein-summe"><span>Summe</span><span id="einnahmenSumme"></span></div>
+      </div>
+
+      <div class="income-section">
+        <h3><label for="standardGehaltInput">Standard-Gehalt für <span id="standardGehaltYear">2025</span></label></h3>
         <div class="schritt-row">
-          <input type="number" id="standardGehaltInput" placeholder="4000" class="schritt-input" onchange="saveStandardGehaltInline()">
+          <input type="number" inputmode="decimal" step="0.01" id="standardGehaltInput" placeholder="4000" class="schritt-input" onchange="saveStandardGehaltInline()">
         </div>
-        <p class="schritt-hint" style="margin-top: 6px;">Gilt für alle Monate des Jahres, wenn nichts anderes gesetzt ist.</p>
+        <p class="schritt-hint" style="margin-top: 6px;">Gilt für alle Monate des Jahres, in denen oben kein Gehalt steht.</p>
         <p class="schritt-hint" id="standardInheritNote" style="margin-top: 4px;"></p>
       </div>
 
-      <div class="income-section">
-        <h3>Nur <span id="incomeModalMonth">Januar</span> abweichend</h3>
-        <div class="schritt-row">
-          <input type="number" id="monthlyIncome" placeholder="Betrag nur für diesen Monat" class="schritt-input">
-          <button onclick="setMonthlyIncome()" class="btn-schritt btn-schritt-primary">Setzen</button>
-          <button onclick="resetToStandardIncome()" class="btn-schritt btn-schritt-success">🔄 Standard</button>
-        </div>
-        <p class="schritt-hint" style="margin-top: 6px;">Standard <span id="yearLabel">2024</span>: <span id="standardDisplay">4395</span></p>
-      </div>
-
-      <button class="btn-primary" style="width: 100%;" onclick="closeIncomeModal()">Fertig</button>
+      <button class="btn-primary" style="width: 100%; min-height: 44px;" onclick="closeIncomeModal()">Fertig</button>
     </div>
   </div>
 
@@ -1668,7 +1678,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.1.5</div>
+        <div class="version">v5.2.0</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -1744,7 +1754,7 @@ small { font-size: 12px; color: #999; }
 
       <!-- KPI ZUSAMMENFASSUNG -->
       <div class="summary-grid" style="margin-bottom: 1.5rem;">
-        <div class="kpi kpi-click" onclick="openIncomeModal()" role="button" tabindex="0" title="Einkommen ändern"><div class="kpi-label">Einkommen <span class="kpi-edit">✎</span></div><div class="kpi-value" id="income">€0</div><div class="kpi-sub" id="incomeHint"></div></div>
+        <div class="kpi kpi-click" onclick="openIncomeModal()" role="button" tabindex="0" title="Einnahmen ändern"><div class="kpi-label">Einnahmen <span class="kpi-edit">✎</span></div><div class="kpi-value" id="income">€0</div><div class="kpi-sub" id="incomeHint"></div></div>
         <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="spent">€0</div></div>
         <div class="kpi"><div class="kpi-label">Fixkosten</div><div class="kpi-value" id="fixkostenKpiValue">€0</div><div style="font-size: 10px; color: #aaa; margin-top: 3px;">in Ausgaben enthalten</div></div>
         <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="remaining">€0</div></div>
@@ -2603,12 +2613,18 @@ let inputsDirty = true; // v4.7.3: Dirty Flag für renderInputs()
 // ============================================================
 // DATA_FORMAT nur erhöhen, wenn eine ältere App die Daten falsch lesen, überschreiben oder verlieren könnte (= Pflicht-Update).
 // Steht als dataFormat neben den Daten im Cloud-Paket und im Export; fehlt die Angabe (bis v4.29.0), gilt 1.
-const DATA_FORMAT = 3;   // 3 (v5.0.1): Buchungen neben den Daten. Der Aufbau von allData selbst ist weiter 2.
+const DATA_FORMAT = 4;   // 3 (v5.0.1): Buchungen neben den Daten. 4 (v5.2.0): mehrere Einnahmen je Monat, ältere Apps zählen nur das Gehalt. allData selbst bleibt Aufbau 2.
 const STORAGE_KEY = 'gehaltsplaner_daten';
 const STORAGE_KEY_V1 = 'haushaltsbuch_multiuser';   // Aufbau 1 (bis v4.30.0): wird nur noch gelesen und bleibt als alter Stand liegen
 const MIGRATION_KEY = 'gp_umstellung';
 const CLOUD_META_KEY = 'gp_cloud_meta';
-const EINNAHME_GEHALT = 'gehalt';   // erste Einnahmen-Kategorie, weitere kommen mit 5.2
+const EINNAHME_GEHALT = 'gehalt';   // der einzige Einnahmen-Posten mit Standard fürs Jahr
+// v5.2.0: Einnahmen mit Kategorien und Posten. Die IDs der Posten stehen in plan[Monat].einnahmen und ändern sich nie.
+const EINNAHMEN_START = [
+  { id: 'gehalt', name: 'Gehalt', posten: [{ id: EINNAHME_GEHALT, name: 'Gehalt' }] },
+  { id: 'kapital', name: 'Kapitalerträge', posten: [{ id: 'zinsen', name: 'Zinsen' }, { id: 'dividenden', name: 'Dividenden' }] },
+  { id: 'andere', name: 'Andere Erträge', posten: [{ id: 'andere', name: 'Andere Erträge' }] }
+];
 
 // Aufbau 1 -> 2 für einen Benutzer. Die vergebenen IDs hängen nur von den Daten ab: Zwei Geräte mit gleichem Stand
 // kommen zum selben Ergebnis, sonst sähe der Abgleich einen Konflikt.
@@ -2787,18 +2803,35 @@ function planMonatAnlegen(y, m) {
   return u.plan[key];
 }
 function planBetrag(y, m, postenId) { return planMonat(y, m).posten[postenId] || 0; }
-// Abweichendes Einkommen eines Monats; 0 = es gilt der Standard
-function monatsEinnahme(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] || 0; }
-function setMonatsEinnahme(y, m, betrag) {
-  if (betrag > 0) { const md = planMonatAnlegen(y, m); md.einnahmen = Object.assign({}, md.einnahmen, { [EINNAHME_GEHALT]: betrag }); return; }
+// Bis v5.1.5 steht in den Daten nur eine flache Liste mit "Gehalt". Sie wird nicht umgeschrieben (sonst sähe der Abgleich auf jedem Gerät
+// eigene Änderungen), es gilt dann die Startaufteilung.
+function einnahmenKategorien() {
+  const liste = allData.users[currentUser].einnahmen;
+  return Array.isArray(liste) && liste.some(k => k && Array.isArray(k.posten)) ? liste.filter(k => k && Array.isArray(k.posten)) : EINNAHMEN_START;
+}
+// Steht im Monat ein eigenes Gehalt? Auch 0 zählt (Monat ohne Gehalt), ohne Eintrag gilt der Standard.
+function gehaltAbweichend(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] !== undefined; }
+// Eingetragener Betrag eines Einnahmen-Postens, 0 ohne Eintrag
+function monatsEinnahme(y, m, id = EINNAHME_GEHALT) { return (planMonat(y, m).einnahmen || {})[id] || 0; }
+// Alles außer Gehalt: Zinsen, Dividenden, andere Erträge. Dafür gibt es keinen Standard.
+function weitereEinnahmen(y, m) {
+  const e = planMonat(y, m).einnahmen || {};
+  return Object.keys(e).reduce((s, id) => id === EINNAHME_GEHALT ? s : s + (e[id] || 0), 0);
+}
+function monatsEinnahmen(y, m) { return (gehaltAbweichend(y, m) ? monatsEinnahme(y, m) : getStandardInfo(y).value) + weitereEinnahmen(y, m); }
+// betrag null = Eintrag entfernen. 0 wird nur beim Gehalt gespeichert, sonst ist es dasselbe wie kein Eintrag.
+function setMonatsEinnahme(y, m, betrag, id = EINNAHME_GEHALT) {
+  if (betrag > 0 || (betrag === 0 && id === EINNAHME_GEHALT)) { const md = planMonatAnlegen(y, m); md.einnahmen = Object.assign({}, md.einnahmen, { [id]: betrag }); return; }
   const md = planMonat(y, m);
   if (!md.einnahmen) return;
-  delete md.einnahmen[EINNAHME_GEHALT];
+  delete md.einnahmen[id];
   if (!Object.keys(md.einnahmen).length) delete md.einnahmen;
 }
+// betrag null = eigenen Standard des Jahres entfernen (dann gilt der frühere). 0 = ab diesem Jahr kein Standard.
 function setStandardEinnahme(y, betrag) {
   const u = allData.users[currentUser];
   if (!u.einnahmenStandard) u.einnahmenStandard = {};
+  if (betrag === null) { delete u.einnahmenStandard[y]; return; }
   u.einnahmenStandard[y] = Object.assign({}, u.einnahmenStandard[y], { [EINNAHME_GEHALT]: betrag });
 }
 // Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie
@@ -3607,7 +3640,7 @@ function szBasisFromMonth(y, m) {
   // ensureSerienForYear legt fehlende Jahreslisten an; der Schnellrechner soll echte Daten nie veraendern, also wieder entfernen
   const hadList = {}; ['fixkosten', 'sparkonten'].forEach(k => { hadList[k] = !!(u[k] && u[k][y]); });
   try {
-    const income = monatsEinnahme(y, m) || getStandardInfo(y).value;
+    const income = monatsEinnahmen(y, m);   // v5.2.0: Gehalt, Kapitalerträge und andere Erträge zusammen
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
@@ -3690,7 +3723,7 @@ function szEditorHtml(sz) {
     <div style="font-size: 16px; font-weight: 700;">${esc(sz.name)}</div>
     <div style="font-size: 12px; color: #9ca3af; margin: 2px 0 1rem 0;">${sz.basis ? 'Start: ' + esc(szMonthLabel(sz.basis)) + ' (Kopie, deine echten Daten bleiben unverändert)' : 'Leer gestartet'}</div>
     <div class="summary-grid" style="margin-bottom: 1rem;">
-      <div class="kpi"><div class="kpi-label">Einkommen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="szEditIncome(this.value)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
+      <div class="kpi"><div class="kpi-label">Einnahmen</div><input type="number" step="0.01" id="szIncome" value="${sz.income || ''}" placeholder="0" oninput="szEditIncome(this.value)" style="width: 100%; padding: 4px 6px; font-size: 16px; font-weight: 700; border: 1.5px solid #d1d5db; border-radius: 6px; box-sizing: border-box;"><div class="sz-delta" id="szDeltaIncome"></div></div>
       <div class="kpi"><div class="kpi-label">Ausgaben</div><div class="kpi-value" id="szAus">€0</div><div class="sz-delta" id="szDeltaAus"></div></div>
       <div class="kpi"><div class="kpi-label">Sparen</div><div class="kpi-value" id="szSpar">€0</div><div class="sz-delta" id="szDeltaSpar"></div></div>
       <div class="kpi"><div class="kpi-label">Sparquote</div><div class="kpi-value" id="szQuote">0%</div><div class="sz-delta" id="szDeltaQuote"></div></div>
@@ -3789,8 +3822,8 @@ function szNewStartChanged() {
   const month = document.getElementById('szNewStart').value === 'month';
   document.getElementById('szNewMonthRow').style.display = month ? 'flex' : 'none';
   document.getElementById('szNewHint').textContent = month
-    ? 'Einkommen, Fixkosten, Sparkonten und die Posten-Beträge dieses Monats werden als Kopie übernommen.'
-    : 'Du startest ohne Zahlen und fügst Einkommen und Zeilen selbst hinzu.';
+    ? 'Einnahmen, Fixkosten, Sparkonten und die Posten-Beträge dieses Monats werden als Kopie übernommen.'
+    : 'Du startest ohne Zahlen und fügst Einnahmen und Zeilen selbst hinzu.';
 }
 function closeSzNew() { document.getElementById('szNewModal').style.display = 'none'; szRenameId = null; }
 function saveSzNew() {
@@ -4344,14 +4377,17 @@ function updateIncomeHint() {
   const note = document.getElementById('standardInheritNote');
   const info = getStandardInfo(currentYear);
   if (h) {
-    if (monatsEinnahme(currentYear, currentMonth)) h.textContent = 'abweichend in diesem Monat';
+    const weitere = weitereEinnahmen(currentYear, currentMonth);   // v5.2.0
+    if (gehaltAbweichend(currentYear, currentMonth)) h.textContent = weitere ? 'Gehalt abweichend' : 'abweichend in diesem Monat';
     else if (!info.value) h.textContent = 'Standard festlegen';
     else if (info.legacy) h.textContent = 'Standard (bisheriger Wert)';
     else if (info.from !== currentYear) h.textContent = 'Standard (aus ' + info.from + ')';
     else h.textContent = 'Standard ' + currentYear;
+    if (weitere) h.textContent += ', dazu €' + formatNum(weitere);
   }
+  updateEinnahmenSummen();
   if (note) {
-    if (!info.value) note.textContent = 'Noch kein Standard festgelegt. Gib hier dein monatliches Einkommen ein.';
+    if (!info.value) note.textContent = 'Noch kein Standard festgelegt. Gib hier dein monatliches Gehalt ein.';
     else if (info.legacy) note.textContent = 'Bisheriger Wert aus dem Profil. Gib einen Betrag ein, um ' + currentYear + ' festzulegen.';
     else if (info.from !== currentYear) note.textContent = 'Übernommen aus ' + info.from + '. Gib einen Betrag ein, um ' + currentYear + ' festzulegen.';
     else note.textContent = '';
@@ -4376,9 +4412,11 @@ function stepMonth(delta) {
 function openIncomeModal() {
   const names = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   document.getElementById('incomeModalMonth').textContent = names[currentMonth] + ' ' + currentYear;
+  renderEinnahmen();
   document.getElementById('incomeModal').classList.add('active');
 }
 function closeIncomeModal() {
+  if (document.activeElement && document.activeElement.closest('#incomeModal')) document.activeElement.blur();   // v5.2.0: offene Eingabe noch übernehmen
   document.getElementById('incomeModal').classList.remove('active');
   try { updateSummary(); } catch (e) {}
 }
@@ -4439,10 +4477,6 @@ function ensureReleaseNotes() {
 }
 
 function updateYearDisplay() {
-  document.getElementById('yearLabel').textContent = currentYear;
-  const monthlyStandard = getMonthlyStandard();
-  document.getElementById('standardDisplay').textContent = monthlyStandard.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  
   // v4.4.4: Update year display in button if it exists
   let yearDisplay = document.getElementById('yearDisplay4a');
   if (yearDisplay) yearDisplay.textContent = currentYear;
@@ -4463,7 +4497,7 @@ function renderInputs() {
     }
 
     jahrHinweisZeigen();   // v5.1.0
-    document.getElementById('monthlyIncome').value = monatsEinnahme(currentYear, currentMonth) || '';
+    renderEinnahmen();   // v5.2.0
 
     // v4.8.2.2: Input nur mit user.income vorausfüllen wenn kein jahresspezifischer Standard gesetzt
     // Wenn bereits manuell gesetzt → bestehenden Wert behalten, nicht überschreiben
@@ -6056,7 +6090,7 @@ function jahrVorschau(quelle, ziel) {
       const dort = activePosten(kat, ziel, m).map(p => p.name);
       activePosten(kat, quelle, m).forEach(p => { if (planBetrag(quelle, m, p.id) && !dort.includes(p.name)) v.fehlen.add(p.name); });
     });
-    if (monatsEinnahme(quelle, m)) v.einkommen.push(name);
+    if (gehaltAbweichend(quelle, m)) v.einkommen.push(name);
   });
   ['fixkosten', 'sparkonten'].forEach(k => einzelEintraege(k, quelle, ziel).forEach(it => v.einzeln.push(it.name)));
   return v;
@@ -6096,11 +6130,11 @@ function jahrVorschauZeigen() {
     ? 'In der Budgetplanung ' + quelle + ' stehen keine Beträge' + (v.einkommen.length || liste.length ? '. Übernehmen kannst du, was unten zum Ankreuzen steht.' : ', deshalb gibt es nichts zu übernehmen.')
     : v ? (v.betraege ? v.betraege + (v.betraege === 1 ? ' Betrag wird' : ' Beträge werden') + ' übernommen, jeder in denselben Monat.' : 'Keine Beträge zu übernehmen.') + (v.fehlen.size ? ' Nicht dabei, weil sie ' + ziel + ' nicht gelten: ' + [...v.fehlen].join(', ') + '.' : '')
     : 'Alle zwölf Monate beginnen ohne Beträge.');
-  text('jahrInfoReihen', 'Von selbst gelten: ' + (reihen ? reihen + (reihen === 1 ? ' Eintrag' : ' Einträge') + ' aus Fixkosten und Sparkonten' : 'keine Fixkosten oder Sparkonten') + ', ' + (standard ? 'Einkommen ' + formatNum(standard) + ' € im Monat.' : 'noch kein Standard-Einkommen.'));
+  text('jahrInfoReihen', 'Von selbst gelten: ' + (reihen ? reihen + (reihen === 1 ? ' Eintrag' : ' Einträge') + ' aus Fixkosten und Sparkonten' : 'keine Fixkosten oder Sparkonten') + ', ' + (standard ? 'Gehalt ' + formatNum(standard) + ' € im Monat.' : 'noch kein Standard-Gehalt.'));
   zeige('jahrEinkommenZeile', v && v.einkommen.length);
   zeige('jahrEinzelnZeile', liste.length);
   if (v) {
-    text('jahrEinkommenText', 'Auch abweichendes Einkommen: ' + v.einkommen.join(', '));
+    text('jahrEinkommenText', 'Auch abweichendes Gehalt: ' + v.einkommen.join(', '));
     text('jahrEinzelnText', 'Auch Fixkosten und Sparkonten, die nur für ' + quelle + ' eingetragen sind: ' + liste.join(', '));
   }
   text('jahrAnlegenKnopf', ziel + ' anlegen');
@@ -6121,10 +6155,10 @@ function jahrAnlegen(ziel, quelle, mitEinkommen, mitEinzelnen) {
     }));
   });
   if (quelle) MONTHS.forEach((_, m) => {
-    const posten = postenUebernahme(quelle, m, ziel, m), einnahmen = mitEinkommen && planMonat(quelle, m).einnahmen;
+    const posten = postenUebernahme(quelle, m, ziel, m), gehalt = mitEinkommen && gehaltAbweichend(quelle, m);   // v5.2.0: Zinsen, Dividenden und andere Erträge sind nicht planbar und bleiben im alten Jahr
     betraege += Object.keys(posten).length;
     if (Object.keys(posten).length) planMonatAnlegen(ziel, m).posten = posten;
-    if (einnahmen) planMonatAnlegen(ziel, m).einnahmen = Object.assign({}, einnahmen);
+    if (gehalt) setMonatsEinnahme(ziel, m, monatsEinnahme(quelle, m));
   });
   u.jahre = Object.assign({}, u.jahre, { [ziel]: true });
   return betraege;
@@ -6152,7 +6186,9 @@ function jahrInhaltText(y) {
   const u = allData.users[currentUser], teile = [];
   const betraege = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).posten).length, 0);
   const eintraege = ['fixkosten', 'sparkonten'].reduce((n, k) => n + ((u[k] || {})[y] || serienVorlage(k, y)).length, 0);
+  const einnahmen = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).einnahmen || {}).length, 0);   // v5.2.0
   if (betraege) teile.push(betraege + (betraege === 1 ? ' Betrag' : ' Beträge'));
+  if (einnahmen) teile.push(einnahmen + (einnahmen === 1 ? ' Einnahme' : ' Einnahmen'));
   if (eintraege) teile.push(eintraege + ' Fixkosten/Sparkonten');
   return teile.join(', ') || 'noch leer';
 }
@@ -6164,7 +6200,7 @@ function jahreListeZeigen() {
 function jahrEntfernenFragen(y) {
   const n = jahrBuchungen(y);
   if (n) { cloudToast(y + ' hat ' + n + ' Buchung(en) und kann nicht entfernt werden.', true); return; }
-  openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und das Einkommen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
+  openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und die Einnahmen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
     y + ' entfernen', true, () => { if (jahreListe().length < 2) return; jahrEntfernen(y); jahrNeuZeichnen(); jahreListeZeigen(); showSuccessMessage('✅ ' + y + ' entfernt'); });
 }
 // Die Zahlen aller anderen Jahre bleiben gleich: Was sie von diesem Jahr erben (Fixkosten-Reihen, Standard-Einkommen), wird vorher bei ihnen eingetragen
@@ -6311,8 +6347,8 @@ function getStandardInfo(year) {
   const u = allData.users[currentUser];
   const ms = {};
   Object.keys(u.einnahmenStandard || {}).forEach(y => { ms[y] = u.einnahmenStandard[y][EINNAHME_GEHALT]; });
-  if (ms[year] > 0) return { value: ms[year], from: year, legacy: false };
-  const earlier = Object.keys(ms).map(Number).filter(y => y < year && ms[y] > 0).sort((a, b) => b - a);
+  if (ms[year] >= 0) return { value: ms[year], from: year, legacy: false };
+  const earlier = Object.keys(ms).map(Number).filter(y => y < year && ms[y] >= 0).sort((a, b) => b - a);
   if (earlier.length) return { value: ms[earlier[0]], from: earlier[0], legacy: false };
   if (u.income > 0) return { value: u.income, from: null, legacy: true };
   return { value: 0, from: null, legacy: false };
@@ -6322,7 +6358,7 @@ function getMonthlyStandard() {
 }
 
 function getMonthIncome() {
-  return monatsEinnahme(currentYear, currentMonth) || getMonthlyStandard();
+  return monatsEinnahmen(currentYear, currentMonth);
 }
 
 
@@ -6396,33 +6432,50 @@ function getSparkontenTotal() {
 }
 
 // ✨ NEW v3.8: Sync input data to Fixkosten as standard expenses
-function setMonthlyIncome() {
-  const monthKey = MONTHS[currentMonth];
-  const income = parseFloat(document.getElementById('monthlyIncome').value);
-  let msg;
-  if (income && income > 0) {
-    setMonatsEinnahme(currentYear, currentMonth, income);
-    msg = `Einkommen ${monthKey} ${currentYear}: ${income.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (abweichend)`;
-  } else {
-    setMonatsEinnahme(currentYear, currentMonth, 0);
-    msg = `${monthKey} ${currentYear} nutzt wieder den Standard`;
-  }
-  saveAllData();      // v4.19.0.1: sofort speichern
-  updateSummary();
-  closeIncomeModal();
-  showSuccessMessage(msg);  // v4.19.0.1: Meldung statt alert()
+// v5.2.0: Einnahmen-Fenster. Ein Feld je Posten, gespeichert wird beim Verlassen des Felds wie in der Budgetplanung.
+const einnahmeFeldId = id => id === EINNAHME_GEHALT ? 'monthlyIncome' : 'einnahme_' + id;
+const einnahmeFeldWert = id => monatsEinnahme(currentYear, currentMonth, id) || (id === EINNAHME_GEHALT && gehaltAbweichend(currentYear, currentMonth) ? 0 : '');
+function renderEinnahmen() {
+  document.getElementById('einnahmenListe').innerHTML = einnahmenKategorien().map(kat => {
+    const einzeln = kat.posten.length === 1 && kat.posten[0].name === kat.name;   // "Gehalt > Gehalt" nicht doppelt zeigen
+    return (einzeln ? '' : '<div class="ein-kat"><span>' + esc(kat.name) + '</span><span data-ein-kat="' + esc(kat.id) + '"></span></div>')
+      + kat.posten.map(p => '<div class="ein-zeile' + (einzeln ? ' ein-haupt' : '') + '"><label for="' + esc(einnahmeFeldId(p.id)) + '">' + esc(p.name) + '</label><input type="number" inputmode="decimal" step="0.01" min="0" class="schritt-input" id="' + esc(einnahmeFeldId(p.id)) + '" data-ein="' + esc(p.id) + '" value="' + einnahmeFeldWert(p.id) + '" placeholder="0,00" onchange="einnahmeGeaendert(this)"></div>'
+        + (p.id === EINNAHME_GEHALT ? '<div class="ein-hinweis"><span id="gehaltHinweis"></span><button type="button" class="link-subtle" id="gehaltStandardKnopf" onclick="resetToStandardIncome()">Standard nutzen</button></div>' : '')).join('');
+  }).join('');
+  updateEinnahmenSummen();
 }
-
+function updateEinnahmenSummen() {
+  const gehalt = document.getElementById('monthlyIncome');
+  if (!gehalt) return;
+  const abweichend = gehaltAbweichend(currentYear, currentMonth), standard = getMonthlyStandard();
+  einnahmenKategorien().forEach(kat => {
+    const el = document.querySelector('[data-ein-kat="' + kat.id + '"]');
+    if (el) el.textContent = '€' + formatNum(kat.posten.reduce((s, p) => s + monatsEinnahme(currentYear, currentMonth, p.id), 0));
+  });
+  gehalt.placeholder = standard ? formatNum(standard) : '0,00';
+  document.getElementById('gehaltHinweis').textContent = abweichend ? 'Abweichend nur in diesem Monat.' : standard ? 'Leer = Standard gilt.' : 'Noch kein Standard festgelegt.';
+  document.getElementById('gehaltStandardKnopf').style.display = abweichend && standard ? '' : 'none';
+  document.getElementById('einnahmenSumme').textContent = '€' + formatNum(getMonthIncome());
+}
+function einnahmeGeaendert(feld) {
+  const id = feld.dataset.ein, betrag = feld.value === '' ? null : parseFloat(feld.value);
+  if (feld.validity.badInput || betrag < 0) {
+    feld.value = einnahmeFeldWert(id);
+    cloudToast('Bitte einen Betrag ab 0 eingeben, z. B. 47,80', true);
+    return;
+  }
+  setMonatsEinnahme(currentYear, currentMonth, betrag, id);
+  feld.value = einnahmeFeldWert(id);
+  saveAllData();
+  updateSummary();
+}
 function resetToStandardIncome() {
-  const monthKey = MONTHS[currentMonth];
-  const monthlyIncome = getMonthlyStandard();
   // v4.19.0.1: Abweichung entfernen (statt den Standardwert fest einzutragen), damit spaetere Aenderungen des Standards wirken
-  setMonatsEinnahme(currentYear, currentMonth, 0);
+  setMonatsEinnahme(currentYear, currentMonth, null);
   document.getElementById('monthlyIncome').value = '';
   saveAllData();
   updateSummary();
-  closeIncomeModal();
-  showSuccessMessage(`${monthKey} ${currentYear} nutzt wieder den Standard (${(monthlyIncome || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`);
+  showSuccessMessage(`${MONTHS[currentMonth]} ${currentYear} nutzt wieder den Standard (€${formatNum(getMonthlyStandard())})`);
 }
 
 function saveMonthlyStandardIncome() {
@@ -7793,7 +7846,8 @@ function performBudgetCopy() {
   const sourceMonthKey = MONTHS[sourceMonth], targetMonthKey = MONTHS[currentMonth];
 
   const posten = postenUebernahme(sourceYear, sourceMonth, currentYear, currentMonth);
-  const einkommen = copyIncome ? monatsEinnahme(sourceYear, sourceMonth) : monatsEinnahme(currentYear, currentMonth);   // v4.22.0
+  const [qJ, qM] = copyIncome ? [sourceYear, sourceMonth] : [currentYear, currentMonth];   // v4.22.0
+  const einkommen = gehaltAbweichend(qJ, qM) ? monatsEinnahme(qJ, qM) : null;
   planMonatAnlegen(currentYear, currentMonth).posten = posten;
   setMonatsEinnahme(currentYear, currentMonth, einkommen);
 
@@ -7805,7 +7859,7 @@ function performBudgetCopy() {
 
 function showDeleteWarning() {
   const monthKey = MONTHS[currentMonth];
-  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?`;
+  document.getElementById('deleteMonthMessage').textContent = `Möchtest du wirklich alle Budget-Eingaben für ${monthKey} ${currentYear} löschen?` + (Object.keys(planMonat(currentYear, currentMonth).einnahmen || {}).length ? ' Auch die Einnahmen, die du für diesen Monat eingetragen hast, werden gelöscht.' : '');
   document.getElementById('deleteMonthModal').classList.add('active');
 }
 
@@ -7838,16 +7892,19 @@ function closeStandardGehaltModal() {
 }
 
 // v4.8.2.4: saveStandardGehaltInline — wird via onchange aufgerufen (kein Button mehr)
+// v5.2.0: Leeren entfernt den eigenen Standard des Jahres (dann gilt der frühere, falls es einen gibt), 0 schaltet ihn ab diesem Jahr ab
 function saveStandardGehaltInline() {
-  const incomeInput = document.getElementById('standardGehaltInput');
-  const income = parseFloat(incomeInput.value);
-
-  if (income && income > 0) {
-    setStandardEinnahme(currentYear, income);
+  const feld = document.getElementById('standardGehaltInput'), leer = feld.value === '', betrag = parseFloat(feld.value);
+  const falsch = feld.validity.badInput || betrag < 0;
+  if (falsch) cloudToast('Bitte einen Betrag ab 0 eingeben, z. B. 3200', true);
+  else {
+    setStandardEinnahme(currentYear, leer ? null : betrag);
     saveAllData();
-    updateYearDisplay();
-    showSuccessMessage(`✅ Standard ${currentYear}: €${income.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} gespeichert!`);
+    updateSummary();   // v5.2.0: Summe im Fenster
+    const info = getStandardInfo(currentYear);
+    showSuccessMessage(betrag > 0 ? `✅ Standard ${currentYear}: €${formatNum(betrag)} gespeichert!` : info.value ? `Für ${currentYear} gilt wieder €${formatNum(info.value)}` + (info.from ? ` aus ${info.from}` : '') : `Kein Standard-Gehalt für ${currentYear}`);
   }
+  feld.value = getStandardInfo(currentYear).value || '';
 }
 
 // ========================================
@@ -8367,9 +8424,26 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.2.0: FEATURE - EINNAHMEN AUFTEILEN -->
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.0 - Feature: Einnahmen aufteilen (aktuell)</p>
+        <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
+          <strong>Drei Arten von Einnahmen:</strong> Gehalt, Kapitalerträge (Zinsen und Dividenden) und Andere Erträge. Tippe in der Budgetplanung auf die Kachel "Einnahmen", bisher "Einkommen". Je Monat gibt es einen Betrag pro Posten, die Kachel zeigt die Summe.<br>
+          <strong>Dein bisheriges Einkommen:</strong> Es steht jetzt unter Gehalt. Der Standard fürs Jahr gilt weiter wie bisher, alle Summen bleiben gleich.<br>
+          <strong>Zinsen, Dividenden, Andere Erträge:</strong> Sie haben keinen Standard. Es zählt nur, was du einträgst.<br>
+          <strong>Speichern:</strong> Beträge werden gespeichert, sobald du das Feld verlässt. Den Knopf "Setzen" gibt es nicht mehr.<br>
+          <strong>Dabei behoben:</strong> Ein Betrag nur für einen Monat ging verloren, wenn du "Fertig" statt "Setzen" getippt hast. Ein Monat mit 0 € Gehalt ist jetzt möglich. Den Standard kannst du leeren, dann gilt der aus einem früheren Jahr, oder mit 0 abschalten.<br>
+          <strong>Monat leeren:</strong> Die Rückfrage sagt jetzt dazu, wenn auch eingetragene Einnahmen gelöscht werden.<br>
+          <strong>Schnellrechner:</strong> Rechnet mit der Summe aller Einnahmen des Monats.<br>
+          <strong>Monat kopieren und neues Jahr:</strong> Übernommen wird auf Wunsch nur das Gehalt. Zinsen, Dividenden und Andere Erträge bleiben in ihrem Monat.<br>
+          <strong>Update-Art:</strong> Pflicht-Update. Eine ältere App würde nur das Gehalt zählen und falsche Summen zeigen. Sobald du in der neuen Version etwas änderst, gleicht sie deshalb nicht mehr ab, bis sie aktualisiert ist. Exportiere vor dem Update bitte deine Daten.<br>
+          <strong>Was testen:</strong> Vor und nach dem Update in zwei Monaten Einnahmen und Saldo vergleichen. Danach Zinsen eintragen und prüfen, ob Einnahmen und Saldo um diesen Betrag steigen.
+        </p>
+      </div>
+
       <!-- v5.1.5: UI - DEINE JAHRE OHNE KNOPF ZUM ANLEGEN -->
-      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.1.5 - UI: "Deine Jahre" nur zum Öffnen und Entfernen (aktuell)</p>
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.1.5 - UI: "Deine Jahre" nur zum Öffnen und Entfernen</p>
         <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
           <strong>Ein Knopf weniger:</strong> Im Fenster "Deine Jahre" gibt es kein "+ Neues Jahr anlegen" mehr. Der Knopf stand doppelt da, denn er ist direkt unter der Jahreszahl immer zu sehen.<br>
           <strong>Ebenfalls enthalten:</strong> Die Änderungen aus 5.1.4, siehe nächster Eintrag.<br>
