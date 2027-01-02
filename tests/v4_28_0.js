@@ -16,7 +16,7 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); }).listen(0);
   const url = 'http://localhost:' + srv.address().port + '/';
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(require('./hilfen').ohneInternet);
   let n = 0, antwortVerlieren = false, offline = false, beimLaden = null;
   const stempel = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++n)).toISOString();
   const cloud = { data: jsonb({ data: daten }), updated_at: stempel() };

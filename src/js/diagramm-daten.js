@@ -34,7 +34,7 @@ function precomputeFixkostenChartData() {
       if (item.type === 'jahresausgabe') {
         if (!jahresdaten[item.name]) jahresdaten[item.name] = 0;
         jahresdaten[item.name] += betrag;
-        gesamtdaten[item.name] += betrag / 12;
+        gesamtdaten[item.name] += serieMonatsbetrag(item);
       } else {
         if (!monatsdaten[item.name]) monatsdaten[item.name] = 0;
         monatsdaten[item.name] += betrag;
@@ -89,7 +89,7 @@ function precomputeSparkontenChartData() {
       if (item.type === 'jahresausgabe') {
         if (!jahresdaten[item.name]) jahresdaten[item.name] = 0;
         jahresdaten[item.name] += betrag;
-        gesamtdaten[item.name] += betrag / 12;
+        gesamtdaten[item.name] += serieMonatsbetrag(item);
       } else {
         if (!monatsdaten[item.name]) monatsdaten[item.name] = 0;
         monatsdaten[item.name] += betrag;

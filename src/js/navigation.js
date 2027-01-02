@@ -89,9 +89,9 @@ function showWelcomeScreen() {
         onmouseout="this.style.background='#f0fdf4'">
         <div style="width: 44px; height: 44px; border-radius: 50%; background: #10B981;
           color: white; display: flex; align-items: center; justify-content: center;
-          font-size: 18px; font-weight: 700; flex-shrink: 0;">${u.avatar || '?'}</div>
+          font-size: 18px; font-weight: 700; flex-shrink: 0;">${esc(u.avatar || '?')}</div>
         <div style="flex: 1;">
-          <div style="font-size: 15px; font-weight: 600; color: #065f46;">${u.name || 'Unbekannt'}</div>
+          <div style="font-size: 15px; font-weight: 600; color: #065f46;">${esc(u.name || 'Unbekannt')}</div>
         </div>
         <div style="font-size: 13px; color: #10B981; font-weight: 600;">Anmelden →</div>
       </button>

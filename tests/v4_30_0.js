@@ -26,7 +26,7 @@ const kopie = v => JSON.parse(JSON.stringify(v));
     r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(served);
   }).listen(0);
   const url = 'http://localhost:' + srv.address().port + '/app/';
-  const browser = await chromium.launch(), errs = [];
+  const browser = await chromium.launch(require('./hilfen').ohneInternet), errs = [];
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
     await inSeite(ctx);

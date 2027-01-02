@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..'), bilder = process.argv[2];
 const neu = bauen(), alt = execFileSync('git', ['show', 'e79b722d:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/alt') ? alt : neu); }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   // leeren: Jahre ohne Beträge in der Budgetplanung; ohneEinkommen: dort auch kein abweichendes Einkommen
   const oeffnen = async (ort, { w = 390, farbe = 'light', leeren = [], ohneEinkommen = false } = {}) => {
     const p = await (await browser.newContext({ viewport: { width: w, height: 844 }, colorScheme: farbe, locale: 'de-DE', serviceWorkers: 'block' })).newPage();

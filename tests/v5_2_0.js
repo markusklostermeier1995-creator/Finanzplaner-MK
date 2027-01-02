@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
-const { bauen } = require('../bauen'), { stand } = require('./testseite');
+const { bauen } = require('../bauen'), { stand } = require('./testseite'), { fastGleich } = require('./hilfen');
 const root = path.join(__dirname, '..'), bilder = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null;
 const neu = bauen(), alt = execFileSync('git', ['show', '8de2d371:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
 let saat = Number(process.argv[4] || 1); const ANZAHL = Number(process.argv[3] || 25);
@@ -13,7 +13,7 @@ const ok = t => console.log('ok  ' + t);
 (async () => {
   assert.equal(neu, fs.readFileSync(path.join(root, 'index.html'), 'utf8'), 'bitte "node bauen.js" ausführen');
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/alt') ? alt : neu); }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   let n = 0; const stempel = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++n)).toISOString();
   const cloud = { data: null, updated_at: stempel(), geschrieben: 0 };
   const oeffnen = async (ort, { w = 390, farbe = 'light', daten = stand, token } = {}) => {
@@ -62,7 +62,7 @@ const ok = t => console.log('ok  ' + t);
       // Kacheln im echten Ablauf, mit dem Gerätespeicher der 5.1.5
       const c = await oeffnen('/alt'), d = await oeffnen('/neu'), roh = await c.evaluate(() => { flushPendingSave(); return localStorage.getItem('gehaltsplaner_daten'); });
       await d.evaluate(t => { clearTimeout(saveTimeout); savePending = false; localStorage.setItem('gehaltsplaner_daten', t); }, roh); await d.reload(); await d.evaluate(() => switchToUser('1')); await d.waitForTimeout(300);
-      for (const [y, m] of [[2024, 0], [2026, 10], [2027, 2], [2027, 10]]) { await monat(c, y, m); await monat(d, y, m); await d.waitForTimeout(50); assert.deepEqual(await zeile(d), await zeile(c)); }
+      for (const [y, m] of [[2024, 0], [2026, 10], [2027, 2], [2027, 10]]) { await monat(c, y, m); await monat(d, y, m); await d.waitForTimeout(50); const neu = await zeile(d), alt = await zeile(c); for (const k of ['ein', 'saldo']) neu[k] = fastGleich(neu[k], alt[k], 0.56); assert.deepEqual(neu, alt); }
       assert.equal(await d.evaluate(() => { flushPendingSave(); return localStorage.getItem('gehaltsplaner_daten'); }), roh);
       ok(`${monate} Monate aus ${ANZAHL} Zufallsständen: Einnahmen, Saldo und Schnellrechner gleich wie in der echten 5.1.5, Start und Ansehen schreiben nichts um`);
     },
@@ -81,11 +81,11 @@ const ok = t => console.log('ok  ' + t);
       // Standard im selben Fenster ändern; offene Eingabe zählt auch bei Escape
       await p.fill('#standardGehaltInput', '3500'); await p.press('#standardGehaltInput', 'Tab'); assert.equal(await summe(), '€3.581,80');
       await p.fill('#einnahme_andere', '30'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#incomeModal'));
-      const nach = await zeile(p); assert.deepEqual([nach.ein, nach.hinweis], ['€3.592,00', 'Standard 2027, dazu €91,80']); assert.equal(zahl(nach.saldo) - zahl(vor.saldo), 242);
+      const nach = await zeile(p); assert.deepEqual([nach.ein, nach.hinweis], ['€3.591,80', 'Standard 2027, dazu €91,80']); assert.equal(Math.round((zahl(nach.saldo) - zahl(vor.saldo)) * 100), 24180);
       const d = await gespeichert(p); assert.deepEqual(d.users[1].plan['2027-03'].einnahmen, { zinsen: 11.8, dividenden: 50, andere: 30 }); assert.deepEqual(d.users[1].einnahmen, [{ id: 'gehalt', name: 'Gehalt' }]);
       // Anderer Monat ist nicht betroffen, Zinsen haben keinen Standard; nach dem Neuladen steht alles da
       await p.click('[aria-label="Nächster Monat"]'); await p.waitForTimeout(150); assert.equal((await zeile(p)).ein, '€3.500,00'); await p.click('.kpi-click'); assert.equal(await p.inputValue('#einnahme_zinsen'), ''); await p.click('#incomeModal .btn-primary');
-      await p.reload(); await p.evaluate(() => switchToUser('1')); await monat(p, 2027, 2); await p.waitForTimeout(100); assert.equal((await zeile(p)).ein, '€3.592,00');
+      await p.reload(); await p.evaluate(() => switchToUser('1')); await monat(p, 2027, 2); await p.waitForTimeout(100); assert.equal((await zeile(p)).ein, '€3.591,80');
       await p.click('.kpi-click'); for (const id of ['zinsen', 'dividenden', 'andere']) { await p.fill('#einnahme_' + id, ''); await p.press('#einnahme_' + id, 'Tab'); } assert.equal(await summe(), '€3.500,00'); assert.equal((await gespeichert(p)).users[1].plan['2027-03'].einnahmen, undefined);
       ok('Eintragen: Summe, Kachel und Saldo stimmen, Standard wirkt weiter, falsche Eingaben und Escape, andere Monate unberührt');
     },

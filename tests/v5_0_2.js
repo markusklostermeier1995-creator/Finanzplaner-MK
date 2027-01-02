@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const neu = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const alt = execFileSync('git', ['show', '0cf7813:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
 const V = /<title>Gehaltsplaner Pro v([0-9.]+) /.exec(neu)[1];
-const { stand } = require('./testseite');
+const { stand } = require('./testseite'), { fastGleich } = require('./hilfen');
 const SCHRITTE = Number(process.argv[2] || 250); let saat = Number(process.argv[3] || 1);
 const zufall = n => { saat = (saat * 1103515245 + 12345) % 2147483648; return Math.floor(saat / 2147483648 * n); };
 const ok = t => console.log('ok  ' + t);
@@ -27,7 +27,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
     if (q.url.includes('sw.js')) { r.setHeader('content-type', 'text/javascript'); return r.end(sw); }
     r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(served || (q.url.startsWith('/alt/') ? alt : neu));
   }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   const oeffnen = async (ort, mitDaten) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
     await ctx.route(u => !u.href.startsWith(basis), async r => {
@@ -62,6 +62,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       kopie.querySelectorAll('[id*="ChartLegend"], #kategorieDeleteWarning, #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
       // Seit 5.2.1 ist der Name im Kategorie-Fenster ein Knopf und der Hinweis darunter anders: verglichen werden Name, Feld und Betrag
       kopie.querySelectorAll('#categoriesContainer .subcategory-box').forEach(b => { const i = b.querySelector('input'); if (i) b.replaceWith(b.querySelector('label, .posten-name').textContent + ' ' + i.id + '=' + i.getAttribute('value') + (i.readOnly ? ' fest' : '') + '; '); });
+      kopie.querySelectorAll('#income, #spent, #remaining, #saldo, #fixkostenKpiValue').forEach(e => { e.textContent = ''; });   // stehen in kpi
       kopie.querySelectorAll('#categoriesContainer > .category-section:not(.kat-card)').forEach(e => e.remove());
       return { daten: localStorage.getItem('gehaltsplaner_daten'), tab: kopie.id === 'tab4' ? 'Release Notes' : kopie.outerHTML.replace(/<canvas[^>]*>/g, '<canvas>').replace(/v5(\.\d+)+/g, 'VERSION').replace(/<!--[\s\S]*?-->/g, '').replace(/(id="\w+ScopeHint">)[^<]*/g, '$1').replace(/onBudgetInputChange\(this\)/g, 'onBudgetInputChange()').replace(/<span id="autosaveText">([^<]*)<\/span>/, '$1').replace(/Einkommen/g, 'Einnahmen').replace(/\s+/g, ' ').replace(/\d+:\d\d:\d\d/g, 'UHRZEIT'), kpi: ['income', 'spent', 'remaining', 'saverate', 'fixkostenKpiValue', 'saldo'].map(i => document.getElementById(i).textContent), jahr: currentYear, monat: currentMonth, diagramme, richtig, legenden };
     };
@@ -91,6 +92,12 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       const [va, vn] = await beide(p => p.evaluate(bild));
       // Seit 5.2.0.2 rechnet die neue Version die Kennzahlen auch nach dem Speichern eines Sparkontos neu. Die alte muss nach dem Auffrischen dasselbe zeigen.
       if (/spar/.test(name) && String(vn.kpi) !== String(va.kpi)) { await a.evaluate(() => renderInputs()); await a.waitForTimeout(140); va.kpi = (await a.evaluate(bild)).kpi; aufgefrischt++; }
+      // Seit 5.2.1.1 genaue Cent, Kennungen der Kategorien über die ID, Löschen ohne Namen im Aufruf
+      vn.kpi = vn.kpi.map((t, i) => fastGleich(t, va.kpi[i], i === 4 ? 0.06 : 0.56));
+      for (const v of [va, vn]) v.tab = v.tab.replace(/accordion-(?!header|content|toggle)[\w-]+/g, 'KATEGORIE').replace(/(openDeleteConfirm(?:Sparkonten)?\(event, \d+)[^)]*\)/g, '$1)');
+      vn.tab = fastGleich(vn.tab, va.tab, 0.06);
+      for (const v of [va, vn]) for (const d of [v.diagramme, v.richtig]) for (const id in d) if (d[id]) d[id] = d[id].replace(/\d+\.\d+/g, z => String(+(+z).toFixed(2)));
+      vn.legenden = vn.legenden.map((t, i) => fastGleich(t, va.legenden[i], 0.06));
       for (const k of ['daten', 'tab', 'kpi', 'jahr', 'monat']) assert.deepEqual(vn[k], va[k], wo + ', anders: ' + k);
       for (const id in va.diagramme) {
         diagramme++;

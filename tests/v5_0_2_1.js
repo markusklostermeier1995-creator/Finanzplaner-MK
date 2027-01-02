@@ -7,7 +7,7 @@ const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'inde
 const chart = process.env.CHART ? fs.readFileSync(process.env.CHART, 'utf8') : 'window.Chart = class { constructor(c, o) { this.data = o.data; } destroy() {} };';
 (async () => {
   const srv = http.createServer((q, r) => { const sw = q.url.includes('sw.js'); r.setHeader('content-type', sw ? 'text/javascript' : 'text/html; charset=utf-8'); r.end(sw ? '' : html); }).listen(0);
-  const url = 'http://localhost:' + srv.address().port + '/', browser = await chromium.launch(), fehler = [];
+  const url = 'http://localhost:' + srv.address().port + '/', browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   try {
     const p = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) fehler.push(m.text()); });

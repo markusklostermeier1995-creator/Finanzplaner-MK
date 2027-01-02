@@ -106,8 +106,8 @@ function renderUserMenuGrid() {
              onclick="switchToUser('${id}')"
              onmouseover="this.style.background='#dcfce7';"
              onmouseout="this.style.background='#f0fdf4';">
-          <div style="font-size: 20px; margin-bottom: 0.25rem;">${u.avatar || '?'}</div>
-          <div style="font-weight: 600; color: #065f46; margin-bottom: 0.1rem;">${u.name || 'Unbekannt'}</div>
+          <div style="font-size: 20px; margin-bottom: 0.25rem;">${esc(u.avatar || '?')}</div>
+          <div style="font-weight: 600; color: #065f46; margin-bottom: 0.1rem;">${esc(u.name || 'Unbekannt')}</div>
           <div style="font-size: 11px; color: #059669;">✅ Anmelden</div>
         </button>
       `).join('');
@@ -127,8 +127,8 @@ function renderUserMenuGrid() {
            onclick="switchToUser('${id}')"
            onmouseover="this.style.background='#efefef'; this.style.borderColor='#3B82F6';"
            onmouseout="this.style.background='#f9f9f9'; this.style.borderColor='#ddd';">
-        <div style="font-size: 20px; margin-bottom: 0.25rem;">${u.avatar || '?'}</div>
-        <div style="font-weight: 600; color: #333; margin-bottom: 0.1rem;">${u.name || 'Unbekannt'}</div>
+        <div style="font-size: 20px; margin-bottom: 0.25rem;">${esc(u.avatar || '?')}</div>
+        <div style="font-weight: 600; color: #333; margin-bottom: 0.1rem;">${esc(u.name || 'Unbekannt')}</div>
       </button>
     `).join('');
     

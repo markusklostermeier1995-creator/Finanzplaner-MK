@@ -3,7 +3,7 @@
 // Start: node tests/v5_0_0_vergleich.js [Anzahl Datensätze] [Startwert]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
-const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert'), { fastGleich } = require('./hilfen');
 const root = path.join(__dirname, '..');
 const neu = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const alt = execFileSync('git', ['show', 'c7e514d:index.html'], { cwd: root, maxBuffer: 1e8 }).toString();
@@ -120,11 +120,13 @@ function gleich(neu, alt, wo) {
     if (n && a && typeof n === 'object' && typeof a === 'object') new Set([...Object.keys(n), ...Object.keys(a)]).forEach(k => geh(n[k], a[k], pfad + '/' + k));
     else diff.push(`${pfad}: 4.30.0 ${JSON.stringify(a)} | neu ${JSON.stringify(n)}`);
   };
+  // Seit 5.2.1.1 genaue Cent: ganze Euro höchstens 0,50 daneben, Summen aus Jahresausgaben wenige Cent
+  Object.keys(alt).forEach(k => { const n = neu[k], a = alt[k]; if (!n || !a.kpi) return; n.kpi = n.kpi.map((t, i) => fastGleich(t, a.kpi[i], i === 5 ? 0.06 : 0.56)); n.listen = n.listen.map((t, i) => fastGleich(t, a.listen[i], 0.06)); });
   geh(neu, alt, ''); assert.ok(!diff.length, wo + '\n' + diff.join('\n'));
 }
 
 (async () => {
-  const browser = await chromium.launch(), errs = [];
+  const browser = await chromium.launch(require('./hilfen').ohneInternet), errs = [];
   async function app(html, stand) {
     const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url === '/leer' ? '<html></html>' : html); }).listen(0);
     const url = 'http://localhost:' + srv.address().port + '/', ctx = await browser.newContext();

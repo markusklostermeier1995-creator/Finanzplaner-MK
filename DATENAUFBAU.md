@@ -43,6 +43,11 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 - Ein Betrag „Ab März“ und der Betrag eines neuen Postens werden in jeden Monat geschrieben, in dem es den Posten gibt, aber nur in angelegten Jahren. Sonst entstünden dadurch neue Jahre.
 - Ein neuer Name gilt in allen Jahren, bei Fixkosten und Sparkonten über `serienSaveItem(…, 'all')`. Einträge ohne Reihe gibt es nur in ihrem Jahr.
 
+## Anzeigen und Rechnen (seit v5.2.1.1)
+- Beträge mit `euro()` anzeigen (genaue Cent). Der Monatsbetrag eines Fixkosten- oder Sparkonto-Eintrags kommt immer aus `serieMonatsbetrag()`, sonst passen Karten und Kennzahlen nicht zusammen.
+- Nach Kategorie gruppieren mit `serienGruppen()`: über die ID, nie über den Namen. Jeden Namen vor dem Einsetzen in HTML durch `esc()` schicken, keinen Namen in `onclick` schreiben.
+- `offenesFeldUebernehmen()` speichert beim Verlassen der App das noch offene Betragsfeld. Ein neues Feld, das sonst erst bei `change` speichert, dort ergänzen.
+
 ## Mehrere Fenster (seit v5.2.0.2)
 - Jedes Fenster schreibt den ganzen Stand. `basisText` ist der gespeicherte Text, auf dem die Daten im Fenster beruhen. Steht beim Schreiben etwas anderes im Speicher, führt `staendeZusammenfuehren()` beide Stände feldweise zusammen, Listen nach `id`. Haben beide dasselbe Feld geändert, gilt das schreibende Fenster.
 - Listen mit Einträgen brauchen deshalb eindeutige `id`s. Andere Listen gelten als ein Wert.

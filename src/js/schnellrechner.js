@@ -13,8 +13,7 @@ function szList() {
 }
 function szFind(id) { return szList().find(x => x.id === id) || null; }
 function szFmt(v) {
-  const r = Math.round(v);
-  return (r < 0 ? '-€' : '€') + Math.abs(r).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return euro(v);   // v5.2.1.1: genaue Cent statt ganzer Euro
 }
 function szMonthLabel(b) { return b ? MONTHS[b.m] + ' ' + b.y : ''; }
 
@@ -30,8 +29,7 @@ function szBasisFromMonth(y, m) {
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
-        const b = parseFloat(it.betrag) || 0;
-        const mon = it.type === 'jahresausgabe' ? parseFloat((b / 12).toFixed(2)) : b;
+        const mon = serieMonatsbetrag(it);
         lines.push(Object.assign({ id: generateId(), name: it.name, betrag: mon, quelle: pair[1] }, katById(it.katId) ? { katId: it.katId } : { kat: it.category || '' }));
       });
     });
@@ -148,11 +146,11 @@ function szUpdateKpis() {
   const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
   set('szAus', szFmt(t.aus)); set('szSpar', szFmt(t.spar)); set('szQuote', t.quote + '%'); set('szSaldo', szFmt(t.saldo));
   const sd = document.getElementById('szSaldo');
-  if (sd) sd.className = 'kpi-value ' + (t.saldo >= 0 ? 'sz-pos' : 'sz-neg');
+  if (sd) sd.className = 'kpi-value ' + (aufCent(t.saldo) >= 0 ? 'sz-pos' : 'sz-neg');
   const dl = (cur, base, unit) => {
-    const d = Math.round(cur - base);
+    const d = aufCent(cur - base);
     if (!d) return 'wie Ist';
-    return (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('de-DE') + unit + ' ggü. Ist';
+    return (d > 0 ? '+' : '−') + (unit === ' €' ? formatNum(Math.abs(d)) : Math.abs(d)) + unit + ' ggü. Ist';
   };
   set('szDeltaIncome', ist ? dl(t.income, ist.income, ' €') : '');
   set('szDeltaAus', ist ? dl(t.aus, ist.aus, ' €') : '');

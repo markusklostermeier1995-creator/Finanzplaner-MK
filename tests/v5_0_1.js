@@ -14,7 +14,7 @@ const token = k => 'x.' + Buffer.from(JSON.stringify({ sub: k })).toString('base
 const essen = { profil: '1', datum: '2027-01-02', betrag: 12.5, art: 'ausgabe', ziel: { art: 'posten', id: 'k2-0' } };
 
 (async () => {
-  const browser = await chromium.launch(), errs = [];
+  const browser = await chromium.launch(require('./hilfen').ohneInternet), errs = [];
   let n = 0;
   const stempel = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++n)).toISOString();
   const tabelle = speicher(), paket = {}; tabelle.fehlt = true;

@@ -59,7 +59,7 @@ function renderInputs() {
     const categoryFixkosten = fixkosten.filter(item => item.katId === kat.id);
     categoryFixkosten.forEach(fkItem => {
       // Calculate monthly amount
-      const monthlyAmount = parseFloat((fkItem.type === 'jahresausgabe' ? (fkItem.betrag / 12) : fkItem.betrag).toFixed(2));
+      const monthlyAmount = serieMonatsbetrag(fkItem);
       const value = monthlyAmount; // v4.16.1: immer der Betrag aus dem Tab, nicht ueberschreibbar
       const inputId = 'fix_' + fkItem.id;
       
@@ -77,7 +77,7 @@ function renderInputs() {
     const categorySparkonten = sparkonten.filter(item => item.katId === kat.id);
     categorySparkonten.forEach(skItem => {
       // Calculate monthly amount
-      const monthlyAmount = parseFloat((skItem.type === 'jahresausgabe' ? (skItem.betrag / 12) : skItem.betrag).toFixed(2));
+      const monthlyAmount = serieMonatsbetrag(skItem);
       const value = monthlyAmount; // v4.16.1: immer der Betrag aus dem Tab, nicht ueberschreibbar
       const inputId = 'spar_' + skItem.id;
       
@@ -96,7 +96,7 @@ function renderInputs() {
     const postenCount = activePosten(kat).length + categoryFixkosten.length + categorySparkonten.length;
     html += `<div class="category-section kat-card" data-kat="${katIdx}" onclick="openKatModal(${katIdx})" role="button" tabindex="0">
       <div class="kat-card-main">
-        <div class="kat-card-name">${catName}</div>
+        <div class="kat-card-name">${esc(catName)}</div>
         <div class="kat-card-meta">${postenCount} Posten</div>
       </div>
       <div class="kat-card-right"><span class="kat-card-total" id="katTotal_${katIdx}">€0,00</span><span class="kat-card-chev">›</span></div>
@@ -152,7 +152,7 @@ function renderInputs() {
 // v4.9.0: KATEGORIE CARD → MODAL
 // ============================================================
 function formatKatEuro(value) {
-  return '€' + formatNum(value);
+  return euro(value);
 }
 
 // Summe aller Eingabefelder einer Kategorie (egal ob Grid in der Card oder im Modal liegt)

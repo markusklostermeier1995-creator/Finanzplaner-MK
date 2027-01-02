@@ -34,7 +34,7 @@ const zahlen = jahre => {
     if (q.url.includes('sw.js')) { r.setHeader('content-type', 'text/javascript'); return r.end(sw); }
     r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/alt/') ? alt : served);
   }).listen(0);
-  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(), fehler = [];
+  const basis = 'http://localhost:' + srv.address().port, browser = await chromium.launch(require('./hilfen').ohneInternet), fehler = [];
   const stempel = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++n)).toISOString();
   const cloud = { data: null, updated_at: stempel() };
   // Ein Gerät; mitCloud: schon einmal mit der Cloud abgeglichen

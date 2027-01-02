@@ -1,3 +1,6 @@
+// v5.2.1.1: Kennung der aufklappbaren Kategorie über ihre ID (Namen aus Symbolen ergaben alle dieselbe)
+function gruppenId(art, gruppe, nr) { return 'accordion-' + art + '-' + (gruppe.katId ? esc(gruppe.katId) : 'alt' + nr); }
+
 
 
 function renderFixkosten() {
@@ -15,22 +18,12 @@ function renderFixkosten() {
     const fixkosten = serienList('fixkosten');
     
     // Gruppiere Fixkosten nach Kategorie
-    const groupedByCategory = {};
-    fixkosten.forEach((item, idx) => {
-      let category = serieKatName(item);
-      // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
-      if (!category) {
-        category = '⚠️ Keine Kategorie';
-      } else if (!katById(item.katId)) {
-        category = `⚠️ Kategorie "${category}" gelöscht`;
-      }
-      if (!groupedByCategory[category]) groupedByCategory[category] = [];
-      groupedByCategory[category].push({ ...item, idx });
-    });
+    // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
+    const gruppen = serienGruppen(fixkosten.map((item, idx) => ({ ...item, idx })), (name, da) => da ? name : name ? `⚠️ Kategorie "${name}" gelöscht` : '⚠️ Keine Kategorie');
     
     const totalItems = fixkosten.length;
     const totalMonthly = fixkosten.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
     // Überprüfe ob die Section collapsiert sein sollte (aus localStorage)
@@ -55,21 +48,18 @@ function renderFixkosten() {
   
   htmlParts.push('<button onclick="addFixkosten()" class="btn-success" style="padding: 8px 12px; font-size: 12px; margin-bottom: 1rem; width: 100%;">+ Neue Fixkosten</button>');
   
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
-  sortedCategories.forEach(category => {
-    const items = groupedByCategory[category];
+  gruppen.forEach((gruppe, nr) => {
+    const category = gruppe.name, items = gruppe.items;
     const total = items.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+    const categoryId = gruppenId('fix', gruppe, nr);
     
     htmlParts.push(`<div class="accordion-header" onclick="toggleAccordion('${categoryId}')">
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 1rem;">
         <div>
-          <div style="font-size: 13px; font-weight: 600;">${category}</div>
+          <div style="font-size: 13px; font-weight: 600;">${esc(category)}</div>
           <div style="font-size: 11px; color: #999; font-weight: normal;">${items.length} Einträge • €${total.toFixed(2)}/Monat</div>
         </div>
         <div class="accordion-toggle">▼</div>
@@ -79,18 +69,18 @@ function renderFixkosten() {
     htmlParts.push(`<div id="${categoryId}" class="accordion-content">`);
     
     items.forEach(item => {
-      const monthlyAmount = item.type === 'jahresausgabe' ? (item.betrag / 12).toFixed(2) : item.betrag.toFixed(2);
+      const monthlyAmount = serieMonatsbetrag(item).toFixed(2);
       const standardBadge = item.isStandard ? '<span style="display: inline-block; background: #3B82F6; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 0.5rem;">📌 STANDARD</span>' : '';
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: ${item.isStandard ? '#eff6ff' : '#f9fafb'}; border: 1px solid ${item.isStandard ? '#bfdbfe' : '#e5e7eb'}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openFixkostenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
-          <div style="font-size: 13px; font-weight: 600; color: #333;">${item.name}${standardBadge}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${standardBadge}</div>
           <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #3B82F6;">€${monthlyAmount}</div>
           <div style="font-size: 11px; color: #999;">pro Monat</div>
         </div>
-        <button onclick="openDeleteConfirm(event, ${item.idx}, '${item.name.replace(/'/g, "\\'")}'); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
+        <button onclick="openDeleteConfirm(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
     });
     
@@ -166,22 +156,12 @@ function renderSparkonten() {
     const sparkonten = serienList('sparkonten');
     
     // Gruppiere Sparkonten nach Kategorie
-    const groupedByCategory = {};
-    sparkonten.forEach((item, idx) => {
-      let category = serieKatName(item);
-      // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
-      if (!category) {
-        category = '⚠️ Keine Kategorie';
-      } else if (!katById(item.katId)) {
-        category = `⚠️ Kategorie "${category}" gelöscht`;
-      }
-      if (!groupedByCategory[category]) groupedByCategory[category] = [];
-      groupedByCategory[category].push({ ...item, idx });
-    });
+    // v4.6.9.5: Kategorie nicht mehr vorhanden → als Warnung markieren
+    const gruppen = serienGruppen(sparkonten.map((item, idx) => ({ ...item, idx })), (name, da) => da ? name : name ? `⚠️ Kategorie "${name}" gelöscht` : '⚠️ Keine Kategorie');
     
     const totalItems = sparkonten.length;
     const totalMonthly = sparkonten.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
     // Überprüfe ob die Section collapsiert sein sollte (aus localStorage)
@@ -206,24 +186,21 @@ function renderSparkonten() {
   
   htmlParts.push('<button onclick="addSparkonten()" class="btn-success" style="padding: 8px 12px; font-size: 12px; margin-bottom: 1rem; width: 100%;">+ Neuer Sparkonten</button>');
   
-  // Sortiere Kategorien alphabetisch
-  const sortedCategories = Object.keys(groupedByCategory).sort();
-  
-  sortedCategories.forEach(category => {
-    const items = groupedByCategory[category];
+  gruppen.forEach((gruppe, nr) => {
+    const category = gruppe.name, items = gruppe.items;
     const total = items.filter(i => serieAktiv(i, currentYear, currentMonth)).reduce((sum, item) => {
-      return sum + (item.type === 'jahresausgabe' ? item.betrag / 12 : item.betrag);
+      return sum + serieMonatsbetrag(item);
     }, 0);
     
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-    const isWarning = category.startsWith('⚠️');
+    const categoryId = gruppenId('spar', gruppe, nr);
+    const isWarning = gruppe.geloescht;
     
     // v4.7.2.3: Warning-Kategorie bekommt direkten "Alle löschen"-Button
     if (isWarning) {
       const idxList = items.map(i => i.idx).join(',');
       htmlParts.push(`<div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
         <div>
-          <div style="font-size: 13px; font-weight: 600; color: #92400e;">${category}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #92400e;">${esc(category)}</div>
           <div style="font-size: 11px; color: #b45309;">${items.length} Einträge • €${total.toFixed(2)}/Monat — Kategorie nicht mehr vorhanden</div>
         </div>
         <button onclick="deleteOrphanedSparkonten([${idxList}])" class="btn-danger" style="padding: 6px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">🗑️ Alle löschen</button>
@@ -234,7 +211,7 @@ function renderSparkonten() {
     htmlParts.push(`<div class="accordion-header" onclick="toggleAccordion('${categoryId}')">
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 1rem;">
         <div>
-          <div style="font-size: 13px; font-weight: 600;">${category}</div>
+          <div style="font-size: 13px; font-weight: 600;">${esc(category)}</div>
           <div style="font-size: 11px; color: #999; font-weight: normal;">${items.length} Einträge • €${total.toFixed(2)}/Monat</div>
         </div>
         <div class="accordion-toggle">▼</div>
@@ -244,18 +221,18 @@ function renderSparkonten() {
     htmlParts.push(`<div id="${categoryId}" class="accordion-content">`);
     
     items.forEach(item => {
-      const monthlyAmount = item.type === 'jahresausgabe' ? (item.betrag / 12).toFixed(2) : item.betrag.toFixed(2);
+      const monthlyAmount = serieMonatsbetrag(item).toFixed(2);
       const sparenBadge = '<span style="display: inline-block; background: #16a34a; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 0.5rem;">🏦 SPAREN</span>';
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: #f0fdf4; border: 1px solid #86efac; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openSparkontenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
-          <div style="font-size: 13px; font-weight: 600; color: #333;">${item.name}${sparenBadge}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${sparenBadge}</div>
           <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #16a34a;">€${monthlyAmount}</div>
           <div style="font-size: 11px; color: #999;">pro Monat</div>
         </div>
-        <button onclick="openDeleteConfirmSparkonten(event, ${item.idx}, '${item.name.replace(/'/g, "\\'")}'); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
+        <button onclick="openDeleteConfirmSparkonten(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
     });
     
@@ -464,7 +441,7 @@ function saveFixkostenFromModal() {
   
   // Accordion wieder öffnen für die gespeicherte Kategorie
   setTimeout(() => {
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+    const categoryId = gruppenId('fix', { katId });
     const content = document.getElementById(categoryId);
     const header = content ? content.previousElementSibling : null;
     
@@ -537,7 +514,7 @@ function saveSparkontenFromModal() {
   
   // Accordion wieder öffnen für die gespeicherte Kategorie
   setTimeout(() => {
-    const categoryId = 'accordion-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+    const categoryId = gruppenId('spar', { katId });
     const content = document.getElementById(categoryId);
     const header = content ? content.previousElementSibling : null;
     
@@ -597,18 +574,18 @@ function showSparkontenSuccessMessage(message) {
 // Global variable für delete-Bestätigung
 let pendingDeleteIdx = null;
 
-function openDeleteConfirm(event, idx, itemName) {
+function openDeleteConfirm(event, idx) {
   event.stopPropagation();
   pendingDeleteIdx = idx;
-  document.getElementById('deleteItemName').textContent = itemName;
+  document.getElementById('deleteItemName').textContent = serienList('fixkosten')[idx].name;
   fillDeleteScope('deleteScopeBox', 'deleteScope', serienList('fixkosten')[idx]);
   document.getElementById('deleteConfirmModal').classList.add('active');
 }
 
-function openDeleteConfirmSparkonten(event, idx, itemName) {
+function openDeleteConfirmSparkonten(event, idx) {
   event.stopPropagation();
   window.pendingDeleteIdxSparkonten = idx;
-  document.getElementById('deleteItemNameSparkonten').textContent = itemName;
+  document.getElementById('deleteItemNameSparkonten').textContent = serienList('sparkonten')[idx].name;
   fillDeleteScope('deleteScopeBoxSparkonten', 'deleteScopeSparkonten', serienList('sparkonten')[idx]);
   document.getElementById('deleteConfirmModalSparkonten').classList.add('active');
 }

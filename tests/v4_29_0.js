@@ -21,7 +21,7 @@ const shots = process.argv[2], ok = t => console.log('ok  ' + t);
     r.end(modus === 'halb' ? served.slice(0, 400000) : served);
   }).listen(0);
   const url = 'http://localhost:' + srv.address().port + '/app/';
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(require('./hilfen').ohneInternet);
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' });
     await inSeite(ctx);
