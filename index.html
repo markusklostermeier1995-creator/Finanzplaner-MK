@@ -1422,7 +1422,7 @@ small { font-size: 12px; color: #999; }
         <button class="fixkosten-modal-close" onclick="closeCloudConfirm()">×</button>
       </div>
       <p id="cloudConfirmBody" style="font-size: 13px; color: #333; line-height: 1.6; margin: 0 0 1.25rem 0; white-space: pre-line;"></p>
-      <div class="fixkosten-modal-actions">
+      <div class="fixkosten-modal-actions" style="flex-wrap: wrap;">
         <button class="fixkosten-modal-btn-save" id="cloudConfirmOk" onclick="runCloudConfirm()">OK</button>
         <button class="fixkosten-modal-btn-cancel" onclick="closeCloudConfirm()">Abbrechen</button>
       </div>
@@ -6629,7 +6629,7 @@ function jahrEntfernenFragen(y) {
   if (letztes) {
     const inhalt = jahrInhaltText(y);
     openCloudConfirm('Letztes Jahr entfernen und neu anfangen?', y + ' ist dein letztes Jahr' + (jahrHatInhalt(y) && inhalt !== 'noch leer' ? ' (' + inhalt + ')' : '') + '. Gelöscht werden alle Beträge, Einnahmen und Notizen, das Standard-Gehalt und alle Fixkosten und Sparkonten. Das lässt sich nicht zurücknehmen.\n\nDanach beginnst du mit einem leeren Jahr ' + heute + '. Kategorien, Posten, eigene Einnahmen-Namen und der Schnellrechner bleiben.\n\nTipp: Exportiere vorher, wenn du die Zahlen noch brauchst.',
-      'Alles aus ' + y + ' löschen', true, weg);
+      'Alles löschen', true, weg);
     return;
   }
   openCloudConfirm(y + ' entfernen?', 'Gelöscht werden alle zwölf Monate von ' + y + ' (' + jahrInhaltText(y) + ') und die Einnahmen dieses Jahres.\n\nAndere Jahre, Kategorien und Posten bleiben unverändert. Du kannst ' + y + ' später neu anlegen, die gelöschten Beträge kommen dabei nicht zurück.\n\nTipp: Exportiere vorher, wenn du sie noch brauchst.',
