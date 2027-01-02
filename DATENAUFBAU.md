@@ -8,7 +8,7 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
   kategorien: [{ id: "k1", name: "Wohnen", tag: "ausgaben" | "sparen",
                  posten: [{ id: "k1-0", name: "Strom", von?, bis?, aus? }] }],
   budgetOrder: ["k1", ...],
-  plan: { "2026-01": { posten: { "k1-0": 80 }, einnahmen?: { gehalt: 3100, zinsen: 12.5 } } },
+  plan: { "2026-01": { posten: { "k1-0": 80 }, einnahmen?: { gehalt: 3100, zinsen: 12.5 }, notiz?: "inkl. Weihnachtsgeld" } },
   einnahmen: [{ id: "gehalt", name: "Gehalt" }],
   einnahmenStandard: { "2026": { gehalt: 3000 } },
   fixkosten:  { "2026": [{ id, katId, name, type: "monatsausgabe" | "jahresausgabe", betrag, bis?, scope?, von?, ov? }] },
@@ -32,7 +32,12 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 ## Einnahmen (seit v5.2.0)
 - Zwei Ebenen wie bei den Ausgaben: Kategorie und Posten. `plan[Monat].einnahmen` enthält je Posten-ID einen Betrag.
 - Startaufteilung: Gehalt (`gehalt`), Kapitalerträge (`zinsen`, `dividenden`), Andere Erträge (`andere`). Sie steht als `EINNAHMEN_START` im Code. Solange in `einnahmen` nur die alte flache Liste `[{ id: "gehalt", name: "Gehalt" }]` steht, gilt sie. Nichts wird dafür umgeschrieben, sonst sähe der Abgleich auf jedem Gerät eigene Änderungen.
-- Eigene Kategorien (späterer Schritt von 5.2) stehen in `einnahmen` als `[{ id, name, posten: [{ id, name }] }]`. `einnahmenKategorien()` liest diese Form schon.
+- Eigene Kategorien (seit v5.2.2) stehen in `einnahmen` als `[{ id, name, posten: [{ id, name, bis? }] }]`. Geschrieben wird das erst bei der ersten Änderung und nur über `einnahmenAendern()`. Leere Kategorien fallen dabei weg.
+- `bis: "2026-12"` = ab Januar 2027 ausgeblendet. Das ist reine Anzeige: Beträge zählen immer, und ein Monat mit Betrag zeigt den Posten trotzdem.
+- Löschen entfernt den Posten und seine Beträge in allen Jahren. `gehalt` lässt sich weder löschen noch ausblenden.
+- `einnahmenKategorien()` ergänzt Beträge, deren Posten fehlt (zwei Fenster), unter „Ohne Kategorie“. Kein Betrag zählt unsichtbar mit.
+- `plan[Monat].notiz` ist ein kurzer Text je Monat. „Monat leeren“ und „Monat kopieren“ lassen sie stehen, ein neues Jahr übernimmt sie nicht. Ein Monat nur mit Notiz zählt als Inhalt eines Jahres.
+- v5.2.2 ist kein Pflicht-Update: Apps ab 5.2.0 lesen die zwei Ebenen, zählen alle Beträge und behalten `bis` und `notiz`. Nur ihr „Monat leeren“ löscht die Notiz, wenn der Monat keine eigenen Einnahmen hat.
 - Nur `gehalt` hat einen Standard (`einnahmenStandard`, gilt auch für spätere Jahre). Ein Betrag im Monat ersetzt ihn, auch 0. Ein Standard von 0 heißt: ab diesem Jahr keiner.
 - Summe eines Monats: `monatsEinnahmen()` = (Gehalt des Monats oder Standard) + alle übrigen Beträge.
 - Monat kopieren und Jahr anlegen übernehmen auf Wunsch nur das Gehalt. Nutzt der Quellmonat den Standard, bleibt ein eigenes Gehalt im Zielmonat (seit v5.2.0.2).
@@ -46,7 +51,7 @@ Gespeichert unter `gehaltsplaner_daten` (localStorage) und als `data` im Cloud-P
 ## Anzeigen und Rechnen (seit v5.2.1.1)
 - Beträge mit `euro()` anzeigen (genaue Cent). Der Monatsbetrag eines Fixkosten- oder Sparkonto-Eintrags kommt immer aus `serieMonatsbetrag()`, sonst passen Karten und Kennzahlen nicht zusammen.
 - Nach Kategorie gruppieren mit `serienGruppen()`: über die ID, nie über den Namen. Jeden Namen vor dem Einsetzen in HTML durch `esc()` schicken, keinen Namen in `onclick` schreiben.
-- `offenesFeldUebernehmen()` speichert beim Verlassen der App das noch offene Betragsfeld. Ein neues Feld, das sonst erst bei `change` speichert, dort ergänzen.
+- `offenesFeldUebernehmen()` speichert beim Verlassen der App das noch offene Betragsfeld. Ein neues Feld, das sonst erst bei `change` speichert, dort ergänzen (so auch die Notiz am Monat).
 
 ## Mehrere Fenster (seit v5.2.0.2)
 - Jedes Fenster schreibt den ganzen Stand. `basisText` ist der gespeicherte Text, auf dem die Daten im Fenster beruhen. Steht beim Schreiben etwas anderes im Speicher, führt `staendeZusammenfuehren()` beide Stände feldweise zusammen, Listen nach `id`. Haben beide dasselbe Feld geändert, gilt das schreibende Fenster.

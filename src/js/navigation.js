@@ -189,6 +189,8 @@ function updateIncomeHint() {
     else if (info.from !== currentYear) h.textContent = 'Standard (aus ' + info.from + ')';
     else h.textContent = 'Standard ' + currentYear;
     if (weitere) h.textContent += ', dazu €' + formatNum(weitere);
+    const notiz = planMonat(currentYear, currentMonth).notiz;   // v5.2.2
+    if (notiz) { const s = document.createElement('span'); s.className = 'kpi-notiz'; s.textContent = '📝 ' + notiz; h.appendChild(s); }
   }
   updateEinnahmenSummen();
   if (note) {

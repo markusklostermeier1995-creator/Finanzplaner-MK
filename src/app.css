@@ -969,7 +969,7 @@ small { font-size: 12px; color: #999; }
   .jahr-neu-knopf:active { background: #18293f !important; }
   .income-section { background: #182f3f !important; }
   .income-section h3, .ein-summe { color: #9fb2ef !important; }
-  .ein-kat, .ein-zeile label { color: #e6e6e6 !important; }
+  .ein-kat, .ein-zeile .posten-name { color: #e6e6e6 !important; }
   .ein-kat, .ein-kat ~ .ein-haupt, .ein-summe { border-color: #35516b !important; }
   .ein-hinweis { color: #a8b3c0 !important; }
   .schritt-card { background: #182f3f !important; }
@@ -1165,10 +1165,10 @@ small { font-size: 12px; color: #999; }
 /* v5.2.0: Einnahmen je Posten */
 .ein-kat { display: flex; justify-content: space-between; gap: 8px; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #bfdbfe; font-size: 13px; font-weight: 700; color: #333; }
 .ein-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-.ein-zeile label { flex: 1; min-width: 0; font-size: 13px; color: #333; overflow-wrap: anywhere; }
+.ein-zeile .posten-name { flex: 1; min-width: 0; font-size: 13px; color: #333; overflow-wrap: anywhere; }
 .income-section .schritt-input { min-height: 44px; }
 .ein-zeile .schritt-input { flex: none; width: 130px; text-align: right; font-size: 16px; }
-.ein-haupt label { font-weight: 700; }
+.ein-haupt .posten-name { font-weight: 700; }
 .ein-kat ~ .ein-haupt { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #bfdbfe; }
 .ein-hinweis { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 8px; margin-top: 4px; font-size: 11px; color: #64748b; text-align: right; }
 .ein-hinweis .link-subtle { padding: 6px 0; }
@@ -1327,3 +1327,22 @@ small { font-size: 12px; color: #999; }
   .posten-wahl { background: #444; } .posten-wahl button { color: #d4d4d4; } .posten-wahl button[aria-pressed=true] { background: #1e3a5f !important; color: #cfe1ff; } .posten-folge { background: #182e3f; color: #d4d4d4; } .posten-folge b { color: #fbbf24; } .posten-link:not(.posten-rot) { color: #8ab4ff !important; }
 }
 .posten-wahl[hidden], .posten-link[hidden], .posten-folge[hidden] { display: none; }
+
+/* v5.2.2: Einnahmen selbst anpassen, Notiz am Monat */
+.ein-zeile .posten-name { width: auto; margin: 0; font-weight: 500; } .ein-zeile.ein-haupt .posten-name { font-weight: 700; }
+.ein-kat .posten-name { flex: 1; min-width: 0; width: auto; margin: -12px 0 -8px; font-weight: 700; }
+.ein-plus { width: 100%; min-height: 44px; margin-top: 10px; background: #fff !important; border: 1px dashed #93c5fd !important; border-radius: 6px; color: #1e40af !important; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ein-aus { margin-top: 6px; font-size: 13px; color: #475569; } .ein-aus summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.ein-aus div { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ein-aus span { min-width: 0; overflow-wrap: anywhere; } .ein-aus .posten-link { flex: none; }
+#einNotiz { width: 100%; box-sizing: border-box; font-size: 16px; }
+.kpi-notiz { display: block; margin-top: 3px; font-size: 11px; color: #1e40af; overflow-wrap: anywhere; }
+.posten-feld select { width: 100%; min-height: 48px; box-sizing: border-box; padding: 8px 10px; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; }
+.posten-feld[hidden] { display: none; }
+.ein-reihe { display: flex; gap: 8px; } .ein-reihe button { flex: 1; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; cursor: pointer; } .ein-reihe button:disabled { opacity: .4; }
+.ein-grund { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: #6b7280; }
+.ein-warnung { margin: 0 0 10px; padding: 9px 11px; border-radius: 6px; background: #fee2e2; color: #7f1d1d; font-size: 14px; line-height: 1.5; }
+.ein-loeschen { background: #b91c1c !important; border: none !important; color: #fff !important; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .ein-plus { background: #2a2a2a !important; border-color: #3b5f85 !important; color: #8ab4ff !important; } .ein-aus, .ein-grund { color: #b0b0b0; } .kpi-notiz { color: #9fb2ef; }
+  .posten-feld select { background: #222 !important; color: #eee !important; border-color: #666 !important; } .ein-reihe button { border-color: #666; } .ein-warnung { background: #4a1d1d; color: #fecaca; }
+}

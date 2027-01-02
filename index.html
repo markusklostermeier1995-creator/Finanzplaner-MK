@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.1.1 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.2 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -997,7 +997,7 @@ small { font-size: 12px; color: #999; }
   .jahr-neu-knopf:active { background: #18293f !important; }
   .income-section { background: #182f3f !important; }
   .income-section h3, .ein-summe { color: #9fb2ef !important; }
-  .ein-kat, .ein-zeile label { color: #e6e6e6 !important; }
+  .ein-kat, .ein-zeile .posten-name { color: #e6e6e6 !important; }
   .ein-kat, .ein-kat ~ .ein-haupt, .ein-summe { border-color: #35516b !important; }
   .ein-hinweis { color: #a8b3c0 !important; }
   .schritt-card { background: #182f3f !important; }
@@ -1193,10 +1193,10 @@ small { font-size: 12px; color: #999; }
 /* v5.2.0: Einnahmen je Posten */
 .ein-kat { display: flex; justify-content: space-between; gap: 8px; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #bfdbfe; font-size: 13px; font-weight: 700; color: #333; }
 .ein-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-.ein-zeile label { flex: 1; min-width: 0; font-size: 13px; color: #333; overflow-wrap: anywhere; }
+.ein-zeile .posten-name { flex: 1; min-width: 0; font-size: 13px; color: #333; overflow-wrap: anywhere; }
 .income-section .schritt-input { min-height: 44px; }
 .ein-zeile .schritt-input { flex: none; width: 130px; text-align: right; font-size: 16px; }
-.ein-haupt label { font-weight: 700; }
+.ein-haupt .posten-name { font-weight: 700; }
 .ein-kat ~ .ein-haupt { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #bfdbfe; }
 .ein-hinweis { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 8px; margin-top: 4px; font-size: 11px; color: #64748b; text-align: right; }
 .ein-hinweis .link-subtle { padding: 6px 0; }
@@ -1355,6 +1355,25 @@ small { font-size: 12px; color: #999; }
   .posten-wahl { background: #444; } .posten-wahl button { color: #d4d4d4; } .posten-wahl button[aria-pressed=true] { background: #1e3a5f !important; color: #cfe1ff; } .posten-folge { background: #182e3f; color: #d4d4d4; } .posten-folge b { color: #fbbf24; } .posten-link:not(.posten-rot) { color: #8ab4ff !important; }
 }
 .posten-wahl[hidden], .posten-link[hidden], .posten-folge[hidden] { display: none; }
+
+/* v5.2.2: Einnahmen selbst anpassen, Notiz am Monat */
+.ein-zeile .posten-name { width: auto; margin: 0; font-weight: 500; } .ein-zeile.ein-haupt .posten-name { font-weight: 700; }
+.ein-kat .posten-name { flex: 1; min-width: 0; width: auto; margin: -12px 0 -8px; font-weight: 700; }
+.ein-plus { width: 100%; min-height: 44px; margin-top: 10px; background: #fff !important; border: 1px dashed #93c5fd !important; border-radius: 6px; color: #1e40af !important; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ein-aus { margin-top: 6px; font-size: 13px; color: #475569; } .ein-aus summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.ein-aus div { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ein-aus span { min-width: 0; overflow-wrap: anywhere; } .ein-aus .posten-link { flex: none; }
+#einNotiz { width: 100%; box-sizing: border-box; font-size: 16px; }
+.kpi-notiz { display: block; margin-top: 3px; font-size: 11px; color: #1e40af; overflow-wrap: anywhere; }
+.posten-feld select { width: 100%; min-height: 48px; box-sizing: border-box; padding: 8px 10px; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; }
+.posten-feld[hidden] { display: none; }
+.ein-reihe { display: flex; gap: 8px; } .ein-reihe button { flex: 1; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; cursor: pointer; } .ein-reihe button:disabled { opacity: .4; }
+.ein-grund { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: #6b7280; }
+.ein-warnung { margin: 0 0 10px; padding: 9px 11px; border-radius: 6px; background: #fee2e2; color: #7f1d1d; font-size: 14px; line-height: 1.5; }
+.ein-loeschen { background: #b91c1c !important; border: none !important; color: #fff !important; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .ein-plus { background: #2a2a2a !important; border-color: #3b5f85 !important; color: #8ab4ff !important; } .ein-aus, .ein-grund { color: #b0b0b0; } .kpi-notiz { color: #9fb2ef; }
+  .posten-feld select { background: #222 !important; color: #eee !important; border-color: #666 !important; } .ein-reihe button { border-color: #666; } .ein-warnung { background: #4a1d1d; color: #fecaca; }
+}
 </style>
 </head>
 <body>
@@ -1502,7 +1521,14 @@ small { font-size: 12px; color: #999; }
       <div class="income-section">
         <h3><span id="incomeModalMonth">Januar</span></h3>
         <div id="einnahmenListe"></div>
+        <div id="einZusatz"></div>
         <div class="ein-summe"><span>Summe</span><span id="einnahmenSumme"></span></div>
+      </div>
+
+      <!-- v5.2.2: eine Notiz je Monat, steht auch auf der Kachel -->
+      <div class="income-section">
+        <h3><label for="einNotiz">📝 Notiz zu <span id="einNotizMonat"></span></label></h3>
+        <input type="text" id="einNotiz" class="schritt-input" maxlength="80" autocomplete="off" placeholder="z. B. inkl. Weihnachtsgeld" onchange="einNotizGeaendert(this)" onkeydown="if (event.key === 'Enter') this.blur()">
       </div>
 
       <div class="income-section">
@@ -1516,6 +1542,11 @@ small { font-size: 12px; color: #999; }
 
       <button class="btn-primary" style="width: 100%; min-height: 44px;" onclick="closeIncomeModal()">Fertig</button>
     </div>
+  </div>
+
+  <!-- v5.2.2: Einnahme oder Einnahmen-Kategorie anlegen und bearbeiten, Inhalt aus einnahmen-posten.js -->
+  <div class="modal" id="einnahmeModal" style="z-index: 99998;" onclick="if (event.target === this && !einGeaendert()) closeEinnahmeModal()">
+    <div class="modal-content posten-fenster" role="dialog" aria-modal="true" aria-labelledby="einnahmeModalTitel" tabindex="-1"></div>
   </div>
 
   <!-- v5.1.3: Deine Jahre (öffnen, entfernen), über die Jahreszahl. Angelegt wird über den Hauptknopf (v5.1.5) -->
@@ -1727,7 +1758,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.1.1</div>
+        <div class="version">v5.2.2</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -2858,8 +2889,20 @@ function planBetrag(y, m, postenId) { return planMonat(y, m).posten[postenId] ||
 // Bis v5.1.5 steht in den Daten nur eine flache Liste mit "Gehalt". Sie wird nicht umgeschrieben (sonst sähe der Abgleich auf jedem Gerät
 // eigene Änderungen), es gilt dann die Startaufteilung.
 function einnahmenKategorien() {
-  const liste = allData.users[currentUser].einnahmen;
-  return Array.isArray(liste) && liste.some(k => k && Array.isArray(k.posten)) ? liste.filter(k => k && Array.isArray(k.posten)) : EINNAHMEN_START;
+  const u = allData.users[currentUser], liste = u.einnahmen, da = new Set();
+  // v5.2.2: Jeder Posten nur einmal, auch wenn zwei Fenster ihn gleichzeitig verschoben und umbenannt haben
+  const kats = (Array.isArray(liste) && liste.some(k => k && Array.isArray(k.posten)) ? liste.filter(k => k && Array.isArray(k.posten)) : EINNAHMEN_START)
+    .map(k => Object.assign({}, k, { posten: k.posten.filter(p => p && !da.has(p.id) && da.add(p.id)) }));
+  // Das Gehalt gibt es immer. Beträge ohne Posten (hier gelöscht, in einem anderen Fenster noch eingetragen) bleiben sichtbar.
+  if (!da.has(EINNAHME_GEHALT)) kats.unshift(JSON.parse(JSON.stringify(EINNAHMEN_START[0])));
+  const ohne = new Set();
+  Object.values(u.plan || {}).forEach(md => Object.keys((md && md.einnahmen) || {}).forEach(id => { if (id !== EINNAHME_GEHALT && !da.has(id) && md.einnahmen[id]) ohne.add(id); }));
+  if (ohne.size) {
+    const start = EINNAHMEN_START.reduce((l, k) => l.concat(k.posten), []), rest = [...ohne].sort().map(id => ({ id, name: (start.find(p => p.id === id) || { name: 'Einnahme ohne Namen' }).name }));
+    const kat = kats.find(k => k.id === 'ohne');
+    if (kat) kat.posten = kat.posten.concat(rest); else kats.push({ id: 'ohne', name: 'Ohne Kategorie', posten: rest });
+  }
+  return kats;
 }
 // Steht im Monat ein eigenes Gehalt? Auch 0 zählt (Monat ohne Gehalt), ohne Eintrag gilt der Standard.
 function gehaltAbweichend(y, m) { return (planMonat(y, m).einnahmen || {})[EINNAHME_GEHALT] !== undefined; }
@@ -3025,6 +3068,7 @@ document.addEventListener('change', () => { offenesFeld = null; }, true);
 function offenesFeldUebernehmen() {
   const feld = offenesFeld;
   offenesFeld = null;
+  if (feld && feld.id === 'einNotiz' && feld === document.activeElement && currentUser) { einNotizGeaendert(feld); return; }   // v5.2.2
   if (!feld || feld !== document.activeElement || !currentUser || feld.type !== 'number' || feld.validity.badInput) return;
   const betrag = feld.value === '' ? null : parseFloat(feld.value);
   if (feld.id.startsWith('posten_')) saveMonth();
@@ -4605,6 +4649,8 @@ function updateIncomeHint() {
     else if (info.from !== currentYear) h.textContent = 'Standard (aus ' + info.from + ')';
     else h.textContent = 'Standard ' + currentYear;
     if (weitere) h.textContent += ', dazu €' + formatNum(weitere);
+    const notiz = planMonat(currentYear, currentMonth).notiz;   // v5.2.2
+    if (notiz) { const s = document.createElement('span'); s.className = 'kpi-notiz'; s.textContent = '📝 ' + notiz; h.appendChild(s); }
   }
   updateEinnahmenSummen();
   if (note) {
@@ -6365,7 +6411,7 @@ function jahrHatInhalt(y) {
   const u = allData.users[currentUser];
   return MONTHS.some((_, m) => {
     const md = (u.plan || {})[ymStr(y, m)];
-    return !!md && (Object.values(md.posten || {}).some(Boolean) || Object.values(md.einnahmen || {}).some(Boolean));
+    return !!md && (Object.values(md.posten || {}).some(Boolean) || Object.values(md.einnahmen || {}).some(Boolean) || !!md.notiz);
   }) || Object.values((u.einnahmenStandard || {})[y] || {}).some(Boolean)
     || serieJahrEigen('fixkosten', y) || serieJahrEigen('sparkonten', y) || jahrBuchungen(y) > 0;
 }
@@ -6564,6 +6610,8 @@ function jahrInhaltText(y) {
   const einnahmen = MONTHS.reduce((n, _, m) => n + Object.keys(planMonat(y, m).einnahmen || {}).length, 0);   // v5.2.0
   if (betraege) teile.push(betraege + (betraege === 1 ? ' Betrag' : ' Beträge'));
   if (einnahmen) teile.push(einnahmen + (einnahmen === 1 ? ' Einnahme' : ' Einnahmen'));
+  const notizen = MONTHS.filter((_, m) => planMonat(y, m).notiz).length;   // v5.2.2
+  if (notizen) teile.push(notizen + (notizen === 1 ? ' Notiz' : ' Notizen'));
   if (eintraege) teile.push(eintraege + ' Fixkosten/Sparkonten');
   return teile.join(', ') || 'noch leer';
 }
@@ -6818,22 +6866,29 @@ function getSparkontenTotal() {
 // v5.2.0: Einnahmen-Fenster. Ein Feld je Posten, gespeichert wird beim Verlassen des Felds wie in der Budgetplanung.
 const einnahmeFeldId = id => id === EINNAHME_GEHALT ? 'monthlyIncome' : 'einnahme_' + id;
 const einnahmeFeldWert = id => monatsEinnahme(currentYear, currentMonth, id) || (id === EINNAHME_GEHALT && gehaltAbweichend(currentYear, currentMonth) ? 0 : '');
+const einNameKnopf = (art, x) => '<button type="button" class="posten-name" data-ein-' + art + '="' + esc(x.id) + '">' + esc(x.name) + '</button>';
 function renderEinnahmen() {
+  const versteckt = [];
   document.getElementById('einnahmenListe').innerHTML = einnahmenKategorien().map(kat => {
-    const einzeln = kat.posten.length === 1 && kat.posten[0].name === kat.name;   // "Gehalt > Gehalt" nicht doppelt zeigen
-    return (einzeln ? '' : '<div class="ein-kat"><span>' + esc(kat.name) + '</span><span data-ein-kat="' + esc(kat.id) + '"></span></div>')
-      + kat.posten.map(p => '<div class="ein-zeile' + (einzeln ? ' ein-haupt' : '') + '"><label for="' + esc(einnahmeFeldId(p.id)) + '">' + esc(p.name) + '</label><input type="number" inputmode="decimal" step="0.01" min="0" class="schritt-input" id="' + esc(einnahmeFeldId(p.id)) + '" data-ein="' + esc(p.id) + '" value="' + einnahmeFeldWert(p.id) + '" placeholder="0,00" onchange="einnahmeGeaendert(this)"></div>'
+    const einzeln = einAllein(kat), da = kat.posten.filter(p => einSichtbar(p) || (versteckt.push(p), false));   // v5.2.2: Namen sind antippbar
+    if (!da.length) return '';
+    return (einzeln ? '' : '<div class="ein-kat">' + einNameKnopf('kategorie', kat) + '<span data-ein-kat="' + esc(kat.id) + '"></span></div>')
+      + da.map(p => '<div class="ein-zeile' + (einzeln ? ' ein-haupt' : '') + '">' + einNameKnopf('posten', p) + '<input type="number" inputmode="decimal" step="0.01" min="0" class="schritt-input" aria-label="' + esc(p.name) + '" id="' + esc(einnahmeFeldId(p.id)) + '" data-ein="' + esc(p.id) + '" value="' + einnahmeFeldWert(p.id) + '" placeholder="0,00" onchange="einnahmeGeaendert(this)"></div>'
         + (p.id === EINNAHME_GEHALT ? '<div class="ein-hinweis"><span id="gehaltHinweis"></span><button type="button" class="link-subtle" id="gehaltStandardKnopf" onclick="resetToStandardIncome()">Standard nutzen</button></div>' : '')).join('');
   }).join('');
+  document.getElementById('einZusatz').innerHTML = einZusatzHtml(versteckt);
+  einNotizZeigen();
   updateEinnahmenSummen();
 }
 function updateEinnahmenSummen() {
   const gehalt = document.getElementById('monthlyIncome');
   if (!gehalt) return;
   const abweichend = gehaltAbweichend(currentYear, currentMonth), standard = getMonthlyStandard();
-  einnahmenKategorien().forEach(kat => {
-    const el = document.querySelector('[data-ein-kat="' + kat.id + '"]');
-    if (el) el.textContent = '€' + formatNum(kat.posten.reduce((s, p) => s + monatsEinnahme(currentYear, currentMonth, p.id), 0));
+  const felder = [...document.querySelectorAll('#einnahmenListe [data-ein-kat]')];
+  if (felder.length) einnahmenKategorien().forEach(kat => {
+    const el = felder.find(f => f.dataset.einKat === kat.id);
+    // v5.2.2: Steht das Gehalt in einer Kategorie mit anderen Posten, zählt dort auch der Standard mit
+    if (el) el.textContent = '€' + formatNum(kat.posten.reduce((s, p) => s + (p.id === EINNAHME_GEHALT && !abweichend ? standard : monatsEinnahme(currentYear, currentMonth, p.id)), 0));
   });
   gehalt.placeholder = standard ? formatNum(standard) : '0,00';
   document.getElementById('gehaltHinweis').textContent = abweichend ? 'Abweichend nur in diesem Monat.' : standard ? 'Leer = Standard gilt.' : 'Noch kein Standard festgelegt.';
@@ -6881,6 +6936,246 @@ function updateYearSettingDisplay() {
 // ============================================================
 // v4.4.0: NEW INTEGRATED STANDARD GEHALT FUNCTIONS
 // ============================================================
+// ===== v5.2.2: EINNAHMEN SELBST ANPASSEN =====
+// Alles im Fenster "Einnahmen": Antippen ändert Name, Kategorie und Reihenfolge, dazu anlegen, ausblenden, löschen und die Notiz am Monat.
+// Geschrieben wird user.einnahmen erst bei einer echten Änderung, nie beim Ansehen (sonst sähe der Abgleich auf jedem Gerät eigene Änderungen).
+let einFenster = null;   // offenes Fenster: { art: 'neu' | 'posten' | 'kategorie' | 'weg', id, um, start }
+
+const einHeute = () => currentYear * 12 + currentMonth;
+const einMonat = k => MONTHS[k % 12] + ' ' + Math.floor(k / 12);
+const einAllein = kat => kat.posten.length === 1 && kat.posten[0].name === kat.name;   // "Gehalt > Gehalt" nicht doppelt zeigen
+// Ein Betrag verschwindet nie: Steht im Monat einer, ist der Posten auch nach dem Ausblenden zu sehen
+const einSichtbar = p => p.id === EINNAHME_GEHALT || postenActiveIdx(p, einHeute()) || !!monatsEinnahme(currentYear, currentMonth, p.id);
+function einFinde(liste, id) {
+  for (const kat of liste) { const posten = kat.posten.find(p => p.id === id); if (posten) return { kat, posten }; }
+  return {};
+}
+// Monate mit einem Betrag für diesen Posten, in allen Jahren
+const einMonateMitBetrag = id => Object.keys(allData.users[currentUser].plan || {}).filter(key => ((allData.users[currentUser].plan[key] || {}).einnahmen || {})[id]).sort();
+// Einziger Weg, die Liste zu ändern: fn bekommt eine eigene Kopie, leere Kategorien fallen weg
+function einnahmenAendern(fn) {
+  const liste = JSON.parse(JSON.stringify(einnahmenKategorien()));
+  fn(liste);
+  allData.users[currentUser].einnahmen = liste.filter(k => k.posten.length);
+  einSpeichern();
+}
+function einSpeichern() {
+  saveAllData();
+  renderEinnahmen();
+  updateSummary();
+}
+
+// ---- Teile des Fensters "Einnahmen" ----
+function einZusatzHtml(versteckt) {
+  return '<button type="button" class="ein-plus" data-ein-neu="1">+ Einnahme hinzufügen</button>'
+    + (versteckt.length ? '<details class="ein-aus"><summary>▸ Ausgeblendet (' + versteckt.length + ')</summary>' + versteckt.map(p => '<div><span>' + esc(p.name) + '</span><button type="button" class="posten-link" data-ein-zeigen="' + esc(p.id) + '">Wieder zeigen</button></div>').join('') + '</details>' : '');
+}
+function einNotizZeigen() {
+  document.getElementById('einNotizMonat').textContent = einMonat(einHeute());
+  document.getElementById('einNotiz').value = planMonat(currentYear, currentMonth).notiz || '';
+}
+function setMonatsNotiz(y, m, text) {
+  const t = text.trim();
+  if (t) planMonatAnlegen(y, m).notiz = t; else delete planMonat(y, m).notiz;
+}
+function einNotizGeaendert(feld) {
+  setMonatsNotiz(currentYear, currentMonth, feld.value);
+  saveAllData();
+  updateSummary();
+}
+document.getElementById('incomeModal').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (!d.einPosten && !d.einKategorie && !d.einNeu && !d.einZeigen) return;
+  if (document.activeElement && document.activeElement !== b) document.activeElement.blur();   // Safari: offene Eingabe erst übernehmen
+  if (d.einPosten) openEinnahmeModal('posten', d.einPosten);
+  else if (d.einKategorie) openEinnahmeModal('kategorie', d.einKategorie);
+  else if (d.einNeu) openEinnahmeModal('neu');
+  else {
+    const { posten } = einFinde(einnahmenKategorien(), d.einZeigen);
+    if (!posten) return;
+    einnahmenAendern(l => { delete einFinde(l, posten.id).posten.bis; });
+    showSuccessMessage('„' + posten.name + '“ ist wieder da');
+  }
+});
+
+// ---- Fenster für neue Einnahme, Posten und Kategorie ----
+const einFeld = (id, text, innen) => '<div class="posten-feld" id="' + id + 'Box"><label for="' + id + '">' + esc(text) + '</label>' + innen + '<p class="posten-fehler" id="' + id + 'Fehler" role="alert"></p></div>';
+const einText = (id, wert, platzhalter) => '<input type="text" id="' + id + '" maxlength="60" autocomplete="off" value="' + esc(wert) + '" placeholder="' + platzhalter + '" aria-describedby="' + id + 'Fehler">';
+function einFehler(id, text) {
+  const feld = document.getElementById(id);
+  document.getElementById(id + 'Fehler').textContent = text;
+  feld.setAttribute('aria-invalid', 'true');
+  feld.focus();
+}
+function einInhalt(titel, unter, rumpf, knopf, rot) {
+  const box = document.querySelector('#einnahmeModal .modal-content');
+  box.innerHTML = '<div class="posten-oben"><div><h2 id="einnahmeModalTitel">' + esc(titel) + '</h2><p>' + esc(unter) + '</p></div><button type="button" class="posten-zu" onclick="closeEinnahmeModal()" aria-label="Schließen">✕</button></div>' + rumpf
+    + '<div class="posten-fuss"><button type="button" onclick="closeEinnahmeModal()">Abbrechen</button><button type="button" class="' + (rot ? 'ein-loeschen' : 'btn-primary') + '" id="einOk" onclick="saveEinnahmeModal()">' + knopf + '</button></div>';
+  document.getElementById('einnahmeModal').classList.add('active');
+  box.scrollTop = 0;
+  box.focus({ preventScroll: true });
+}
+const einWerte = () => [...document.querySelectorAll('#einnahmeModal input, #einnahmeModal select')].map(f => f.value).join('\n');
+const einGeaendert = () => !!einFenster && (einFenster.um !== 0 || einWerte() !== einFenster.start);
+
+// Reihenfolge: gezählt werden nur die Nachbarn, die im Monat zu sehen sind. Gespeichert wird mit "Speichern".
+function einNachbarn() {
+  const liste = einnahmenKategorien(), { kat } = einFenster.art === 'posten' ? einFinde(liste, einFenster.id) : { kat: liste.find(k => k.id === einFenster.id) };
+  if (!kat) return [];
+  return einFenster.art === 'posten' && !einAllein(kat) ? kat.posten.filter(p => einSichtbar(p) || p.id === einFenster.id).map(p => p.id) : liste.filter(k => k === kat || k.posten.some(einSichtbar)).map(k => k.id);
+}
+function einPlatz() {
+  const ids = einNachbarn(), { kat } = einFenster.art === 'posten' ? einFinde(einnahmenKategorien(), einFenster.id) : {}, eigen = kat && einAllein(kat) ? kat.id : einFenster.id;
+  return { ids, eigen, platz: ids.indexOf(eigen) };
+}
+function einReiheHtml() {
+  return einNachbarn().length < 2 ? '' : '<div class="posten-feld" id="einReihe"><label>Reihenfolge: <span id="einPlatz"></span></label><div class="ein-reihe"><button type="button" onclick="einRuecken(-1)">↑ Nach oben</button><button type="button" onclick="einRuecken(1)">↓ Nach unten</button></div></div>';
+}
+function einRuecken(d) {
+  einFenster.um += d;
+  const host = document.getElementById('einReihe');
+  if (!host) return;
+  const { ids, platz } = einPlatz(), neu = platz + einFenster.um, knoepfe = host.querySelectorAll('button');
+  document.getElementById('einPlatz').textContent = 'Platz ' + (neu + 1) + ' von ' + ids.length;
+  knoepfe[0].disabled = neu <= 0;
+  knoepfe[1].disabled = neu >= ids.length - 1;
+}
+// Setzt den Eintrag in der vollen Liste direkt vor oder hinter den sichtbaren Nachbarn, dessen Platz er einnimmt
+function einVersetzen(liste, eigen, zielId, um) {
+  const x = liste.splice(liste.findIndex(e => e.id === eigen), 1)[0], i = liste.findIndex(e => e.id === zielId);
+  liste.splice(um > 0 ? i + 1 : i, 0, x);
+}
+
+function openEinnahmeModal(art, id = null) {
+  const liste = einnahmenKategorien(), monat = einMonat(einHeute());
+  einFenster = { art, id, um: 0, start: '' };
+  if (art === 'kategorie') {
+    const kat = liste.find(k => k.id === id);
+    if (!kat) return;
+    einInhalt(kat.name, 'Kategorie', einFeld('einName', 'Name', einText('einName', kat.name, '')) + einReiheHtml() + '<p class="ein-grund">Eine Kategorie verschwindet von selbst, wenn keine Einnahme mehr darin ist.</p>', 'Speichern');
+  } else {
+    const { kat, posten } = id ? einFinde(liste, id) : {}, neu = art === 'neu', gehalt = id === EINNAHME_GEHALT;
+    if (!neu && !posten) return;
+    const gewaehlt = neu ? liste.find(k => k.id === 'andere') || liste[0] : kat, ab = neu ? 0 : einAb(posten);
+    einInhalt(neu ? '🆕 Neue Einnahme' : posten.name, neu ? monat : einAllein(kat) ? 'Einnahmen' : kat.name,
+      einFeld('einName', 'Name', einText('einName', neu ? '' : posten.name, 'z. B. Nebenjob'))
+      + (neu ? einFeld('einBetrag', 'Betrag im ' + monat, '<input type="text" id="einBetrag" class="posten-betrag" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="einBetragFehler">') : '')
+      + (gehalt ? '' : einFeld('einKat', 'Kategorie', '<select id="einKat" onchange="einKatGewaehlt()">' + liste.map(k => '<option value="' + esc(k.id) + '"' + (k === gewaehlt ? ' selected' : '') + '>' + esc(k.name) + '</option>').join('') + '<option value="+">+ Neue Kategorie …</option></select>')
+        + einFeld('einKatNeu', 'Name der neuen Kategorie', einText('einKatNeu', '', 'z. B. Vermietung')))
+      + (neu ? '<p class="posten-folge">Die Einnahme gibt es danach in jedem Monat. Der Betrag gilt nur im ' + monat + '.</p>'
+        : einReiheHtml() + (gehalt ? '<p class="ein-grund">Das Gehalt hat einen Standard fürs Jahr. Es lässt sich umbenennen, aber nicht ausblenden oder löschen.</p>'
+          : (postenActiveIdx(posten, ab) ? '<button type="button" class="posten-link" id="einAus" onclick="einAusblenden()">Ab ' + einMonat(ab) + ' ausblenden</button><p class="ein-grund">Frühere Monate und alle Beträge bleiben.</p>' : '')
+            + '<button type="button" class="posten-link posten-rot" id="einWeg" onclick="einLoeschenFragen()">🗑️ Löschen</button>')), 'Speichern');
+    if (!gehalt) document.getElementById('einKatNeuBox').hidden = true;
+    if (neu) document.getElementById('einName').focus();
+  }
+  einRuecken(0);
+  einFenster.start = einWerte();
+}
+function closeEinnahmeModal() {
+  document.getElementById('einnahmeModal').classList.remove('active');
+  einFenster = null;
+}
+function einKatGewaehlt() {
+  const wert = document.getElementById('einKat').value, reihe = document.getElementById('einReihe');
+  document.getElementById('einKatNeuBox').hidden = wert !== '+';
+  if (wert === '+') document.getElementById('einKatNeu').focus();
+  if (reihe) { einFenster.um = 0; einRuecken(0); reihe.hidden = wert !== einFinde(einnahmenKategorien(), einFenster.id).kat.id; }   // in der neuen Kategorie steht sie am Ende
+}
+// Erster Monat zum Ausblenden: der geöffnete, oder der nächste, wenn hier schon ein Betrag steht
+const einAb = posten => einHeute() + (monatsEinnahme(currentYear, currentMonth, posten.id) ? 1 : 0);
+function einAusblenden() {
+  const id = einFenster.id, { posten } = einFinde(einnahmenKategorien(), id);
+  if (!posten) return closeEinnahmeModal();
+  const ab = einAb(posten);
+  closeEinnahmeModal();
+  einnahmenAendern(l => { einFinde(l, id).posten.bis = ymStr(Math.floor((ab - 1) / 12), (ab - 1) % 12); });
+  showSuccessMessage('„' + posten.name + '“ ist ab ' + einMonat(ab) + ' ausgeblendet');
+}
+// Mit Beträgen erst nach einer Warnung, die Anzahl, Jahre und Summe nennt. Ohne Beträge geht nichts verloren.
+function einLoeschenFragen() {
+  const id = einFenster.id, { posten } = einFinde(einnahmenKategorien(), id), monate = einMonateMitBetrag(id);
+  if (!posten) return closeEinnahmeModal();
+  if (!monate.length) return einLoeschen(id);
+  const jahre = [...new Set(monate.map(k => k.slice(0, 4)))], n = monate.length, plan = allData.users[currentUser].plan;
+  const summe = aufCent(monate.reduce((s, k) => s + plan[k].einnahmen[id], 0));
+  einFenster = { art: 'weg', id, um: 0, start: '' };
+  einInhalt('„' + posten.name + '“ löschen?', 'In allen Monaten und Jahren',
+    '<p class="ein-warnung" role="alert"><b>' + n + (n === 1 ? ' Betrag geht' : ' Beträge gehen') + ' verloren</b>, zusammen ' + esc(euro(summe)) + ', aus ' + (jahre.length > 1 ? jahre.slice(0, -1).join(', ') + ' und ' + jahre[jahre.length - 1] : jahre[0]) + '. Einnahmen und Saldo dieser Monate werden kleiner. Das lässt sich nicht zurücknehmen.</p>'
+    + '<p class="ein-grund">Brauchst du die Einnahme nur künftig nicht mehr? Dann brich ab und nutze Ausblenden, so bleiben alle Beträge.</p>', 'Endgültig löschen', true);
+  einFenster.start = einWerte();
+}
+function einLoeschen(id) {
+  const { posten } = einFinde(einnahmenKategorien(), id), plan = allData.users[currentUser].plan || {};
+  closeEinnahmeModal();
+  if (!posten || id === EINNAHME_GEHALT) return;
+  einnahmenAendern(l => {
+    const { kat } = einFinde(l, id);
+    kat.posten = kat.posten.filter(p => p.id !== id);
+    Object.keys(plan).forEach(key => { const k = ymIdx(key); if (plan[key] && plan[key].einnahmen) setMonatsEinnahme(Math.floor(k / 12), k % 12, null, id); });
+  });
+  showSuccessMessage('„' + posten.name + '“ gelöscht');
+}
+
+function saveEinnahmeModal() {
+  if (!einFenster) return;
+  const { art, id, um } = einFenster, liste = einnahmenKategorien(), g = x => document.getElementById(x), gleich = (a, b) => postenKey(a) === postenKey(b);
+  if (art === 'weg') return einLoeschen(id);
+  document.querySelectorAll('#einnahmeModal .posten-fehler').forEach(f => { f.textContent = ''; });
+  const name = g('einName').value.trim(), gibtEs = (x, wo) => '„' + x.name + '“ gibt es ' + wo + 'schon' + (x.posten || einSichtbar(x) ? '.' : ', gerade ausgeblendet.');
+  if (!name) return einFehler('einName', 'Bitte einen Namen eingeben.');
+  const katDoppelt = (text, ausser) => liste.find(k => k.id !== ausser && gleich(k.name, text));
+  const { ids, eigen, platz } = art === 'neu' ? {} : einPlatz(), zielId = um ? ids[platz + um] : null;
+
+  if (art === 'kategorie') {
+    if (!liste.some(k => k.id === id)) return closeEinnahmeModal();
+    const d = katDoppelt(name, id);
+    if (d) return einFehler('einName', gibtEs(d, ''));
+    einnahmenAendern(l => { l.find(k => k.id === id).name = name; if (zielId) einVersetzen(l, eigen, zielId, um); });
+  } else {
+    const { kat, posten } = art === 'posten' ? einFinde(liste, id) : {};
+    if (art === 'posten' && !posten) return closeEinnahmeModal();
+    const text = art === 'neu' ? g('einBetrag').value.trim() : '', betrag = betragLesen(text);
+    if (art === 'neu' && (!text || betrag === null || betrag < 0)) return einFehler('einBetrag', 'Bitte einen Betrag eingeben, z. B. 47,80. 0 ist auch erlaubt.');
+    const wahl = g('einKat') ? g('einKat').value : kat.id, katNeu = wahl === '+' ? g('einKatNeu').value.trim() : '', ziel = liste.find(k => k.id === wahl), bleibt = !!posten && ziel === kat;
+    if (wahl === '+') {
+      if (!katNeu) return einFehler('einKatNeu', 'Bitte einen Namen eingeben.');
+      const d = katDoppelt(katNeu);
+      if (d) return einFehler('einKatNeu', gibtEs(d, ''));
+    } else if (!ziel) return closeEinnahmeModal();
+    const doppelt = ziel && ziel.posten.find(p => p.id !== id && gleich(p.name, name));
+    if (doppelt) return einFehler('einName', gibtEs(doppelt, 'in ' + ziel.name + ' '));
+    const mitKat = bleibt && einAllein(kat), katGleich = mitKat && katDoppelt(name, kat.id);   // Kategorie und Posten heißen gleich und stehen als eine Zeile da
+    if (katGleich) return einFehler('einName', gibtEs(katGleich, 'als Kategorie '));
+    const neueId = posten ? id : generateId();
+    einnahmenAendern(l => {
+      const alt = posten ? einFinde(l, id) : {}, eintrag = posten ? alt.posten : { id: neueId, name };
+      let neuKat = l.find(k => k.id === wahl);
+      if (!neuKat) { neuKat = { id: generateId(), name: katNeu, posten: [] }; l.push(neuKat); }
+      eintrag.name = name;
+      if (mitKat) neuKat.name = name;
+      if (!bleibt) {
+        if (alt.kat) alt.kat.posten = alt.kat.posten.filter(p => p !== eintrag);
+        neuKat.posten.push(eintrag);
+      } else if (zielId) einVersetzen(mitKat ? l : neuKat.posten, eigen, zielId, um);
+      if (!posten) setMonatsEinnahme(currentYear, currentMonth, betrag, neueId);
+    });
+  }
+  closeEinnahmeModal();
+  showSuccessMessage('✅ Gespeichert');
+}
+document.getElementById('einnahmeModal').addEventListener('input', e => {
+  const f = document.getElementById(e.target.id + 'Fehler');
+  if (f) { f.textContent = ''; e.target.removeAttribute('aria-invalid'); }
+});
+// Escape schließt nur dieses Fenster, Enter speichert. Gelöscht wird nie mit Enter aus einem Feld heraus.
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('einnahmeModal').classList.contains('active')) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeEinnahmeModal(); }
+  else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); saveEinnahmeModal(); }
+}, true);
 // v5.2.1.1: Kennung der aufklappbaren Kategorie über ihre ID (Namen aus Symbolen ergaben alle dieselbe)
 function gruppenId(art, gruppe, nr) { return 'accordion-' + art + '-' + (gruppe.katId ? esc(gruppe.katId) : 'alt' + nr); }
 
@@ -8186,9 +8481,9 @@ function confirmDeleteMonth() {
 }
 
 function deleteMonth() {
-  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!). v5.2.0.2: Einnahmen des Monats bleiben stehen
+  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!). v5.2.0.2: Einnahmen des Monats bleiben stehen, v5.2.2: die Notiz auch
   const plan = allData.users[currentUser].plan || {}, key = ymStr(currentYear, currentMonth);
-  if (plan[key] && plan[key].einnahmen) plan[key].posten = {}; else delete plan[key];
+  if (plan[key] && (plan[key].einnahmen || plan[key].notiz)) plan[key].posten = {}; else delete plan[key];
   // WICHTIG: Fixkosten bleiben UNVERÄNDERT!
   // Fixkosten sind separate Struktur und werden nicht gelöscht
   saveAllData();
@@ -8743,9 +9038,24 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.2.2: FEATURE - EINNAHMEN SELBST ANPASSEN, NOTIZ AM MONAT -->
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.2 - Feature: Einnahmen selbst anpassen und Notiz am Monat (aktuell)</p>
+        <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
+          <strong>Ändern, wo du es siehst:</strong> Tippe auf die Kachel "Einnahmen" und dort auf einen Namen mit ✎. Du kannst umbenennen, in eine andere Kategorie verschieben und die Reihenfolge ändern.<br>
+          <strong>Eigene Einnahmen:</strong> "+ Einnahme hinzufügen" legt zum Beispiel "Sonderzahlung" an. Eine eigene Kategorie entsteht gleich dort mit.<br>
+          <strong>Ausblenden:</strong> Gilt ab dem geöffneten Monat. Frühere Monate und alle Beträge bleiben. Steht in einem Monat ein Betrag, ist die Einnahme dort immer zu sehen.<br>
+          <strong>Löschen:</strong> Gilt für alle Monate und Jahre. Sind schon Beträge eingetragen, nennt eine Warnung vorher Anzahl, Jahre und Summe.<br>
+          <strong>Gehalt:</strong> Lässt sich nur umbenennen, weil der Standard fürs Jahr daran hängt.<br>
+          <strong>Notiz am Monat:</strong> Zum Beispiel "inkl. Weihnachtsgeld". Sie steht danach auf der Kachel und bleibt bei "Monat leeren" und "Monat kopieren" stehen.<br>
+          <strong>Update-Art:</strong> Normales Update, kein Pflicht-Update. Ältere Apps ab 5.2.0 lesen die Daten richtig, zeigen aber keine Notizen und blenden nichts aus.<br>
+          <strong>Was testen:</strong> Eine Einnahme anlegen, umbenennen, ausblenden und wieder zeigen. Danach zum Löschen eine Probe-Einnahme mit Betrag nehmen und die Warnung lesen. Eine Notiz eintragen und die Kachel ansehen.
+        </p>
+      </div>
+
       <!-- v5.2.1.1: BUGFIX - GENAUE CENT, SONDERZEICHEN, OFFENES FELD -->
-      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.1.1 - Bugfix: Genaue Cent und Namen mit Sonderzeichen (aktuell)</p>
+      <div class="settings-card" style="background: #fee2e2; border-color: #fecaca;">
+        <p style="font-size: 13px; font-weight: 700; color: #7f1d1d; margin-bottom: 0.5rem;">🐛 v5.2.1.1 - Bugfix: Genaue Cent und Namen mit Sonderzeichen</p>
         <p style="font-size: 12px; color: #991b1b; line-height: 1.6; margin: 0;">
           <strong>Offenes Feld:</strong> Schließt du die App, während ein Betrag noch im Feld steht, wird er jetzt gespeichert. Das gilt für die Budgetplanung, die Einnahmen und das Standard-Gehalt.<br>
           <strong>Genaue Cent:</strong> Einnahmen, Ausgaben, Sparen und Saldo zeigen den genauen Betrag statt gerundeter Euro. Das gilt auch im Schnellrechner. Jahresausgaben werden überall gleich durch zwölf geteilt, deshalb können sich Monatssummen um wenige Cent ändern.<br>

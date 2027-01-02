@@ -107,9 +107,9 @@ function confirmDeleteMonth() {
 }
 
 function deleteMonth() {
-  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!). v5.2.0.2: Einnahmen des Monats bleiben stehen
+  // Löschen NUR der Budget-Eingaben (nicht die Fixkosten!). v5.2.0.2: Einnahmen des Monats bleiben stehen, v5.2.2: die Notiz auch
   const plan = allData.users[currentUser].plan || {}, key = ymStr(currentYear, currentMonth);
-  if (plan[key] && plan[key].einnahmen) plan[key].posten = {}; else delete plan[key];
+  if (plan[key] && (plan[key].einnahmen || plan[key].notiz)) plan[key].posten = {}; else delete plan[key];
   // WICHTIG: Fixkosten bleiben UNVERÄNDERT!
   // Fixkosten sind separate Struktur und werden nicht gelöscht
   saveAllData();

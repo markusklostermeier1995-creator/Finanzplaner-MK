@@ -69,7 +69,7 @@ const ok = t => console.log('ok  ' + t);
     async eintragen() {
       const p = await oeffnen('/neu'); await monat(p, 2027, 2); const vor = await zeile(p); assert.deepEqual([vor.ein, vor.hinweis], ['€3.350,00', 'Standard 2027']);
       await p.click('.kpi-click'); assert.equal(await p.textContent('#incomeModalMonth'), 'März 2027');
-      assert.deepEqual(await p.$$eval('#einnahmenListe label, #einnahmenListe .ein-kat span:first-child', l => l.map(e => e.textContent)), ['Gehalt', 'Kapitalerträge', 'Zinsen', 'Dividenden', 'Andere Erträge']);
+      assert.deepEqual(await p.$$eval('#einnahmenListe .posten-name', l => l.map(e => e.textContent)), ['Gehalt', 'Kapitalerträge', 'Zinsen', 'Dividenden', 'Andere Erträge']);
       const summe = () => p.textContent('#einnahmenSumme');
       await p.fill('#einnahme_zinsen', '11.8'); await p.press('#einnahme_zinsen', 'Tab'); assert.equal(await summe(), '€3.361,80');
       await p.fill('#einnahme_dividenden', '50'); await p.fill('#einnahme_andere', '20'); await p.fill('#monthlyIncome', '3400'); await p.press('#monthlyIncome', 'Tab');
@@ -149,7 +149,7 @@ const ok = t => console.log('ok  ' + t);
       const p = await oeffnen('/neu'); await p.evaluate(() => { createNewUser('Neu'); currentYear = 2027; currentMonth = 0; switchToUser(currentUser); }); await p.waitForTimeout(150); assert.deepEqual([(await zeile(p)).ein, (await zeile(p)).hinweis], ['€0,00', 'Standard festlegen']);
       await p.click('.kpi-click'); assert.equal(await p.textContent('#gehaltHinweis'), 'Noch kein Standard festgelegt.'); await p.fill('#einnahme_dividenden', '40'); await p.click('#incomeModal .btn-primary'); assert.equal((await zeile(p)).ein, '€40,00');
       await p.evaluate(() => { allData.users[currentUser].einnahmen = [{ id: 'gehalt', name: 'Lohn', posten: [{ id: 'gehalt', name: 'Lohn' }] }, { id: 'x', name: '<b>Miete</b>', posten: [{ id: 'e1', name: 'Garage "1"' }] }]; openIncomeModal(); });
-      assert.deepEqual(await p.$$eval('#einnahmenListe label', l => l.map(e => e.textContent)), ['Lohn', 'Garage "1"']); assert.equal(await p.locator('#einnahmenListe b').count(), 0);
+      assert.deepEqual(await p.$$eval('#einnahmenListe .ein-zeile .posten-name', l => l.map(e => e.textContent)), ['Lohn', 'Garage "1"', 'Dividenden']); assert.equal(await p.locator('#einnahmenListe b').count(), 0);   // seit 5.2.2: ein Betrag ohne Posten bleibt sichtbar
       ok('Neuer Benutzer ohne Standard, Namen werden sicher angezeigt');
     },
     async aussehen() {
