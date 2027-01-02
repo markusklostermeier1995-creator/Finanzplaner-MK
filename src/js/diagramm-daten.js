@@ -27,7 +27,7 @@ function precomputeFixkostenChartData() {
   
   // Ein einziger Loop - berechnet ALLES!
   fixkosten.forEach(item => {
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieBetrag(item, currentMonth);
     if (betrag > 0) {
       if (!gesamtdaten[item.name]) gesamtdaten[item.name] = 0;
       
@@ -82,7 +82,7 @@ function precomputeSparkontenChartData() {
   
   // Ein einziger Loop - berechnet ALLES!
   sparkonten.forEach(item => {
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieBetrag(item, currentMonth);
     if (betrag > 0) {
       if (!gesamtdaten[item.name]) gesamtdaten[item.name] = 0;
       

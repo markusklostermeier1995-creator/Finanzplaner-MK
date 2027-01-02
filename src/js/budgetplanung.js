@@ -70,6 +70,7 @@ function renderInputs() {
           <span style="font-size: 10px; background: #3B82F6; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">STANDARD</span>
           <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
+        ${(fkItem.nurMonat || {})[currentMonth + 1] !== undefined ? `<div class="serie-zeile">nur im ${MONTHS[currentMonth]} anders</div>` : ''}
       </div>`;
     });
 
@@ -88,6 +89,7 @@ function renderInputs() {
           <span style="font-size: 10px; background: #16a34a; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">SPAREN</span>
           <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
+        ${(skItem.nurMonat || {})[currentMonth + 1] !== undefined ? `<div class="serie-zeile">nur im ${MONTHS[currentMonth]} anders</div>` : ''}
       </div>`;
     });
 
@@ -115,7 +117,7 @@ function renderInputs() {
       <div style="font-size: 11px; color: #666; line-height: 1.6;">
         <strong style="color: #3B82F6;">📌 STANDARD</strong> = Fixkosten (z.B. Netflix → Abos & Verträge)<br>
         <strong style="color: #16a34a;">🏦 SPAREN</strong> = Sparkonten (z.B. Notfallfonds → Sparkonten)<br>
-        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Tippe einen Eintrag an, um seinen Namen zu ändern. Den Betrag änderst du im Tab Fixkosten bzw. Sparkonten, das Fenster bringt dich direkt dorthin.
+        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Tippe einen Eintrag an, um ihn zu ändern, nur für diesen Monat oder dauerhaft.
       </div>
     </div>
   </div>`;

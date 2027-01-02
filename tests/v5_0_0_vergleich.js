@@ -63,7 +63,7 @@ function anzeige(jahre) {
       kpi: ['income', 'spent', 'remaining', 'saverate', 'saldo', 'fixkostenKpiValue', 'incomeHint'].map(text),
       karten: [...document.querySelectorAll('.kat-card')].map(c => c.querySelector('.kat-card-name').textContent + ' ' + c.querySelector('.kat-card-meta').textContent + ' ' + c.querySelector('.kat-card-total').textContent),
       felder: [...document.querySelectorAll('#categoriesContainer .subcategory-box')].map(b => b.querySelector('label, .posten-name').textContent + '=' + (b.querySelector('input') || {}).value),
-      listen: ['fixkostenCategoryContainer', 'sparkontenCategoryContainer'].map(id => document.getElementById(id).textContent.replace(/\s+/g, ' ')),
+      listen: ['fixkostenCategoryContainer', 'sparkontenCategoryContainer'].map(id => { const k = document.getElementById(id).cloneNode(true); k.querySelectorAll('.serie-zeile').forEach(e => e.remove()); return k.textContent.replace(/\s+/g, ' ').replace(/im Monat \(1\/12\)|im [A-Z][a-zä]+ \d{4}(?= ✕)/g, 'pro Monat'); }),   // seit 5.2.4 steht der Monat dabei und was sich später ändert
       leer: monthHasManualAmounts(y, m),
       rechner: (b => { const t = szTotals(b.income, b.lines); return [t.income, t.aus.toFixed(2), t.spar.toFixed(2), t.quote, b.lines.length]; })(szBasisFromMonth(y, m))
     };
@@ -84,7 +84,12 @@ function schritt([art, a, b, c, d, n]) {
     fix ? openFixkostenModal(idx, idx < 0) : openSparkontenModal(idx, idx < 0);
     const vor = fix ? 'modal' : 'sparkontenModal', sel = document.getElementById(vor + 'Category'), sc = document.getElementById(vor + 'Scope');
     if (sel.options.length < 2) return;
-    sel.selectedIndex = 1 + a % (sel.options.length - 1); sc.selectedIndex = b % sc.options.length;
+    sel.selectedIndex = 1 + a % (sel.options.length - 1);
+    if (!sc) {   // seit 5.2.4 wählt das Fenster Monate statt Jahre, das prüft tests/v5_2_4.js. Hier dieselbe Änderung fürs ganze Jahr
+      const it = liste[idx], daten = { type: d % 2 ? 'monatsausgabe' : 'jahresausgabe', katId: sel.value, category: undefined, name: 'Eintrag ' + n, betrag: (a * 7 % 900) + 1.25, bis: it && it.bis || '' };
+      (fix ? closeFixkostenModal : closeSparkontenModal)(); serienSaveItem(kind, idx, daten, ['year', 'from', 'all'][b % (it && it.scope === 'from' ? 3 : 2)]); saveAllData(); renderFixkosten(); renderSparkonten(); renderInputs(); updateSummary(); return;
+    }
+    sc.selectedIndex = b % sc.options.length;
     set(vor + 'Type', d % 2 ? 'monatsausgabe' : 'jahresausgabe'); set(vor + 'Name', 'Eintrag ' + n); set(vor + 'Betrag', (a * 7 % 900) + 1.25);
     fix ? saveFixkostenFromModal() : saveSparkontenFromModal();
   };

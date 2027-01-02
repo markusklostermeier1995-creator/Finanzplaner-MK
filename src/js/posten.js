@@ -108,8 +108,7 @@ function updatePostenScopeHint() {
 }
 
 // ===== v5.2.1: FENSTER "POSTEN" =====
-// Drei Aufgaben: neuer Posten, vorhandener Posten (Name und Betrag), Fixkosten/Sparkonto (nur der Name, den Betrag ändert der Tab).
-let postenSerie = null;      // { kind, id } bei Fixkosten und Sparkonten
+// Zwei Aufgaben: neuer Posten, vorhandener Posten (Name und Betrag). Fixkosten und Sparkonten: serien-fenster.js (v5.2.4)
 let postenBereich = 'nur';   // Betrag "nur" in diesem Monat oder "ab" diesem Monat
 let postenStart = { name: '', betrag: '' };   // Inhalt der Felder beim Öffnen
 
@@ -123,7 +122,7 @@ function betragLesen(text) {
 }
 function postenDaten() {
   const kat = katById(currentPostenKatId), posten = kat && currentPostenId ? kat.posten.find(p => p.id === currentPostenId) : null;
-  return { kat, posten, serie: postenSerie ? serienList(postenSerie.kind).find(i => i.id === postenSerie.id) : null };
+  return { kat, posten };
 }
 // Monate in angelegten Jahren, in denen es den Posten gibt und für die pred(k) gilt
 function postenMonate(p, pred) {
@@ -139,24 +138,20 @@ function planBetragSetzen(k, id, betrag) {
   if (betrag) planMonatAnlegen(y, m).posten[id] = betrag; else delete planMonat(y, m).posten[id];
 }
 
-function openPostenModal(katId, postenId = null, returnKatIdx = null, serie = null) {
+function openPostenModal(katId, postenId = null, returnKatIdx = null) {
   currentPostenKatId = katId;
   currentPostenId = postenId;
   postenReturnKatIdx = returnKatIdx;
-  postenSerie = serie;
-  const d = postenDaten(), neu = !postenId && !serie, g = id => document.getElementById(id), monat = MONTHS[currentMonth];
-  const name = serie ? d.serie.name : d.posten ? d.posten.name : '', betrag = d.posten ? planBetrag(currentYear, currentMonth, postenId) : 0, tab = serie && serie.kind === 'fixkosten' ? 'Fixkosten' : 'Sparkonten';
+  const d = postenDaten(), neu = !postenId, g = id => document.getElementById(id), monat = MONTHS[currentMonth];
+  const name = d.posten ? d.posten.name : '', betrag = d.posten ? planBetrag(currentYear, currentMonth, postenId) : 0;
   g('postenModalTitle').textContent = neu ? '🆕 Neuer Posten' : name;
-  g('postenModalUnter').textContent = serie ? tab + ' · ' + currentYear : (d.kat ? d.kat.name + ' · ' : '') + monat + ' ' + currentYear;
+  g('postenModalUnter').textContent = (d.kat ? d.kat.name + ' · ' : '') + monat + ' ' + currentYear;
   g('postenModalName').value = name;
   g('postenModalBetrag').value = betrag ? formatNum(betrag) : '';
   postenStart = { name, betrag: g('postenModalBetrag').value };
-  g('postenBetragBox').hidden = !!serie;
   g('postenScopeBox').style.display = neu ? 'block' : 'none';
   g('postenFolge').hidden = neu;
   g('postenLoeschen').hidden = !d.posten;
-  g('postenZumTab').hidden = !serie;
-  g('postenZumTab').textContent = 'Betrag im Tab ' + tab + ' ändern ›';
   const wahl = g('postenBereich');
   wahl.hidden = !d.posten || !postenSpaeter(d.posten).length;
   wahl.children[0].textContent = 'Nur ' + monat; wahl.children[1].textContent = 'Ab ' + monat;
@@ -189,20 +184,17 @@ function postenGeaendert() {
 }
 // Ein Satz sagt vor dem Speichern, was sich ändert
 function postenFolgeZeigen() {
-  const { posten, serie } = postenDaten(), host = document.getElementById('postenFolge');
-  if (!posten && !serie) return;
+  const { posten } = postenDaten(), host = document.getElementById('postenFolge');
+  if (!posten) return;
   const name = document.getElementById('postenModalName').value.trim(), s = [], warnung = [], k0 = postenHeute(), f = k => MONTHS[k % 12] + ' ' + Math.floor(k / 12);
-  if (name && name !== postenStart.name) s.push('„' + postenStart.name + '“ heißt dann ' + (serie && serie.scope !== 'from' ? currentYear : 'überall') + ' „' + name + '“.');
-  if (serie) s.push((s.length ? 'Der Betrag bleibt: ' : 'Betrag: ') + '€' + formatNum(serie.betrag) + (serie.type === 'jahresausgabe' ? ' im Jahr.' : ' im Monat.'));
-  else {
-    const text = document.getElementById('postenModalBetrag').value, alt = planBetragIdx(k0, posten.id), neu = text === postenStart.betrag ? alt : betragLesen(text);
-    if (neu !== null && postenBereich === 'ab') {
-      const l = postenSpaeter(posten), anders = l.filter(k => { const b = planBetragIdx(k, posten.id); return b && Math.abs(b - neu) > 0.004 && Math.abs(b - alt) > 0.004; });
-      s.push('€' + formatNum(neu) + ' gilt von ' + f(k0) + ' bis ' + f(l[l.length - 1]) + (postenHasRange(posten) ? ', soweit es den Posten gibt.' : '.'));
-      if (anders.length) warnung.push(anders.length > 2 ? anders.length + ' Monate mit eigenem Betrag werden überschrieben.' : anders.map(k => f(k) + ' (bisher €' + formatNum(planBetragIdx(k, posten.id)) + ')').join(' und ') + (anders.length > 1 ? ' werden' : ' wird') + ' überschrieben.');
-    } else if (neu !== null && neu !== alt) s.push('€' + formatNum(neu) + ' gilt nur im ' + f(k0) + '.');
-    if (!s.length) s.push(postenHasRange(posten) ? 'Diesen Posten gibt es: ' + postenRangeText(posten) + '.' : 'Diesen Posten gibt es in allen Monaten.');
-  }
+  if (name && name !== postenStart.name) s.push('„' + postenStart.name + '“ heißt dann überall „' + name + '“.');
+  const text = document.getElementById('postenModalBetrag').value, alt = planBetragIdx(k0, posten.id), neu = text === postenStart.betrag ? alt : betragLesen(text);
+  if (neu !== null && postenBereich === 'ab') {
+    const l = postenSpaeter(posten), anders = l.filter(k => { const b = planBetragIdx(k, posten.id); return b && Math.abs(b - neu) > 0.004 && Math.abs(b - alt) > 0.004; });
+    s.push('€' + formatNum(neu) + ' gilt von ' + f(k0) + ' bis ' + f(l[l.length - 1]) + (postenHasRange(posten) ? ', soweit es den Posten gibt.' : '.'));
+    if (anders.length) warnung.push(anders.length > 2 ? anders.length + ' Monate mit eigenem Betrag werden überschrieben.' : anders.map(k => f(k) + ' (bisher €' + formatNum(planBetragIdx(k, posten.id)) + ')').join(' und ') + (anders.length > 1 ? ' werden' : ' wird') + ' überschrieben.');
+  } else if (neu !== null && neu !== alt) s.push('€' + formatNum(neu) + ' gilt nur im ' + f(k0) + '.');
+  if (!s.length) s.push(postenHasRange(posten) ? 'Diesen Posten gibt es: ' + postenRangeText(posten) + '.' : 'Diesen Posten gibt es in allen Monaten.');
   host.textContent = s.join(' ') + (warnung.length ? ' ' : '');
   warnung.forEach(t => { const b = document.createElement('b'); b.textContent = t; host.appendChild(b); });
 }
@@ -211,7 +203,6 @@ function closePostenModal() {
   document.getElementById('postenModal').classList.remove('active');
   currentPostenKatId = null;
   currentPostenId = null;
-  postenSerie = null;
   // v4.24.0: Abbrechen fuehrt zurueck in das Kategorie-Fenster der Budgetplanung
   const ret = postenReturnKatIdx; postenReturnKatIdx = null;
   if (ret !== null) { try { openKatModal(ret); } catch (e) {} }
@@ -229,27 +220,17 @@ function postenAusFensterLoeschen() {
   deletePosten(katId, id);
   postenReturnKatIdx = ret;
 }
-function postenZumTab() {
-  const { kind, id } = postenSerie;
-  postenReturnKatIdx = null;
-  closePostenModal();
-  switchTab(kind === 'fixkosten' ? 1 : 2);
-  (kind === 'fixkosten' ? openFixkostenModal : openSparkontenModal)(serienList(kind).findIndex(i => i.id === id));
-}
-
 // v4.24.0: Aus dem Kategorie-Fenster der Budgetplanung heraus
 function katAddPosten() { katPostenAction('add'); }
 function katEditPosten(pid) { katPostenAction('edit', pid); }
-function katEditSerie(kind, id) { katPostenAction('serie', id, kind); }   // v5.2.1
-function katPostenAction(kind, pid, serie) {
+function katPostenAction(kind, pid) {
   if (activeKatIdx === null) return;
   const idx = activeKatIdx;
   const kat = getKategorien()[idx];
   if (!kat) return;
   closeKatModal();   // Eingaben sichern, Felder zurueck in die Card
   if (kind === 'add') openPostenModal(kat.id, null, idx);
-  else if (kind === 'edit') openPostenModal(kat.id, pid, idx);
-  else openPostenModal(kat.id, null, idx, { kind: serie, id: pid });
+  else openPostenModal(kat.id, pid, idx);
 }
 function renderKatPostenManage(idx) {
   const host = document.getElementById('katPostenManage');
@@ -260,54 +241,46 @@ function renderKatPostenManage(idx) {
 }
 
 function savePostenFromModal() {
-  const { kat, posten, serie } = postenDaten();
+  const { kat, posten } = postenDaten();
   if (!kat) return;
   const name = document.getElementById('postenModalName').value.trim(), text = document.getElementById('postenModalBetrag').value.trim(), betrag = betragLesen(text);
   const doppelt = p => kat.posten.some(x => x.id !== p.id && postenKey(x.name) === postenKey(name) && postenOverlap(x, p));
   const doppeltText = '„' + name + '“ gibt es in ' + kat.name + ' im selben Zeitraum schon.';
   if (!name) { postenFehler('Name', 'Bitte einen Namen eingeben.'); return; }
-  let id, art = 'posten_';
+  let id;
 
-  if (serie) {
-    // Nur der Name, in allen Jahren
-    id = serie.id;
-    art = postenSerie.kind === 'fixkosten' ? 'fix_' : 'spar_';
-    if (name !== serie.name) serienSaveItem(postenSerie.kind, serienList(postenSerie.kind).indexOf(serie), Object.assign({}, serie, { name }), serie.scope === 'from' ? 'all' : 'year');
+  if (betrag === null) { postenFehler('Betrag', 'Das ist kein Betrag. Bitte so eingeben: 47,80'); return; }
+  if (posten) {
+    // v4.24.0.1 + v4.25.0: gleicher Name ist nur erlaubt, wenn sich die Zeitraeume nicht ueberschneiden
+    if (name !== posten.name && doppelt(posten)) { postenFehler('Name', doppeltText); return; }
+    id = posten.id;
+    posten.name = name;
+    const k0 = postenHeute(), wert = text === postenStart.betrag ? planBetragIdx(k0, id) : betrag;
+    if (text !== postenStart.betrag) planBetragSetzen(k0, id, wert);
+    if (postenBereich === 'ab') postenSpaeter(posten).forEach(k => planBetragSetzen(k, id, wert));
   } else {
-    if (betrag === null) { postenFehler('Betrag', 'Das ist kein Betrag. Bitte so eingeben: 47,80'); return; }
-    if (posten) {
-      // v4.24.0.1 + v4.25.0: gleicher Name ist nur erlaubt, wenn sich die Zeitraeume nicht ueberschneiden
-      if (name !== posten.name && doppelt(posten)) { postenFehler('Name', doppeltText); return; }
-      id = posten.id;
-      posten.name = name;
-      const k0 = postenHeute(), wert = text === postenStart.betrag ? planBetragIdx(k0, id) : betrag;
-      if (text !== postenStart.betrag) planBetragSetzen(k0, id, wert);
-      if (postenBereich === 'ab') postenSpaeter(posten).forEach(k => planBetragSetzen(k, id, wert));
-    } else {
-      // Neu, mit Geltungsbereich. Der Betrag ist Pflicht und gilt für jeden Monat des Zeitraums in angelegten Jahren
-      if (!text) { postenFehler('Betrag', 'Bitte einen Betrag eingeben. 0 ist auch erlaubt.'); return; }
-      const sc = readPostenScope();
-      if (sc.error) { cloudToast(sc.error, true); return; }
-      const neu = { id: generateId(), name, von: sc.von };
-      if (sc.bis) neu.bis = sc.bis;
-      if (doppelt(neu)) { postenFehler('Name', doppeltText); return; }
-      id = neu.id;
-      kat.posten.push(neu);
-      postenMonate(neu, () => true).forEach(k => planBetragSetzen(k, id, betrag));
-    }
+    // Neu, mit Geltungsbereich. Der Betrag ist Pflicht und gilt für jeden Monat des Zeitraums in angelegten Jahren
+    if (!text) { postenFehler('Betrag', 'Bitte einen Betrag eingeben. 0 ist auch erlaubt.'); return; }
+    const sc = readPostenScope();
+    if (sc.error) { cloudToast(sc.error, true); return; }
+    const neu = { id: generateId(), name, von: sc.von };
+    if (sc.bis) neu.bis = sc.bis;
+    if (doppelt(neu)) { postenFehler('Name', doppeltText); return; }
+    id = neu.id;
+    kat.posten.push(neu);
+    postenMonate(neu, () => true).forEach(k => planBetragSetzen(k, id, betrag));
   }
 
   saveAllData();
   closePostenModal();   // öffnet das Kategorie-Fenster wieder, aus dem es aufgerufen wurde
   const ret = activeKatIdx;
   renderKategorienTab();
-  if (serie) { renderFixkosten(); renderSparkonten(); }
   inputsDirty = true; // v4.7.3: Posten geändert → Tab 0 neu rendern
   renderInputs();     // v4.24.0: Budgetplanung sofort aktualisieren
   buildInputCache();
   if (ret === null) return;
   openKatModal(ret);
-  const feld = document.getElementById(art + id), box = feld && feld.closest('.subcategory-box');
+  const feld = document.getElementById('posten_' + id), box = feld && feld.closest('.subcategory-box');
   if (box) { box.classList.add('posten-neu'); box.scrollIntoView({ block: 'nearest' }); }
   showSuccessMessage('✅ Gespeichert');
 }

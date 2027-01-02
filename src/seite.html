@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.3 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.4 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -285,7 +285,7 @@
   </div>
 
   <!-- Posten Modal -->
-  <!-- v5.2.1: ein Fenster für neue und vorhandene Posten, dazu der Name von Fixkosten und Sparkonten -->
+  <!-- v5.2.1: ein Fenster für neue und vorhandene Posten -->
   <div id="postenModal" class="modal" onclick="if (event.target === this && !postenGeaendert()) closePostenModal()">
     <div class="modal-content posten-fenster" role="dialog" aria-modal="true" aria-labelledby="postenModalTitle" tabindex="-1">
       <div class="posten-oben">
@@ -325,10 +325,108 @@
       </div>
       <p id="postenFolge" class="posten-folge" aria-live="polite"></p>
       <button type="button" id="postenLoeschen" class="posten-link posten-rot" onclick="postenAusFensterLoeschen()">🗑️ Posten löschen</button>
-      <button type="button" id="postenZumTab" class="posten-link" onclick="postenZumTab()"></button>
       <div class="posten-fuss">
         <button type="button" onclick="closePostenModal()">Abbrechen</button>
         <button type="button" class="btn-primary" onclick="savePostenFromModal()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v5.2.4: Fixkosten und Sparkonten, aus ihren Tabs und aus der Budgetplanung -->
+  <div class="fixkosten-modal-overlay" id="fixkostenModal">
+    <div class="fixkosten-modal">
+      <div class="fixkosten-modal-header">
+        <span id="modalTitle">Neue Fixkosten</span>
+        <button class="fixkosten-modal-close" onclick="closeFixkostenModal()">✕</button>
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Typ</label>
+        <select id="modalType">
+          <option value="monatsausgabe">Monatsausgabe</option>
+          <option value="jahresausgabe">Jahresausgabe</option>
+        </select>
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Kategorie</label>
+        <select id="modalCategory">
+          <option value="">-- Kategorie wählen --</option>
+        </select>
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Name</label>
+        <input type="text" id="modalName" placeholder="z.B. TÜV" />
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Betrag (€)</label>
+        <input type="number" id="modalBetrag" placeholder="100" step="0.01" />
+      </div>
+      <div class="serie-zeit" id="modalZeit"></div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Enddatum (optional)</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <select id="modalBisMonat" aria-label="Letzter Monat" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+          <select id="modalBisJahr" aria-label="Jahr des letzten Monats" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+        </div>
+        <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus den Ausgaben heraus.</p>
+      </div>
+
+      <div class="fixkosten-modal-actions">
+        <button class="fixkosten-modal-btn-save" onclick="saveFixkostenFromModal()">Speichern</button>
+        <button class="fixkosten-modal-btn-cancel" onclick="closeFixkostenModal()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sparkonten-modal-overlay" id="sparkontenModal">
+    <div class="sparkonten-modal">
+      <div class="sparkonten-modal-header">
+        <span id="sparkontenModalTitle">Neuer Sparkonten</span>
+        <button class="sparkonten-modal-close" onclick="closeSparkontenModal()">✕</button>
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Typ</label>
+        <select id="sparkontenModalType">
+          <option value="monatsausgabe">Monatsausgabe</option>
+          <option value="jahresausgabe">Jahresausgabe</option>
+        </select>
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Kategorie</label>
+        <select id="sparkontenModalCategory">
+          <option value="">-- Kategorie wählen --</option>
+        </select>
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Name</label>
+        <input type="text" id="sparkontenModalName" placeholder="z.B. TÜV" />
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Betrag (€)</label>
+        <input type="number" id="sparkontenModalBetrag" placeholder="100" step="0.01" />
+      </div>
+      <div class="serie-zeit" id="sparkontenModalZeit"></div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Enddatum (optional)</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <select id="sparkontenBisMonat" aria-label="Letzter Monat" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+          <select id="sparkontenBisJahr" aria-label="Jahr des letzten Monats" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+        </div>
+        <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus dem Sparen heraus.</p>
+      </div>
+
+      <div class="sparkonten-modal-actions">
+        <button class="sparkonten-modal-btn-save" onclick="saveSparkontenFromModal()">Speichern</button>
+        <button class="sparkonten-modal-btn-cancel" onclick="closeSparkontenModal()">Abbrechen</button>
       </div>
     </div>
   </div>
@@ -411,7 +509,7 @@
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.3</div>
+        <div class="version">v5.2.4</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -533,61 +631,6 @@
       <div class="success-msg" id="successMsgFixkosten" style="display: none;"></div>
       <div class="success-msg" id="successMsgSparkonten" style="display: none;"></div>
 
-      <!-- Fixkosten Modal -->
-      <div class="fixkosten-modal-overlay" id="fixkostenModal">
-        <div class="fixkosten-modal">
-          <div class="fixkosten-modal-header">
-            <span id="modalTitle">Neue Fixkosten</span>
-            <button class="fixkosten-modal-close" onclick="closeFixkostenModal()">✕</button>
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Typ</label>
-            <select id="modalType">
-              <option value="monatsausgabe">Monatsausgabe</option>
-              <option value="jahresausgabe">Jahresausgabe</option>
-            </select>
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Kategorie</label>
-            <select id="modalCategory">
-              <option value="">-- Kategorie wählen --</option>
-            </select>
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Name</label>
-            <input type="text" id="modalName" placeholder="z.B. TÜV" />
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Betrag (€)</label>
-            <input type="number" id="modalBetrag" placeholder="100" step="0.01" />
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Enddatum (optional)</label>
-            <div style="display: flex; gap: 0.5rem;">
-              <select id="modalBisMonat" onchange="toggleBisYear('modalBisMonat','modalBisJahr')" style="flex: 1;"></select>
-              <select id="modalBisJahr" style="flex: 1;"></select>
-            </div>
-            <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus den Ausgaben heraus.</p>
-          </div>
-
-          <div class="fixkosten-modal-field serie-scope-box">
-            <label class="fixkosten-modal-label">Gilt für</label>
-            <select id="modalScope" onchange="updateSerieScopeHint('fixkosten')"></select>
-            <p class="serie-scope-hint" id="modalScopeHint"></p>
-          </div>
-
-          <div class="fixkosten-modal-actions">
-            <button class="fixkosten-modal-btn-save" onclick="saveFixkostenFromModal()">Speichern</button>
-            <button class="fixkosten-modal-btn-cancel" onclick="closeFixkostenModal()">Abbrechen</button>
-          </div>
-        </div>
-      </div>
-
       <!-- Bestätigungs-Modal für Löschen -->
       <div class="fixkosten-modal-overlay" id="deleteConfirmModal">
         <div class="fixkosten-modal" style="max-width: 400px;">
@@ -700,61 +743,6 @@
       </div>
 
       <div class="success-msg" id="successMsgSparkonten" style="display: none;"></div>
-
-      <!-- Fixkosten Modal -->
-      <div class="sparkonten-modal-overlay" id="sparkontenModal">
-        <div class="sparkonten-modal">
-          <div class="sparkonten-modal-header">
-            <span id="sparkontenModalTitle">Neuer Sparkonten</span>
-            <button class="sparkonten-modal-close" onclick="closeSparkontenModal()">✕</button>
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Typ</label>
-            <select id="sparkontenModalType">
-              <option value="monatsausgabe">Monatsausgabe</option>
-              <option value="jahresausgabe">Jahresausgabe</option>
-            </select>
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Kategorie</label>
-            <select id="sparkontenModalCategory">
-              <option value="">-- Kategorie wählen --</option>
-            </select>
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Name</label>
-            <input type="text" id="sparkontenModalName" placeholder="z.B. TÜV" />
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Betrag (€)</label>
-            <input type="number" id="sparkontenModalBetrag" placeholder="100" step="0.01" />
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Enddatum (optional)</label>
-            <div style="display: flex; gap: 0.5rem;">
-              <select id="sparkontenBisMonat" onchange="toggleBisYear('sparkontenBisMonat','sparkontenBisJahr')" style="flex: 1;"></select>
-              <select id="sparkontenBisJahr" style="flex: 1;"></select>
-            </div>
-            <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus dem Sparen heraus.</p>
-          </div>
-
-          <div class="sparkonten-modal-field serie-scope-box">
-            <label class="sparkonten-modal-label">Gilt für</label>
-            <select id="sparkontenModalScope" onchange="updateSerieScopeHint('sparkonten')"></select>
-            <p class="serie-scope-hint" id="sparkontenModalScopeHint"></p>
-          </div>
-
-          <div class="sparkonten-modal-actions">
-            <button class="sparkonten-modal-btn-save" onclick="saveSparkontenFromModal()">Speichern</button>
-            <button class="sparkonten-modal-btn-cancel" onclick="closeSparkontenModal()">Abbrechen</button>
-          </div>
-        </div>
-      </div>
 
       <!-- Bestätigungs-Modal für Löschen (Sparkonten) -->
       <div class="sparkonten-modal-overlay" id="deleteConfirmModalSparkonten">
@@ -1293,6 +1281,7 @@
 @@ js/einnahmen-summen.js
 @@ js/einnahmen-posten.js
 @@ js/fixkosten-sparkonten.js
+@@ js/serien-fenster.js
 @@ js/diagramme.js
 @@ js/uebersicht.js
 @@ js/monat-kopieren.js

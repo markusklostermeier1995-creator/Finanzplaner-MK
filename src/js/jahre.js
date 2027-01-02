@@ -19,7 +19,7 @@ function jahrHatInhalt(y) {
 function serieJahrEigen(kind, y) {
   const liste = (allData.users[currentUser][kind] || {})[y];
   if (!Array.isArray(liste)) return false;
-  const kern = l => l.filter(it => it.scope !== 'from' || it.ov || serieAktiv(it, y, 0)).map(it => cloudCanonical(Object.assign({}, it, { ov: !!it.ov }))).sort().join();
+  const kern = l => l.filter(it => it.scope !== 'from' || it.ov || serieNichtBeendet(it, y, 0)).map(it => cloudCanonical(Object.assign({}, it, { ov: !!it.ov }))).sort().join();
   // v5.2.0.1: Ein Jahr, das nur angesehen wurde, solange der Reihenwert fehlte, soll nicht plötzlich als angelegt gelten
   return kern(liste) !== kern(serienVorlage(kind, y)) && kern(liste) !== kern(serienVorlage(kind, y, true));
 }
@@ -102,7 +102,7 @@ function postenUebernahme(quelleJ, quelleM, zielJ, zielM) {
 // Fixkosten und Sparkonten des Quelljahres, die im neuen Jahr nicht von selbst gelten ("Nur 2027")
 function einzelEintraege(kind, quelle, ziel) {
   const liste = (allData.users[currentUser][kind] || {})[quelle] || serienVorlage(kind, quelle), dabei = new Set(serienVorlage(kind, ziel).map(it => it.id));
-  return liste.filter(it => !dabei.has(it.id) && (it.scope !== 'from' || ziel < quelle) && serieAktiv(it, ziel, 0));
+  return liste.filter(it => !dabei.has(it.id) && (it.scope !== 'from' || ziel < quelle) && !(it.start && ziel < quelle) && serieAktiv(it, ziel, 0));
 }
 function jahrVorschau(quelle, ziel) {
   const v = { betraege: 0, fehlen: new Set(), einkommen: [], einzeln: [] };
@@ -171,7 +171,8 @@ function jahrAnlegen(ziel, quelle, mitEinkommen, mitEinzelnen) {
     ensureSerienForYear(kind, ziel);
     if (!einzeln.length) return;
     u[kind][ziel] = (u[kind][ziel] || []).concat(einzeln.map(it => {
-      const neu = Object.assign({}, it, { id: it.id + '-' + ziel });
+      // v5.2.4: Nach vorn gilt der letzte Betrag des Jahres, zurück der erste
+      const neu = Object.assign(serieUebertrag(it), { id: it.id + '-' + ziel }, ziel < quelle ? { betrag: it.betrag } : {});
       delete neu.scope; delete neu.von; delete neu.ov;
       return neu;
     }));

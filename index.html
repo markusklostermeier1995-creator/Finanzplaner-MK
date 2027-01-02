@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gehaltsplaner CB">
   <meta name="theme-color" content="#3B82F6">
-  <title>Gehaltsplaner Pro v5.2.3 - Option A (Option A: Tab-Lokalisiert)</title>
+  <title>Gehaltsplaner Pro v5.2.4 - Option A (Option A: Tab-Lokalisiert)</title>
   <script>
     // Async load Chart.js with fallback (v5.0.2: erst nach dem Start, damit die App schneller bedienbar ist)
     const script = document.createElement('script');
@@ -96,7 +96,6 @@ select { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-siz
 .kat-card-total { font-size: 15px; font-weight: 700; color: #3B82F6; }
 .serie-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-left: 0.4rem; background: #dcfce7; color: #166534; }
 .serie-badge.ov { background: #fef3c7; color: #92400e; }
-.serie-scope-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 0.5rem 0.6rem; }
 .serie-scope-hint { font-size: 11px; color: #166534; margin: 0.35rem 0 0 0; line-height: 1.4; }
 .kat-dragging { position: fixed !important; z-index: 99990; margin: 0 !important; box-shadow: 0 10px 30px rgba(0,0,0,.25); transform: scale(1.02); opacity: .95; pointer-events: none; }
 .kat-placeholder { border: 2px dashed #93c5fd; border-radius: 8px; box-sizing: border-box; margin-bottom: 0.75rem; background: rgba(59,130,246,.06); }
@@ -956,7 +955,6 @@ small { font-size: 12px; color: #999; }
   .subcat-label { color: #bdbdbd !important; }
   .serie-badge { background: #183f25 !important; color: #a3ebbe !important; }
   .serie-badge.ov { background: #3f3718 !important; color: #f5bc99 !important; }
-  .serie-scope-box { background: #183f24 !important; }
   .serie-scope-hint { color: #a3ebbe !important; }
   input[type="number"], input[type="text"] { border-color: #444 !important; }
   .user-card { background: #2a2a2a !important; border-color: #444 !important; }
@@ -1374,6 +1372,28 @@ small { font-size: 12px; color: #999; }
   .ein-plus { background: #2a2a2a !important; border-color: #3b5f85 !important; color: #8ab4ff !important; } .ein-aus, .ein-grund { color: #b0b0b0; } .kpi-notiz { color: #9fb2ef; }
   .posten-feld select { background: #222 !important; color: #eee !important; border-color: #666 !important; } .ein-reihe button { border-color: #666; } .ein-warnung { background: #4a1d1d; color: #fecaca; }
 }
+
+/* v5.2.4: Fixkosten und Sparkonten, Betrag je Monat */
+#fixkostenModal, #sparkontenModal { z-index: 99998; }
+.fixkosten-modal, .sparkonten-modal { max-height: 92vh; max-height: 92dvh; overflow-y: auto; box-sizing: border-box; }
+.fixkosten-modal-field[hidden], .sparkonten-modal-field[hidden], .serie-mehr[hidden] { display: none !important; }
+.serie-zeit { margin-bottom: 1rem; } .serie-zeit label, .serie-frage { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.serie-wann { display: flex; gap: 8px; margin-bottom: 8px; } .serie-wann select { flex: 1; min-width: 0; min-height: 44px; }
+.serie-wahl { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.serie-wahl button { display: block; position: relative; width: 100%; min-height: 56px; padding: 8px 12px 8px 42px; border: 1.5px solid #cbd5e1 !important; border-radius: 8px; background: #fff !important; color: #1e293b !important; text-align: left; white-space: normal; cursor: pointer; }
+.serie-wahl strong { display: block; font-size: 15px; } .serie-wahl span { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #64748b; }
+.serie-wahl button::before { content: ''; position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; margin-top: -9px; box-sizing: border-box; border: 2px solid #94a3b8; border-radius: 50%; }
+.serie-wahl button[aria-checked=true] { border-color: #2563eb !important; background: #eff6ff !important; } .serie-wahl button[aria-checked=true]::before { border: 6px solid #2563eb; }
+.serie-zeit .posten-folge { min-height: 0; margin: 0; }
+.serie-verlauf { margin-top: 10px; font-size: 13px; color: #374151; } .serie-verlauf b { display: block; margin-bottom: 2px; }
+.serie-verlauf div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border-bottom: 1px solid #e5e7eb; }
+.serie-verlauf button { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: none !important; background: none !important; color: #b91c1c !important; font-size: 15px; cursor: pointer; }
+.serie-mehr { width: 100%; margin-top: 6px; white-space: normal; }
+.serie-zeile { margin-top: 3px; font-size: 12px; font-weight: 600; color: #1d4ed8; }
+@media (prefers-color-scheme: dark) {
+  .serie-zeit label, .serie-frage, .serie-verlauf { color: #e0e0e0; } .serie-verlauf div { border-color: #444; } .serie-verlauf button { color: #fca5a5 !important; } .serie-zeile { color: #8ab4ff; }
+  .serie-wahl button { background: #222 !important; border-color: #666 !important; color: #eee !important; } .serie-wahl span { color: #b0b0b0; } .serie-wahl button[aria-checked=true] { background: #1e3a5f !important; border-color: #8ab4ff !important; }
+}
 </style>
 </head>
 <body>
@@ -1632,7 +1652,7 @@ small { font-size: 12px; color: #999; }
   </div>
 
   <!-- Posten Modal -->
-  <!-- v5.2.1: ein Fenster für neue und vorhandene Posten, dazu der Name von Fixkosten und Sparkonten -->
+  <!-- v5.2.1: ein Fenster für neue und vorhandene Posten -->
   <div id="postenModal" class="modal" onclick="if (event.target === this && !postenGeaendert()) closePostenModal()">
     <div class="modal-content posten-fenster" role="dialog" aria-modal="true" aria-labelledby="postenModalTitle" tabindex="-1">
       <div class="posten-oben">
@@ -1672,10 +1692,108 @@ small { font-size: 12px; color: #999; }
       </div>
       <p id="postenFolge" class="posten-folge" aria-live="polite"></p>
       <button type="button" id="postenLoeschen" class="posten-link posten-rot" onclick="postenAusFensterLoeschen()">🗑️ Posten löschen</button>
-      <button type="button" id="postenZumTab" class="posten-link" onclick="postenZumTab()"></button>
       <div class="posten-fuss">
         <button type="button" onclick="closePostenModal()">Abbrechen</button>
         <button type="button" class="btn-primary" onclick="savePostenFromModal()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v5.2.4: Fixkosten und Sparkonten, aus ihren Tabs und aus der Budgetplanung -->
+  <div class="fixkosten-modal-overlay" id="fixkostenModal">
+    <div class="fixkosten-modal">
+      <div class="fixkosten-modal-header">
+        <span id="modalTitle">Neue Fixkosten</span>
+        <button class="fixkosten-modal-close" onclick="closeFixkostenModal()">✕</button>
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Typ</label>
+        <select id="modalType">
+          <option value="monatsausgabe">Monatsausgabe</option>
+          <option value="jahresausgabe">Jahresausgabe</option>
+        </select>
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Kategorie</label>
+        <select id="modalCategory">
+          <option value="">-- Kategorie wählen --</option>
+        </select>
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Name</label>
+        <input type="text" id="modalName" placeholder="z.B. TÜV" />
+      </div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Betrag (€)</label>
+        <input type="number" id="modalBetrag" placeholder="100" step="0.01" />
+      </div>
+      <div class="serie-zeit" id="modalZeit"></div>
+
+      <div class="fixkosten-modal-field">
+        <label class="fixkosten-modal-label">Enddatum (optional)</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <select id="modalBisMonat" aria-label="Letzter Monat" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+          <select id="modalBisJahr" aria-label="Jahr des letzten Monats" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+        </div>
+        <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus den Ausgaben heraus.</p>
+      </div>
+
+      <div class="fixkosten-modal-actions">
+        <button class="fixkosten-modal-btn-save" onclick="saveFixkostenFromModal()">Speichern</button>
+        <button class="fixkosten-modal-btn-cancel" onclick="closeFixkostenModal()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sparkonten-modal-overlay" id="sparkontenModal">
+    <div class="sparkonten-modal">
+      <div class="sparkonten-modal-header">
+        <span id="sparkontenModalTitle">Neuer Sparkonten</span>
+        <button class="sparkonten-modal-close" onclick="closeSparkontenModal()">✕</button>
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Typ</label>
+        <select id="sparkontenModalType">
+          <option value="monatsausgabe">Monatsausgabe</option>
+          <option value="jahresausgabe">Jahresausgabe</option>
+        </select>
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Kategorie</label>
+        <select id="sparkontenModalCategory">
+          <option value="">-- Kategorie wählen --</option>
+        </select>
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Name</label>
+        <input type="text" id="sparkontenModalName" placeholder="z.B. TÜV" />
+      </div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Betrag (€)</label>
+        <input type="number" id="sparkontenModalBetrag" placeholder="100" step="0.01" />
+      </div>
+      <div class="serie-zeit" id="sparkontenModalZeit"></div>
+
+      <div class="sparkonten-modal-field">
+        <label class="sparkonten-modal-label">Enddatum (optional)</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <select id="sparkontenBisMonat" aria-label="Letzter Monat" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+          <select id="sparkontenBisJahr" aria-label="Jahr des letzten Monats" onchange="serieFensterBis(this)" style="flex: 1;"></select>
+        </div>
+        <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus dem Sparen heraus.</p>
+      </div>
+
+      <div class="sparkonten-modal-actions">
+        <button class="sparkonten-modal-btn-save" onclick="saveSparkontenFromModal()">Speichern</button>
+        <button class="sparkonten-modal-btn-cancel" onclick="closeSparkontenModal()">Abbrechen</button>
       </div>
     </div>
   </div>
@@ -1758,7 +1876,7 @@ small { font-size: 12px; color: #999; }
         <p>Jahresplanung & Budgetierung deines Einkommens</p>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-        <div class="version">v5.2.3</div>
+        <div class="version">v5.2.4</div>
         <div style="font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px;">🔒 CLOSED BETA</div>
       </div>
     </div>
@@ -1880,61 +1998,6 @@ small { font-size: 12px; color: #999; }
       <div class="success-msg" id="successMsgFixkosten" style="display: none;"></div>
       <div class="success-msg" id="successMsgSparkonten" style="display: none;"></div>
 
-      <!-- Fixkosten Modal -->
-      <div class="fixkosten-modal-overlay" id="fixkostenModal">
-        <div class="fixkosten-modal">
-          <div class="fixkosten-modal-header">
-            <span id="modalTitle">Neue Fixkosten</span>
-            <button class="fixkosten-modal-close" onclick="closeFixkostenModal()">✕</button>
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Typ</label>
-            <select id="modalType">
-              <option value="monatsausgabe">Monatsausgabe</option>
-              <option value="jahresausgabe">Jahresausgabe</option>
-            </select>
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Kategorie</label>
-            <select id="modalCategory">
-              <option value="">-- Kategorie wählen --</option>
-            </select>
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Name</label>
-            <input type="text" id="modalName" placeholder="z.B. TÜV" />
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Betrag (€)</label>
-            <input type="number" id="modalBetrag" placeholder="100" step="0.01" />
-          </div>
-
-          <div class="fixkosten-modal-field">
-            <label class="fixkosten-modal-label">Enddatum (optional)</label>
-            <div style="display: flex; gap: 0.5rem;">
-              <select id="modalBisMonat" onchange="toggleBisYear('modalBisMonat','modalBisJahr')" style="flex: 1;"></select>
-              <select id="modalBisJahr" style="flex: 1;"></select>
-            </div>
-            <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus den Ausgaben heraus.</p>
-          </div>
-
-          <div class="fixkosten-modal-field serie-scope-box">
-            <label class="fixkosten-modal-label">Gilt für</label>
-            <select id="modalScope" onchange="updateSerieScopeHint('fixkosten')"></select>
-            <p class="serie-scope-hint" id="modalScopeHint"></p>
-          </div>
-
-          <div class="fixkosten-modal-actions">
-            <button class="fixkosten-modal-btn-save" onclick="saveFixkostenFromModal()">Speichern</button>
-            <button class="fixkosten-modal-btn-cancel" onclick="closeFixkostenModal()">Abbrechen</button>
-          </div>
-        </div>
-      </div>
-
       <!-- Bestätigungs-Modal für Löschen -->
       <div class="fixkosten-modal-overlay" id="deleteConfirmModal">
         <div class="fixkosten-modal" style="max-width: 400px;">
@@ -2047,61 +2110,6 @@ small { font-size: 12px; color: #999; }
       </div>
 
       <div class="success-msg" id="successMsgSparkonten" style="display: none;"></div>
-
-      <!-- Fixkosten Modal -->
-      <div class="sparkonten-modal-overlay" id="sparkontenModal">
-        <div class="sparkonten-modal">
-          <div class="sparkonten-modal-header">
-            <span id="sparkontenModalTitle">Neuer Sparkonten</span>
-            <button class="sparkonten-modal-close" onclick="closeSparkontenModal()">✕</button>
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Typ</label>
-            <select id="sparkontenModalType">
-              <option value="monatsausgabe">Monatsausgabe</option>
-              <option value="jahresausgabe">Jahresausgabe</option>
-            </select>
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Kategorie</label>
-            <select id="sparkontenModalCategory">
-              <option value="">-- Kategorie wählen --</option>
-            </select>
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Name</label>
-            <input type="text" id="sparkontenModalName" placeholder="z.B. TÜV" />
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Betrag (€)</label>
-            <input type="number" id="sparkontenModalBetrag" placeholder="100" step="0.01" />
-          </div>
-
-          <div class="sparkonten-modal-field">
-            <label class="sparkonten-modal-label">Enddatum (optional)</label>
-            <div style="display: flex; gap: 0.5rem;">
-              <select id="sparkontenBisMonat" onchange="toggleBisYear('sparkontenBisMonat','sparkontenBisJahr')" style="flex: 1;"></select>
-              <select id="sparkontenBisJahr" style="flex: 1;"></select>
-            </div>
-            <p class="serie-scope-hint">Letzter Monat, der noch zählt. Danach fällt der Eintrag aus dem Sparen heraus.</p>
-          </div>
-
-          <div class="sparkonten-modal-field serie-scope-box">
-            <label class="sparkonten-modal-label">Gilt für</label>
-            <select id="sparkontenModalScope" onchange="updateSerieScopeHint('sparkonten')"></select>
-            <p class="serie-scope-hint" id="sparkontenModalScopeHint"></p>
-          </div>
-
-          <div class="sparkonten-modal-actions">
-            <button class="sparkonten-modal-btn-save" onclick="saveSparkontenFromModal()">Speichern</button>
-            <button class="sparkonten-modal-btn-cancel" onclick="closeSparkontenModal()">Abbrechen</button>
-          </div>
-        </div>
-      </div>
 
       <!-- Bestätigungs-Modal für Löschen (Sparkonten) -->
       <div class="sparkonten-modal-overlay" id="deleteConfirmModalSparkonten">
@@ -2696,7 +2704,7 @@ let inputsDirty = true; // v4.7.3: Dirty Flag für renderInputs()
 // ============================================================
 // DATA_FORMAT nur erhöhen, wenn eine ältere App die Daten falsch lesen, überschreiben oder verlieren könnte (= Pflicht-Update).
 // Steht als dataFormat neben den Daten im Cloud-Paket und im Export; fehlt die Angabe (bis v4.29.0), gilt 1.
-const DATA_FORMAT = 4;   // 3 (v5.0.1): Buchungen neben den Daten. 4 (v5.2.0): mehrere Einnahmen je Monat, ältere Apps zählen nur das Gehalt. allData selbst bleibt Aufbau 2.
+const DATA_FORMAT = 5;   // 3 (v5.0.1): Buchungen neben den Daten. 4 (v5.2.0): mehrere Einnahmen je Monat, ältere Apps zählen nur das Gehalt. 5 (v5.2.4): Fixkosten und Sparkonten mit Beträgen je Monat, ältere Apps rechnen dort mit dem Betrag vom Januar. allData selbst bleibt Aufbau 2.
 const STORAGE_KEY = 'gehaltsplaner_daten';
 const STORAGE_KEY_V1 = 'haushaltsbuch_multiuser';   // Aufbau 1 (bis v4.30.0): wird nur noch gelesen und bleibt als alter Stand liegen
 const MIGRATION_KEY = 'gp_umstellung';
@@ -2790,7 +2798,7 @@ function monatsSummen(u, y, m, einkommen, postenBetrag, tagVon) {
   const s = { ausgaben: 0, sparen: 0 };
   u.kategorien.forEach(kat => kat.posten.filter(p => postenActive(p, y, m)).forEach(p => { s[tagVon(kat)] += postenBetrag(kat, p); }));
   ['fixkosten', 'sparkonten'].forEach(kind => ((u[kind] || {})[y] || []).filter(it => it && serieAktiv(it, y, m)).forEach(it => {
-    const b = parseFloat(it.betrag) || 0;
+    const b = serieBetrag(it, m);
     s[tagVon(it)] += it.type === 'jahresausgabe' ? b / 12 : b;
   }));
   return [einkommen, s.ausgaben, s.sparen].map(v => Math.round((v || 0) * 100)).join('/');
@@ -2931,7 +2939,7 @@ function setStandardEinnahme(y, betrag) {
 }
 // Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie
 // v5.2.1.1: Betrag eines Eintrags im Monat, je Eintrag auf Cent gerundet. Überall dieselbe Rechnung, damit Karten und Kennzahlen zusammenpassen
-function serieMonatsbetrag(item) { const b = parseFloat(item.betrag) || 0; return aufCent(item.type === 'jahresausgabe' ? b / 12 : b); }
+function serieMonatsbetrag(item, m = currentMonth) { const b = serieBetrag(item, m); return aufCent(item.type === 'jahresausgabe' ? b / 12 : b); }
 // Nach Kategorie gruppiert, über die ID: gleiche Namen bleiben getrennt. Gelöschte Kategorien (geloescht) nach ihrem alten Namen
 function serienGruppen(items, titel) {
   const gruppen = {};
@@ -3144,7 +3152,7 @@ function precomputeFixkostenChartData() {
   
   // Ein einziger Loop - berechnet ALLES!
   fixkosten.forEach(item => {
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieBetrag(item, currentMonth);
     if (betrag > 0) {
       if (!gesamtdaten[item.name]) gesamtdaten[item.name] = 0;
       
@@ -3199,7 +3207,7 @@ function precomputeSparkontenChartData() {
   
   // Ein einziger Loop - berechnet ALLES!
   sparkonten.forEach(item => {
-    const betrag = parseFloat(item.betrag) || 0;
+    const betrag = serieBetrag(item, currentMonth);
     if (betrag > 0) {
       if (!gesamtdaten[item.name]) gesamtdaten[item.name] = 0;
       
@@ -3593,8 +3601,7 @@ function updatePostenScopeHint() {
 }
 
 // ===== v5.2.1: FENSTER "POSTEN" =====
-// Drei Aufgaben: neuer Posten, vorhandener Posten (Name und Betrag), Fixkosten/Sparkonto (nur der Name, den Betrag ändert der Tab).
-let postenSerie = null;      // { kind, id } bei Fixkosten und Sparkonten
+// Zwei Aufgaben: neuer Posten, vorhandener Posten (Name und Betrag). Fixkosten und Sparkonten: serien-fenster.js (v5.2.4)
 let postenBereich = 'nur';   // Betrag "nur" in diesem Monat oder "ab" diesem Monat
 let postenStart = { name: '', betrag: '' };   // Inhalt der Felder beim Öffnen
 
@@ -3608,7 +3615,7 @@ function betragLesen(text) {
 }
 function postenDaten() {
   const kat = katById(currentPostenKatId), posten = kat && currentPostenId ? kat.posten.find(p => p.id === currentPostenId) : null;
-  return { kat, posten, serie: postenSerie ? serienList(postenSerie.kind).find(i => i.id === postenSerie.id) : null };
+  return { kat, posten };
 }
 // Monate in angelegten Jahren, in denen es den Posten gibt und für die pred(k) gilt
 function postenMonate(p, pred) {
@@ -3624,24 +3631,20 @@ function planBetragSetzen(k, id, betrag) {
   if (betrag) planMonatAnlegen(y, m).posten[id] = betrag; else delete planMonat(y, m).posten[id];
 }
 
-function openPostenModal(katId, postenId = null, returnKatIdx = null, serie = null) {
+function openPostenModal(katId, postenId = null, returnKatIdx = null) {
   currentPostenKatId = katId;
   currentPostenId = postenId;
   postenReturnKatIdx = returnKatIdx;
-  postenSerie = serie;
-  const d = postenDaten(), neu = !postenId && !serie, g = id => document.getElementById(id), monat = MONTHS[currentMonth];
-  const name = serie ? d.serie.name : d.posten ? d.posten.name : '', betrag = d.posten ? planBetrag(currentYear, currentMonth, postenId) : 0, tab = serie && serie.kind === 'fixkosten' ? 'Fixkosten' : 'Sparkonten';
+  const d = postenDaten(), neu = !postenId, g = id => document.getElementById(id), monat = MONTHS[currentMonth];
+  const name = d.posten ? d.posten.name : '', betrag = d.posten ? planBetrag(currentYear, currentMonth, postenId) : 0;
   g('postenModalTitle').textContent = neu ? '🆕 Neuer Posten' : name;
-  g('postenModalUnter').textContent = serie ? tab + ' · ' + currentYear : (d.kat ? d.kat.name + ' · ' : '') + monat + ' ' + currentYear;
+  g('postenModalUnter').textContent = (d.kat ? d.kat.name + ' · ' : '') + monat + ' ' + currentYear;
   g('postenModalName').value = name;
   g('postenModalBetrag').value = betrag ? formatNum(betrag) : '';
   postenStart = { name, betrag: g('postenModalBetrag').value };
-  g('postenBetragBox').hidden = !!serie;
   g('postenScopeBox').style.display = neu ? 'block' : 'none';
   g('postenFolge').hidden = neu;
   g('postenLoeschen').hidden = !d.posten;
-  g('postenZumTab').hidden = !serie;
-  g('postenZumTab').textContent = 'Betrag im Tab ' + tab + ' ändern ›';
   const wahl = g('postenBereich');
   wahl.hidden = !d.posten || !postenSpaeter(d.posten).length;
   wahl.children[0].textContent = 'Nur ' + monat; wahl.children[1].textContent = 'Ab ' + monat;
@@ -3674,20 +3677,17 @@ function postenGeaendert() {
 }
 // Ein Satz sagt vor dem Speichern, was sich ändert
 function postenFolgeZeigen() {
-  const { posten, serie } = postenDaten(), host = document.getElementById('postenFolge');
-  if (!posten && !serie) return;
+  const { posten } = postenDaten(), host = document.getElementById('postenFolge');
+  if (!posten) return;
   const name = document.getElementById('postenModalName').value.trim(), s = [], warnung = [], k0 = postenHeute(), f = k => MONTHS[k % 12] + ' ' + Math.floor(k / 12);
-  if (name && name !== postenStart.name) s.push('„' + postenStart.name + '“ heißt dann ' + (serie && serie.scope !== 'from' ? currentYear : 'überall') + ' „' + name + '“.');
-  if (serie) s.push((s.length ? 'Der Betrag bleibt: ' : 'Betrag: ') + '€' + formatNum(serie.betrag) + (serie.type === 'jahresausgabe' ? ' im Jahr.' : ' im Monat.'));
-  else {
-    const text = document.getElementById('postenModalBetrag').value, alt = planBetragIdx(k0, posten.id), neu = text === postenStart.betrag ? alt : betragLesen(text);
-    if (neu !== null && postenBereich === 'ab') {
-      const l = postenSpaeter(posten), anders = l.filter(k => { const b = planBetragIdx(k, posten.id); return b && Math.abs(b - neu) > 0.004 && Math.abs(b - alt) > 0.004; });
-      s.push('€' + formatNum(neu) + ' gilt von ' + f(k0) + ' bis ' + f(l[l.length - 1]) + (postenHasRange(posten) ? ', soweit es den Posten gibt.' : '.'));
-      if (anders.length) warnung.push(anders.length > 2 ? anders.length + ' Monate mit eigenem Betrag werden überschrieben.' : anders.map(k => f(k) + ' (bisher €' + formatNum(planBetragIdx(k, posten.id)) + ')').join(' und ') + (anders.length > 1 ? ' werden' : ' wird') + ' überschrieben.');
-    } else if (neu !== null && neu !== alt) s.push('€' + formatNum(neu) + ' gilt nur im ' + f(k0) + '.');
-    if (!s.length) s.push(postenHasRange(posten) ? 'Diesen Posten gibt es: ' + postenRangeText(posten) + '.' : 'Diesen Posten gibt es in allen Monaten.');
-  }
+  if (name && name !== postenStart.name) s.push('„' + postenStart.name + '“ heißt dann überall „' + name + '“.');
+  const text = document.getElementById('postenModalBetrag').value, alt = planBetragIdx(k0, posten.id), neu = text === postenStart.betrag ? alt : betragLesen(text);
+  if (neu !== null && postenBereich === 'ab') {
+    const l = postenSpaeter(posten), anders = l.filter(k => { const b = planBetragIdx(k, posten.id); return b && Math.abs(b - neu) > 0.004 && Math.abs(b - alt) > 0.004; });
+    s.push('€' + formatNum(neu) + ' gilt von ' + f(k0) + ' bis ' + f(l[l.length - 1]) + (postenHasRange(posten) ? ', soweit es den Posten gibt.' : '.'));
+    if (anders.length) warnung.push(anders.length > 2 ? anders.length + ' Monate mit eigenem Betrag werden überschrieben.' : anders.map(k => f(k) + ' (bisher €' + formatNum(planBetragIdx(k, posten.id)) + ')').join(' und ') + (anders.length > 1 ? ' werden' : ' wird') + ' überschrieben.');
+  } else if (neu !== null && neu !== alt) s.push('€' + formatNum(neu) + ' gilt nur im ' + f(k0) + '.');
+  if (!s.length) s.push(postenHasRange(posten) ? 'Diesen Posten gibt es: ' + postenRangeText(posten) + '.' : 'Diesen Posten gibt es in allen Monaten.');
   host.textContent = s.join(' ') + (warnung.length ? ' ' : '');
   warnung.forEach(t => { const b = document.createElement('b'); b.textContent = t; host.appendChild(b); });
 }
@@ -3696,7 +3696,6 @@ function closePostenModal() {
   document.getElementById('postenModal').classList.remove('active');
   currentPostenKatId = null;
   currentPostenId = null;
-  postenSerie = null;
   // v4.24.0: Abbrechen fuehrt zurueck in das Kategorie-Fenster der Budgetplanung
   const ret = postenReturnKatIdx; postenReturnKatIdx = null;
   if (ret !== null) { try { openKatModal(ret); } catch (e) {} }
@@ -3714,27 +3713,17 @@ function postenAusFensterLoeschen() {
   deletePosten(katId, id);
   postenReturnKatIdx = ret;
 }
-function postenZumTab() {
-  const { kind, id } = postenSerie;
-  postenReturnKatIdx = null;
-  closePostenModal();
-  switchTab(kind === 'fixkosten' ? 1 : 2);
-  (kind === 'fixkosten' ? openFixkostenModal : openSparkontenModal)(serienList(kind).findIndex(i => i.id === id));
-}
-
 // v4.24.0: Aus dem Kategorie-Fenster der Budgetplanung heraus
 function katAddPosten() { katPostenAction('add'); }
 function katEditPosten(pid) { katPostenAction('edit', pid); }
-function katEditSerie(kind, id) { katPostenAction('serie', id, kind); }   // v5.2.1
-function katPostenAction(kind, pid, serie) {
+function katPostenAction(kind, pid) {
   if (activeKatIdx === null) return;
   const idx = activeKatIdx;
   const kat = getKategorien()[idx];
   if (!kat) return;
   closeKatModal();   // Eingaben sichern, Felder zurueck in die Card
   if (kind === 'add') openPostenModal(kat.id, null, idx);
-  else if (kind === 'edit') openPostenModal(kat.id, pid, idx);
-  else openPostenModal(kat.id, null, idx, { kind: serie, id: pid });
+  else openPostenModal(kat.id, pid, idx);
 }
 function renderKatPostenManage(idx) {
   const host = document.getElementById('katPostenManage');
@@ -3745,54 +3734,46 @@ function renderKatPostenManage(idx) {
 }
 
 function savePostenFromModal() {
-  const { kat, posten, serie } = postenDaten();
+  const { kat, posten } = postenDaten();
   if (!kat) return;
   const name = document.getElementById('postenModalName').value.trim(), text = document.getElementById('postenModalBetrag').value.trim(), betrag = betragLesen(text);
   const doppelt = p => kat.posten.some(x => x.id !== p.id && postenKey(x.name) === postenKey(name) && postenOverlap(x, p));
   const doppeltText = '„' + name + '“ gibt es in ' + kat.name + ' im selben Zeitraum schon.';
   if (!name) { postenFehler('Name', 'Bitte einen Namen eingeben.'); return; }
-  let id, art = 'posten_';
+  let id;
 
-  if (serie) {
-    // Nur der Name, in allen Jahren
-    id = serie.id;
-    art = postenSerie.kind === 'fixkosten' ? 'fix_' : 'spar_';
-    if (name !== serie.name) serienSaveItem(postenSerie.kind, serienList(postenSerie.kind).indexOf(serie), Object.assign({}, serie, { name }), serie.scope === 'from' ? 'all' : 'year');
+  if (betrag === null) { postenFehler('Betrag', 'Das ist kein Betrag. Bitte so eingeben: 47,80'); return; }
+  if (posten) {
+    // v4.24.0.1 + v4.25.0: gleicher Name ist nur erlaubt, wenn sich die Zeitraeume nicht ueberschneiden
+    if (name !== posten.name && doppelt(posten)) { postenFehler('Name', doppeltText); return; }
+    id = posten.id;
+    posten.name = name;
+    const k0 = postenHeute(), wert = text === postenStart.betrag ? planBetragIdx(k0, id) : betrag;
+    if (text !== postenStart.betrag) planBetragSetzen(k0, id, wert);
+    if (postenBereich === 'ab') postenSpaeter(posten).forEach(k => planBetragSetzen(k, id, wert));
   } else {
-    if (betrag === null) { postenFehler('Betrag', 'Das ist kein Betrag. Bitte so eingeben: 47,80'); return; }
-    if (posten) {
-      // v4.24.0.1 + v4.25.0: gleicher Name ist nur erlaubt, wenn sich die Zeitraeume nicht ueberschneiden
-      if (name !== posten.name && doppelt(posten)) { postenFehler('Name', doppeltText); return; }
-      id = posten.id;
-      posten.name = name;
-      const k0 = postenHeute(), wert = text === postenStart.betrag ? planBetragIdx(k0, id) : betrag;
-      if (text !== postenStart.betrag) planBetragSetzen(k0, id, wert);
-      if (postenBereich === 'ab') postenSpaeter(posten).forEach(k => planBetragSetzen(k, id, wert));
-    } else {
-      // Neu, mit Geltungsbereich. Der Betrag ist Pflicht und gilt für jeden Monat des Zeitraums in angelegten Jahren
-      if (!text) { postenFehler('Betrag', 'Bitte einen Betrag eingeben. 0 ist auch erlaubt.'); return; }
-      const sc = readPostenScope();
-      if (sc.error) { cloudToast(sc.error, true); return; }
-      const neu = { id: generateId(), name, von: sc.von };
-      if (sc.bis) neu.bis = sc.bis;
-      if (doppelt(neu)) { postenFehler('Name', doppeltText); return; }
-      id = neu.id;
-      kat.posten.push(neu);
-      postenMonate(neu, () => true).forEach(k => planBetragSetzen(k, id, betrag));
-    }
+    // Neu, mit Geltungsbereich. Der Betrag ist Pflicht und gilt für jeden Monat des Zeitraums in angelegten Jahren
+    if (!text) { postenFehler('Betrag', 'Bitte einen Betrag eingeben. 0 ist auch erlaubt.'); return; }
+    const sc = readPostenScope();
+    if (sc.error) { cloudToast(sc.error, true); return; }
+    const neu = { id: generateId(), name, von: sc.von };
+    if (sc.bis) neu.bis = sc.bis;
+    if (doppelt(neu)) { postenFehler('Name', doppeltText); return; }
+    id = neu.id;
+    kat.posten.push(neu);
+    postenMonate(neu, () => true).forEach(k => planBetragSetzen(k, id, betrag));
   }
 
   saveAllData();
   closePostenModal();   // öffnet das Kategorie-Fenster wieder, aus dem es aufgerufen wurde
   const ret = activeKatIdx;
   renderKategorienTab();
-  if (serie) { renderFixkosten(); renderSparkonten(); }
   inputsDirty = true; // v4.7.3: Posten geändert → Tab 0 neu rendern
   renderInputs();     // v4.24.0: Budgetplanung sofort aktualisieren
   buildInputCache();
   if (ret === null) return;
   openKatModal(ret);
-  const feld = document.getElementById(art + id), box = feld && feld.closest('.subcategory-box');
+  const feld = document.getElementById('posten_' + id), box = feld && feld.closest('.subcategory-box');
   if (box) { box.classList.add('posten-neu'); box.scrollIntoView({ block: 'nearest' }); }
   showSuccessMessage('✅ Gespeichert');
 }
@@ -3902,7 +3883,7 @@ function szBasisFromMonth(y, m) {
     const lines = [];
     [['fixkosten', 'fix'], ['sparkonten', 'spar']].forEach(pair => {
       serienList(pair[0]).filter(it => serieAktiv(it, y, m)).forEach(it => {
-        const mon = serieMonatsbetrag(it);
+        const mon = serieMonatsbetrag(it, m);
         lines.push(Object.assign({ id: generateId(), name: it.name, betrag: mon, quelle: pair[1] }, katById(it.katId) ? { katId: it.katId } : { kat: it.category || '' }));
       });
     });
@@ -4820,6 +4801,7 @@ function renderInputs() {
           <span style="font-size: 10px; background: #3B82F6; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">STANDARD</span>
           <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
+        ${(fkItem.nurMonat || {})[currentMonth + 1] !== undefined ? `<div class="serie-zeile">nur im ${MONTHS[currentMonth]} anders</div>` : ''}
       </div>`;
     });
 
@@ -4838,6 +4820,7 @@ function renderInputs() {
           <span style="font-size: 10px; background: #16a34a; color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;">SPAREN</span>
           <input type="number" step="0.01" id="${inputId}" value="${value}" readonly tabindex="-1" aria-label="Betrag im Monat" onchange="debouncedUpdateSummary()" style="flex: 1; background: #f3f4f6; color: #555; cursor: not-allowed;">
         </div>
+        ${(skItem.nurMonat || {})[currentMonth + 1] !== undefined ? `<div class="serie-zeile">nur im ${MONTHS[currentMonth]} anders</div>` : ''}
       </div>`;
     });
 
@@ -4865,7 +4848,7 @@ function renderInputs() {
       <div style="font-size: 11px; color: #666; line-height: 1.6;">
         <strong style="color: #3B82F6;">📌 STANDARD</strong> = Fixkosten (z.B. Netflix → Abos & Verträge)<br>
         <strong style="color: #16a34a;">🏦 SPAREN</strong> = Sparkonten (z.B. Notfallfonds → Sparkonten)<br>
-        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Tippe einen Eintrag an, um seinen Namen zu ändern. Den Betrag änderst du im Tab Fixkosten bzw. Sparkonten, das Fenster bringt dich direkt dorthin.
+        Sie erscheinen dann automatisch hier mit dem aktuellen Monatsbetrag. Tippe einen Eintrag an, um ihn zu ändern, nur für diesen Monat oder dauerhaft.
       </div>
     </div>
   </div>`;
@@ -6119,11 +6102,36 @@ function initCloud() {
 // Neue Jahre übernehmen die Serien automatisch (ensureSerienForYear). user.serienEnde[id] = Jahr, ab dem eine Serie nicht mehr gilt.
 // v4.18.0: Enddatum (optional) pro Fixkost/Sparkonto: item.bis = 'JJJJ-MM' (letzter Monat, der noch zaehlt)
 function serieAktiv(item, y, m) {
+  return !(item && item.start && ymStr(y, m) < item.start) && serieNichtBeendet(item, y, m);
+}
+function serieNichtBeendet(item, y, m) {
   if (!item || !item.bis) return true;
   const p = String(item.bis).split('-');
   const by = parseInt(p[0]), bm = parseInt(p[1]);
   if (isNaN(by) || isNaN(bm)) return true;
   return (y * 12 + m) <= (by * 12 + bm - 1);
+}
+// v5.2.4: BETRÄGE JE MONAT. Nur bei Monatsausgaben, im Eintrag des Jahres, Schlüssel sind die Monate "1" bis "12":
+//   stufen { "6": 950 }    "Dauerhaft ab Juni": ab da statt betrag, bis zur nächsten Stufe. Der letzte Stand des Jahres geht in die Folgejahre über.
+//   nurMonat { "12": 0 }   "Nur im Dezember": gilt allein dort und geht nie in ein anderes Jahr über.
+//   start "JJJJ-MM"        erster Monat, der zählt (Gegenstück zu bis), nur im ersten Jahr des Eintrags
+// Ohne diese Felder gilt betrag das ganze Jahr, wie bis v5.2.3.
+const serieCent = b => aufCent(parseFloat(b) || 0);
+function serieStufe(item, m) {   // ohne die einzelnen Monate; m = 0 bis 11
+  let b = item.betrag;
+  if (item.stufen && item.type !== 'jahresausgabe') for (let i = 1; i <= m + 1; i++) if (item.stufen[i] !== undefined) b = item.stufen[i];
+  return parseFloat(b) || 0;
+}
+function serieBetrag(item, m) {
+  const n = item.nurMonat && item.type !== 'jahresausgabe' ? item.nurMonat[m + 1] : undefined;
+  return n !== undefined ? parseFloat(n) || 0 : serieStufe(item, m);
+}
+// So steht ein Eintrag im Folgejahr: mit dem letzten Betrag, ohne die Monate dieses Jahres
+function serieUebertrag(item) {
+  const neu = Object.assign({}, item);
+  if (item.stufen) neu.betrag = serieStufe(item, 11);
+  delete neu.stufen; delete neu.nurMonat; delete neu.start;
+  return neu;
 }
 function serienActive(kind) {
   return serienList(kind).filter(it => serieAktiv(it, currentYear, currentMonth));
@@ -6162,10 +6170,6 @@ function fillBisFields(monId, yearId, item) {
     monEl.value = '';
     yEl.value = String(currentYear);
   }
-  yEl.style.display = monEl.value ? '' : 'none';
-}
-function toggleBisYear(monId, yearId) {
-  document.getElementById(yearId).style.display = document.getElementById(monId).value ? '' : 'none';
 }
 function serienNewId() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function serienYears(kind) {
@@ -6198,7 +6202,7 @@ function reihenStand(kind, year, ersatz) {
   reihenJahre(kind).filter(y => y < year).forEach(y => {
     new Set(((u[kind] || {})[y] || []).filter(it => it && it.scope === 'from').map(it => it.id).concat(Object.keys(reihenMerk(kind, y)))).forEach(id => {
       const wert = reihenWert(kind, y, id);
-      if (wert) stand[id] = wert; else notbehelf[id] = (u[kind][y] || []).find(it => it.id === id) || notbehelf[id];
+      if (wert) stand[id] = serieUebertrag(wert); else { const n = (u[kind][y] || []).find(it => it.id === id); if (n) notbehelf[id] = serieUebertrag(n); }
     });
   });
   if (ersatz) Object.keys(notbehelf).forEach(id => { if (!stand[id] && notbehelf[id]) stand[id] = Object.assign({}, notbehelf[id], { ov: false }); });
@@ -6233,6 +6237,7 @@ const SERIE_TEILE = [['name'], ['katId', 'category'], ['betrag', 'type'], ['bis'
 function serieTeileGeaendert(alt, neu) { return SERIE_TEILE.filter(t => t.some(f => String(alt[f] || '') !== String(neu[f] || ''))); }
 function serieSetzen(it, daten, teile) {
   teile.forEach(t => t.forEach(f => { if (daten[f] === undefined) delete it[f]; else it[f] = daten[f]; }));
+  if (teile.some(t => t[0] === 'betrag')) { delete it.stufen; delete it.nurMonat; }   // v5.2.4: ein neuer Betrag fürs ganze Jahr
 }
 // Trägt Änderungen ab einem Jahr in die späteren ein. Weicht ein späteres Jahr dort schon ab (z. B. Erhöhung "Ab 2028"), bleibt es ab da dabei.
 // Ein Enddatum gilt auch für einzeln angepasste Jahre, denn der Vertrag ist dann zu Ende.
@@ -6242,7 +6247,7 @@ function serieWeitergeben(kind, y, id, alt, daten, teile) {
   const mitEnde = teile.some(t => t[0] === 'bis'), altBis = alt.bis || '', neuBis = daten.bis || '';
   reihenJahre(kind).filter(yy => yy > y).forEach(yy => {
     const liste = u[kind][yy], wert = reihenWert(kind, yy, id), eigener = (liste || []).find(i => i.id === id);
-    if (wert) { offen = offen.filter(t => !serieTeileGeaendert(alt, wert).includes(t)); serieSetzen(wert, daten, offen); }
+    if (wert) { offen = offen.filter(t => !serieTeileGeaendert(alt, wert).includes(t) && !(t[0] === 'betrag' && (wert.stufen || wert.nurMonat))); serieSetzen(wert, daten, offen); }
     if (!mitEnde) return;
     [...new Set([wert, eigener])].filter(Boolean).forEach(it => {
       const bis = it.bis || '';
@@ -6275,7 +6280,7 @@ function serienPropagate(kind, item, fromYear) {
     const list = u[kind][y];
     if (!Array.isArray(list)) return;
     if (list.some(i => i.katId === item.katId && i.name === item.name)) return;
-    list.push(Object.assign({}, item, { ov: false }));
+    list.push(Object.assign(serieUebertrag(item), { ov: false }));
   });
 }
 function serienSaveItem(kind, idx, data, scope) {
@@ -6297,7 +6302,7 @@ function serienSaveItem(kind, idx, data, scope) {
     // v5.2.0.1: Übertragen wird nur, was sich geändert hat
     // Wert der Reihe ohne die einzelne Anpassung; ist er hier verloren (Stand bis v5.2.0), steht er noch im nächsten späteren Jahr
     const spaeter = reihenJahre(kind).filter(yy => yy > y).map(yy => reihenWert(kind, yy, old.id)).find(Boolean);
-    const reihe = reihenWert(kind, y, old.id) || reihenStand(kind, y)[old.id] || spaeter || old, alt = Object.assign({}, reihe);
+    const reihe = reihenWert(kind, y, old.id) || reihenStand(kind, y)[old.id] || spaeter || old, alt = serieUebertrag(reihe);
     if (scope === 'year') {
       const teile = serieTeileGeaendert(old, data), ende = teile.filter(t => t[0] === 'bis'), rest = teile.filter(t => t[0] !== 'bis');
       if (ende.length) {   // ein Enddatum gilt immer auch für die Folgejahre
@@ -6336,6 +6341,56 @@ function serienSaveItem(kind, idx, data, scope) {
     arr[idx] = Object.assign({ id: old.id }, data);
   }
 }
+// v5.2.4: Betrag einer Monatsausgabe für einzelne Monate. Der Eintrag muss in diesem Jahr stehen.
+function serieImJahr(kind, y, id) { ensureSerienForYear(kind, y); return ((allData.users[currentUser][kind] || {})[y] || []).find(i => i.id === id); }
+function serieAufraeumen(it) {   // Stufen ohne Änderung entfallen
+  if (it.stufen) {
+    let b = serieCent(it.betrag);
+    Object.keys(it.stufen).map(Number).sort((x, y) => x - y).forEach(m => { if (serieCent(it.stufen[m]) === b) delete it.stufen[m]; else b = serieCent(it.stufen[m]); });
+    if (!Object.keys(it.stufen).length) delete it.stufen;
+  }
+  if (it.nurMonat && !Object.keys(it.nurMonat).length) delete it.nurMonat;
+}
+// "Nur im Juni". betrag null = wieder wie die anderen Monate
+function serieNurSetzen(kind, y, m, id, betrag) {
+  const it = serieImJahr(kind, y, id), nur = Object.assign({}, it.nurMonat);
+  delete nur[m + 1];
+  if (betrag !== null && serieCent(serieStufe(it, m)) !== serieCent(betrag)) nur[m + 1] = betrag;
+  it.nurMonat = nur;
+  serieAufraeumen(it);
+}
+// "Dauerhaft ab Juni": bis zur nächsten späteren Änderung, auch in den Folgejahren. Frühere Monate und einzelne Monate behalten ihren Betrag.
+function serieStufeSetzen(kind, y, m, id, betrag) {
+  const it = serieImJahr(kind, y, id), vorher = reihenStand(kind, y + 1, true)[id] || serieUebertrag(it);
+  const beginn = it.start && it.start.startsWith(y + '-') ? parseInt(it.start.slice(5)) - 1 : 0, stufen = Object.assign({}, it.stufen);
+  if (m < beginn) {   // beginnt früher: ab dem bisherigen Beginn bleibt der bisherige Betrag
+    stufen[beginn + 1] = serieStufe(it, beginn);
+    if (m) it.start = ymStr(y, m); else delete it.start;
+  }
+  if (m <= beginn) it.betrag = betrag; else stufen[m + 1] = betrag;
+  const spaeter = Object.keys(stufen).some(k => k > m + 1);
+  it.stufen = stufen;
+  serieAufraeumen(it);
+  if (it.scope !== 'from' || spaeter) return;
+  it.ov = false;
+  reihenMerkLoeschen(kind, y, id);
+  for (const yy of reihenJahre(kind).filter(j => j > y)) {
+    const wert = reihenWert(kind, yy, id);
+    if (!wert) continue;
+    if (wert.type === 'jahresausgabe' || serieCent(wert.betrag) !== serieCent(vorher.betrag)) break;
+    const eigene = !!wert.stufen;
+    wert.betrag = betrag;
+    serieAufraeumen(wert);
+    if (eigene) break;
+  }
+}
+// Ein Eintrag, der nur in einem Jahr steht, läuft ab diesem Jahr weiter
+function serieFortsetzen(kind, y, id) {
+  const it = serieImJahr(kind, y, id);
+  if (it.scope === 'from') return;
+  it.scope = 'from'; it.von = y;
+  serienPropagate(kind, it, y);
+}
 function serienDeleteItem(kind, idx, scope) {
   const u = allData.users[currentUser];
   const y = parseInt(currentYear);
@@ -6354,33 +6409,6 @@ function serienDeleteItem(kind, idx, scope) {
 function serieBadgeHtml(item) {
   if (!item || item.scope !== 'from') return '';
   return item.ov ? ' <span class="serie-badge ov">✏️ in diesem Jahr angepasst</span>' : ' <span class="serie-badge">🔁 ab ' + item.von + '</span>';
-}
-function serieScopeOptions(item, isNew) {
-  const y = currentYear;
-  const opts = [{ v: 'year', l: 'Nur ' + y }, { v: 'from', l: 'Ab ' + y + ' (alle folgenden Jahre)' }];
-  if (!isNew && item && item.scope === 'from') opts.push({ v: 'all', l: 'Alle Jahre (auch frühere)' });
-  return opts;
-}
-function serieScopeHintText(v, isSerie) {
-  if (v === 'from') return 'Gilt ab ' + currentYear + '. Spätere Jahre übernehmen nur, was du hier änderst. Ein Betrag, der dort schon anders ist, bleibt.';
-  if (v === 'all') return 'Ändert den Eintrag in allen Jahren, auch in einzeln angepassten. Übertragen wird nur, was du hier änderst.';
-  return isSerie ? 'Nur ' + currentYear + ' wird geändert, andere Jahre behalten ihren Wert. Ein Enddatum gilt auch für die Jahre danach.' : 'Gilt nur für ' + currentYear + '.';
-}
-function fillSerieScope(selId, hintId, opts) {
-  const sel = document.getElementById(selId);
-  if (!sel) return;
-  sel.innerHTML = '';
-  opts.forEach(o => { const op = document.createElement('option'); op.value = o.v; op.textContent = o.l; sel.appendChild(op); });
-  sel.value = 'year';
-  sel.setAttribute('data-serie', opts.length > 2 ? '1' : '');
-  const hint = document.getElementById(hintId);
-  if (hint) hint.textContent = serieScopeHintText('year', opts.length > 2);
-}
-function updateSerieScopeHint(kind) {
-  const selId = kind === 'fixkosten' ? 'modalScope' : 'sparkontenModalScope';
-  const hintId = kind === 'fixkosten' ? 'modalScopeHint' : 'sparkontenModalScopeHint';
-  const sel = document.getElementById(selId), hint = document.getElementById(hintId);
-  if (sel && hint) hint.textContent = serieScopeHintText(sel.value, !!sel.getAttribute('data-serie'));
 }
 function fillDeleteScope(boxId, selId, item) {
   const box = document.getElementById(boxId), sel = document.getElementById(selId);
@@ -6418,7 +6446,7 @@ function jahrHatInhalt(y) {
 function serieJahrEigen(kind, y) {
   const liste = (allData.users[currentUser][kind] || {})[y];
   if (!Array.isArray(liste)) return false;
-  const kern = l => l.filter(it => it.scope !== 'from' || it.ov || serieAktiv(it, y, 0)).map(it => cloudCanonical(Object.assign({}, it, { ov: !!it.ov }))).sort().join();
+  const kern = l => l.filter(it => it.scope !== 'from' || it.ov || serieNichtBeendet(it, y, 0)).map(it => cloudCanonical(Object.assign({}, it, { ov: !!it.ov }))).sort().join();
   // v5.2.0.1: Ein Jahr, das nur angesehen wurde, solange der Reihenwert fehlte, soll nicht plötzlich als angelegt gelten
   return kern(liste) !== kern(serienVorlage(kind, y)) && kern(liste) !== kern(serienVorlage(kind, y, true));
 }
@@ -6501,7 +6529,7 @@ function postenUebernahme(quelleJ, quelleM, zielJ, zielM) {
 // Fixkosten und Sparkonten des Quelljahres, die im neuen Jahr nicht von selbst gelten ("Nur 2027")
 function einzelEintraege(kind, quelle, ziel) {
   const liste = (allData.users[currentUser][kind] || {})[quelle] || serienVorlage(kind, quelle), dabei = new Set(serienVorlage(kind, ziel).map(it => it.id));
-  return liste.filter(it => !dabei.has(it.id) && (it.scope !== 'from' || ziel < quelle) && serieAktiv(it, ziel, 0));
+  return liste.filter(it => !dabei.has(it.id) && (it.scope !== 'from' || ziel < quelle) && !(it.start && ziel < quelle) && serieAktiv(it, ziel, 0));
 }
 function jahrVorschau(quelle, ziel) {
   const v = { betraege: 0, fehlen: new Set(), einkommen: [], einzeln: [] };
@@ -6570,7 +6598,8 @@ function jahrAnlegen(ziel, quelle, mitEinkommen, mitEinzelnen) {
     ensureSerienForYear(kind, ziel);
     if (!einzeln.length) return;
     u[kind][ziel] = (u[kind][ziel] || []).concat(einzeln.map(it => {
-      const neu = Object.assign({}, it, { id: it.id + '-' + ziel });
+      // v5.2.4: Nach vorn gilt der letzte Betrag des Jahres, zurück der erste
+      const neu = Object.assign(serieUebertrag(it), { id: it.id + '-' + ziel }, ziel < quelle ? { betrag: it.betrag } : {});
       delete neu.scope; delete neu.von; delete neu.ov;
       return neu;
     }));
@@ -7263,11 +7292,11 @@ function renderFixkosten() {
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: ${item.isStandard ? '#eff6ff' : '#f9fafb'}; border: 1px solid ${item.isStandard ? '#bfdbfe' : '#e5e7eb'}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openFixkostenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
           <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${standardBadge}</div>
-          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
+          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>${serieVorschauHtml('fixkosten', item)}
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #3B82F6;">€${monthlyAmount}</div>
-          <div style="font-size: 11px; color: #999;">pro Monat</div>
+          <div style="font-size: 11px; color: #999;">${item.type === 'jahresausgabe' ? 'im Monat (1/12)' : 'im ' + MONTHS[currentMonth] + ' ' + currentYear}</div>
         </div>
         <button onclick="openDeleteConfirm(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
@@ -7415,11 +7444,11 @@ function renderSparkonten() {
       htmlParts.push(`<div class="fixkosten-item" style="cursor: pointer; background: #f0fdf4; border: 1px solid #86efac; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem;" onclick="openSparkontenModal(${item.idx})">
         <div style="flex: 1; min-width: 150px;">
           <div style="font-size: 13px; font-weight: 600; color: #333;">${esc(item.name)}${sparenBadge}</div>
-          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>
+          <div style="font-size: 11px; color: #999; margin-top: 0.25rem;">${item.type === 'jahresausgabe' ? 'Jahresausgabe' : 'Monatsausgabe'}${serieBadgeHtml(item)}${endeBadgeHtml(item)}</div>${serieVorschauHtml('sparkonten', item)}
         </div>
         <div style="text-align: right; min-width: 80px;">
           <div style="font-size: 13px; font-weight: 600; color: #16a34a;">€${monthlyAmount}</div>
-          <div style="font-size: 11px; color: #999;">pro Monat</div>
+          <div style="font-size: 11px; color: #999;">${item.type === 'jahresausgabe' ? 'im Monat (1/12)' : 'im ' + MONTHS[currentMonth] + ' ' + currentYear}</div>
         </div>
         <button onclick="openDeleteConfirmSparkonten(event, ${item.idx}); return false;" class="btn-danger" style="padding: 6px 10px; font-size: 12px; flex-shrink: 0; margin-left: auto;">✕</button>
       </div>`);
@@ -7457,270 +7486,6 @@ function toggleAccordion(categoryId) {
     header.classList.add('active');
   }
 }
-
-function addFixkosten() {
-  // Öffne Modal für NEUE Fixkosten (idx = -1)
-  // NICHT speichern! Nur Modal öffnen!
-  openFixkostenModal(-1, true);
-}
-
-function addSparkonten() {
-  // Öffne Modal für NEUE Sparkonten (idx = -1)
-  // NICHT speichern! Nur Modal öffnen!
-  openSparkontenModal(-1, true);
-}
-
-
-// Modal Funktionen
-function openFixkostenModal(idx, isNew = false) {
-  // Global Variable speichern für saveFixkostenFromModal
-  window.currentFixkostenIdx = idx;
-  
-  const modal = document.getElementById('fixkostenModal');
-  const titleElem = document.getElementById('modalTitle');
-  const typeElem = document.getElementById('modalType');
-  const categoryElem = document.getElementById('modalCategory');
-  const nameElem = document.getElementById('modalName');
-  const betragElem = document.getElementById('modalBetrag');
-  
-  // v4.6.9.6: Nur Ausgaben-Kategorien für Fixkosten
-  categoryElem.innerHTML = '<option value="">-- Kategorie wählen --</option>';
-  getKategorien().filter(kat => kat.tag === 'ausgaben').forEach(kat => {
-    const option = document.createElement('option');
-    option.value = kat.id;
-    option.textContent = kat.name;
-    categoryElem.appendChild(option);
-  });
-  
-  if (isNew) {
-    // Neue Fixkosten
-    titleElem.textContent = '🆕 Neue Fixkosten';
-    typeElem.value = 'monatsausgabe';
-    categoryElem.value = '';
-    nameElem.value = '';
-    betragElem.value = '';
-  } else {
-    // Vorhandene Fixkosten bearbeiten
-    const item = allData.users[currentUser].fixkosten[currentYear][idx];
-    titleElem.textContent = '✏️ Fixkosten bearbeiten';
-    typeElem.value = item.type || 'monatsausgabe';
-    categoryElem.value = item.katId || '';
-    nameElem.value = item.name || '';
-    betragElem.value = item.betrag || '';
-  }
-  
-  { const _it = isNew ? null : serienList('fixkosten')[idx]; fillSerieScope('modalScope', 'modalScopeHint', serieScopeOptions(_it, isNew)); fillBisFields('modalBisMonat', 'modalBisJahr', _it); }
-    modal.classList.add('active');
-  nameElem.focus();
-}
-
-function openSparkontenModal(idx, isNew = false) {
-  // Global Variable speichern für saveSparkontenFromModal
-  window.currentSparkontenIdx = idx;
-  
-  const modal = document.getElementById('sparkontenModal');
-  const titleElem = document.getElementById('sparkontenModalTitle');
-  const typeElem = document.getElementById('sparkontenModalType');
-  const categoryElem = document.getElementById('sparkontenModalCategory');
-  const nameElem = document.getElementById('sparkontenModalName');
-  const betragElem = document.getElementById('sparkontenModalBetrag');
-  
-  // v4.6.9.6: Nur Sparen-Kategorien für Sparkonten
-  categoryElem.innerHTML = '<option value="">-- Kategorie wählen --</option>';
-  getKategorien().filter(kat => kat.tag === 'sparen').forEach(kat => {
-    const option = document.createElement('option');
-    option.value = kat.id;
-    option.textContent = kat.name;
-    categoryElem.appendChild(option);
-  });
-  
-  if (isNew) {
-    // Neuer Sparkonten
-    titleElem.textContent = '🆕 Neuer Sparkonten';
-    typeElem.value = 'monatsausgabe';
-    categoryElem.value = '';
-    nameElem.value = '';
-    betragElem.value = '';
-  } else {
-    // Vorhandener Sparkonten bearbeiten
-    const item = allData.users[currentUser].sparkonten[currentYear][idx];
-    titleElem.textContent = '✏️ Sparkonten bearbeiten';
-    typeElem.value = item.type || 'monatsausgabe';
-    categoryElem.value = item.katId || '';
-    nameElem.value = item.name || '';
-    betragElem.value = item.betrag || '';
-  }
-  
-  { const _it = isNew ? null : serienList('sparkonten')[idx]; fillSerieScope('sparkontenModalScope', 'sparkontenModalScopeHint', serieScopeOptions(_it, isNew)); fillBisFields('sparkontenBisMonat', 'sparkontenBisJahr', _it); }
-    modal.classList.add('active');
-  nameElem.focus();
-}
-
-function closeFixkostenModal() {
-  const modal = document.getElementById('fixkostenModal');
-  modal.classList.remove('active');
-  window.currentFixkostenIdx = null;
-}
-
-function closeSparkontenModal() {
-  const modal = document.getElementById('sparkontenModal');
-  modal.classList.remove('active');
-  window.currentSparkontenIdx = null;
-}
-
-function saveFixkostenFromModal() {
-  const idx = window.currentFixkostenIdx;
-  if (idx === null || idx === undefined) return;
-  
-  const typeElem = document.getElementById('modalType');
-  const categoryElem = document.getElementById('modalCategory');
-  const nameElem = document.getElementById('modalName');
-  const betragElem = document.getElementById('modalBetrag');
-  
-  const type = typeElem.value;
-  const katId = categoryElem.value;
-  const category = (katById(katId) || {}).name;
-  const name = nameElem.value.trim();
-  const betrag = parseFloat(betragElem.value) || 0;
-  
-  // Validierung - v4.6.9.4: Inline statt alert()
-  if (!name) {
-    nameElem.style.border = '2px solid #dc2626';
-    nameElem.placeholder = '⚠️ Name erforderlich!';
-    nameElem.focus();
-    setTimeout(() => { nameElem.style.border = ''; nameElem.placeholder = 'z.B. Netflix'; }, 3000);
-    return;
-  }
-  
-  if (!category) {
-    categoryElem.style.border = '2px solid #dc2626';
-    categoryElem.focus();
-    setTimeout(() => { categoryElem.style.border = ''; }, 3000);
-    return;
-  }
-  
-  if (betrag <= 0) {
-    betragElem.style.border = '2px solid #dc2626';
-    betragElem.placeholder = '⚠️ Betrag erforderlich!';
-    betragElem.focus();
-    setTimeout(() => { betragElem.style.border = ''; betragElem.placeholder = '0.00'; }, 3000);
-    return;
-  }
-
-  // Daten speichern
-  if (!allData.users[currentUser].fixkosten[currentYear]) {
-    allData.users[currentUser].fixkosten[currentYear] = [];
-  }
-  
-  // Wenn idx === -1, dann NEUE Fixkosten (push), sonst UPDATE (array access)
-  // v4.12.0: Gültigkeit (nur dieses Jahr / ab diesem Jahr / alle Jahre)
-  const _scopeEl = document.getElementById('modalScope');
-  serienSaveItem('fixkosten', idx, { type: type, katId: katId, category: undefined, name: name, betrag: betrag, bis: bisFromModal('modalBisMonat', 'modalBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
-  
-  saveAllData();
-  closeFixkostenModal();
-  
-  // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
-  renderFixkosten();
-  renderInputs();  // Update input tab with new fixkosten items
-  updateSummary();
-  
-  // Success Message anzeigen
-  showFixkostenSuccessMessage(`✓ "${name}" erfolgreich gespeichert!`);
-  
-  // Accordion wieder öffnen für die gespeicherte Kategorie
-  setTimeout(() => {
-    const categoryId = gruppenId('fix', { katId });
-    const content = document.getElementById(categoryId);
-    const header = content ? content.previousElementSibling : null;
-    
-    if (content && header) {
-      content.classList.add('active');
-      header.classList.add('active');
-    }
-  }, 100);
-}
-
-function saveSparkontenFromModal() {
-  const idx = window.currentSparkontenIdx;
-  if (idx === null || idx === undefined) return;
-  
-  const typeElem = document.getElementById('sparkontenModalType');
-  const categoryElem = document.getElementById('sparkontenModalCategory');
-  const nameElem = document.getElementById('sparkontenModalName');
-  const betragElem = document.getElementById('sparkontenModalBetrag');
-  
-  const type = typeElem.value;
-  const katId = categoryElem.value;
-  const category = (katById(katId) || {}).name;
-  const name = nameElem.value.trim();
-  const betrag = parseFloat(betragElem.value) || 0;
-  
-  // Validierung - v4.6.9.4: Inline statt alert()
-  if (!name) {
-    nameElem.style.border = '2px solid #dc2626';
-    nameElem.placeholder = '⚠️ Name erforderlich!';
-    nameElem.focus();
-    setTimeout(() => { nameElem.style.border = ''; nameElem.placeholder = 'z.B. Notfallfonds'; }, 3000);
-    return;
-  }
-  
-  if (!category) {
-    categoryElem.style.border = '2px solid #dc2626';
-    categoryElem.focus();
-    setTimeout(() => { categoryElem.style.border = ''; }, 3000);
-    return;
-  }
-  
-  if (betrag <= 0) {
-    betragElem.style.border = '2px solid #dc2626';
-    betragElem.placeholder = '⚠️ Betrag erforderlich!';
-    betragElem.focus();
-    setTimeout(() => { betragElem.style.border = ''; betragElem.placeholder = '0.00'; }, 3000);
-    return;
-  }
-
-  // Daten speichern
-  if (!allData.users[currentUser].sparkonten[currentYear]) {
-    allData.users[currentUser].sparkonten[currentYear] = [];
-  }
-  
-  // Wenn idx === -1, dann NEUE Sparkonten (push), sonst UPDATE (array access)
-  // v4.12.0: Gültigkeit (nur dieses Jahr / ab diesem Jahr / alle Jahre)
-  const _scopeEl = document.getElementById('sparkontenModalScope');
-  serienSaveItem('sparkonten', idx, { type: type, katId: katId, category: undefined, name: name, betrag: betrag, bis: bisFromModal('sparkontenBisMonat', 'sparkontenBisJahr') }, _scopeEl ? _scopeEl.value : 'year');
-  
-  saveAllData();
-  closeSparkontenModal();
-  
-  // ✨ v3.8.0: Re-render both tabs to show changes (Summen und Diagramme sind darin enthalten)
-  renderSparkonten();
-  renderInputs();   // v5.2.0.2: immer, sonst fehlt das Sparkonto in der Budgetplanung
-  updateSummary();
-  
-  // Success Message anzeigen
-  showSparkontenSuccessMessage(`✓ "${name}" erfolgreich gespeichert!`);
-  
-  // Accordion wieder öffnen für die gespeicherte Kategorie
-  setTimeout(() => {
-    const categoryId = gruppenId('spar', { katId });
-    const content = document.getElementById(categoryId);
-    const header = content ? content.previousElementSibling : null;
-    
-    if (content && header) {
-      content.classList.add('active');
-      header.classList.add('active');
-    }
-  }, 100);
-}
-
-// ESC-Taste zum Schließen der Modals
-document.addEventListener('keydown', function(event) {
-  if (event.key === 'Escape') {
-    closeFixkostenModal();
-    closeSparkontenModal();
-  }
-});
 
 function showFixkostenSuccessMessage(message) {
   const msgElement = document.getElementById('successMsgFixkosten');
@@ -7854,6 +7619,284 @@ function deleteOrphanedSparkonten(idxList) {
   showSparkontenSuccessMessage(`✓ ${idxList.length} verwaiste Einträge gelöscht!`);
 }
 
+// ===== v5.2.4: FENSTER FÜR FIXKOSTEN UND SPARKONTEN =====
+// Ein Ablauf für beide Fenster, aus den Tabs und aus der Budgetplanung. Der Betrag gilt "nur im Juni 2027" oder "dauerhaft ab Juni 2027",
+// bei Jahresausgaben "nur 2027" oder "dauerhaft ab 2027". Name, Kategorie und Enddatum gelten immer in allen Jahren.
+const SERIE_FENSTER = {
+  fixkosten: { modal: 'fixkostenModal', pre: 'modal', bis: 'modalBis', idx: 'currentFixkostenIdx', tag: 'ausgaben', gruppe: 'fix', neu: '🆕 Neue Fixkosten', zu: () => closeFixkostenModal() },
+  sparkonten: { modal: 'sparkontenModal', pre: 'sparkontenModal', bis: 'sparkontenBis', idx: 'currentSparkontenIdx', tag: 'sparen', gruppe: 'spar', neu: '🆕 Neues Sparkonto', zu: () => closeSparkontenModal() },
+};
+let serieOffen = null;   // { kind, id (null = neu), nur, gewaehlt, getippt, zurueck (Kategorie der Budgetplanung oder null) }
+
+const serieFeld = name => document.getElementById(SERIE_FENSTER[serieOffen.kind].pre + name);
+const serieTeil = wahl => serieFeld('Zeit').querySelector(wahl);
+const serieMonat = k => MONTHS[k % 12] + ' ' + Math.floor(k / 12);
+const serieEuro = b => '€' + formatNum(b);
+
+// ---- LESEN (schreibt nie) ----
+function serieLesen(kind, y, id) { return ((allData.users[currentUser][kind] || {})[y] || serienVorlage(kind, y)).find(i => i.id === id); }
+// Die Einträge in den angelegten Jahren ab dem geöffneten
+function serieVerlauf(kind, id) { return jahreListe().concat(currentYear).filter((y, i, l) => y >= currentYear && l.indexOf(y) === i).sort((a, b) => a - b).map(y => ({ y, it: serieLesen(kind, y, id) })).filter(x => x.it); }
+// Änderungen ab Januar des geöffneten Jahres: { k, betrag, art: 'beginn' | 'ab' | 'nur' }
+function serieAenderungen(verlauf) {
+  const l = [];
+  let vorher = null;
+  verlauf.forEach(({ y, it }) => {
+    for (let m = 0; m < 12; m++) {
+      if (it.type === 'jahresausgabe' || !serieAktiv(it, y, m)) continue;
+      const k = y * 12 + m, b = serieCent(serieStufe(it, m));
+      if (vorher === null) l.push({ k, betrag: b, art: 'beginn', start: it.start === ymStr(y, m) }); else if (b !== vorher) l.push({ k, betrag: b, art: 'ab', vorher });
+      if ((it.nurMonat || {})[m + 1] !== undefined) l.push({ k, betrag: serieCent(it.nurMonat[m + 1]), art: 'nur' });
+      vorher = b;
+    }
+  });
+  return l;
+}
+// Zeile im Tab: was sich ab dem geöffneten Monat noch ändert
+function serieVorschauHtml(kind, item) {
+  if (item.type === 'jahresausgabe') return '';
+  const heute = currentYear * 12 + currentMonth, l = serieAenderungen(item.scope === 'from' ? serieVerlauf(kind, item.id) : [{ y: currentYear, it: item }]);
+  const t = l.filter(a => a.art === 'nur' ? a.k >= heute : a.k > heute).map(a => a.art === 'beginn' ? 'beginnt ' + serieMonat(a.k) : a.art + ' ' + serieMonat(a.k) + ': ' + serieEuro(a.betrag));
+  return t.length ? '<div class="serie-zeile">' + t.slice(0, 2).join(' · ') + (t.length > 2 ? ' · …' : '') + '</div>' : '';
+}
+
+// ---- ÖFFNEN UND SCHLIESSEN ----
+function addFixkosten() { openFixkostenModal(-1, true); }
+function addSparkonten() { openSparkontenModal(-1, true); }
+function openFixkostenModal(idx, isNew = false) { serieFensterOeffnen('fixkosten', idx, isNew); }
+function openSparkontenModal(idx, isNew = false) { serieFensterOeffnen('sparkonten', idx, isNew); }
+function closeFixkostenModal() { serieFensterSchliessen('fixkosten'); }
+function closeSparkontenModal() { serieFensterSchliessen('sparkonten'); }
+function saveFixkostenFromModal() { serieFensterSpeichern('fixkosten'); }
+function saveSparkontenFromModal() { serieFensterSpeichern('sparkonten'); }
+// Aus dem Kategorie-Fenster der Budgetplanung, danach geht es dorthin zurück
+function katEditSerie(kind, id) {
+  if (activeKatIdx === null) return;
+  const zurueck = activeKatIdx;
+  closeKatModal();   // Eingaben sichern, Felder zurück in die Card
+  serieFensterOeffnen(kind, serienList(kind).findIndex(i => i.id === id), false, zurueck);
+}
+
+function serieFensterOeffnen(kind, idx, isNew, zurueck = null) {
+  const art = SERIE_FENSTER[kind], it = isNew ? null : serienList(kind)[idx];
+  if (!isNew && !it) return;
+  window[art.idx] = idx;
+  serieOffen = { kind, id: it ? it.id : null, nur: zurueck !== null, gewaehlt: false, getippt: false, zurueck };
+  const kategorie = serieFeld('Category');
+  kategorie.innerHTML = '<option value="">-- Kategorie wählen --</option>';
+  getKategorien().filter(kat => kat.tag === art.tag).forEach(kat => kategorie.add(new Option(kat.name, kat.id)));
+  if (it && katById(it.katId) && kategorie.value !== it.katId && ![...kategorie.options].some(o => o.value === it.katId)) kategorie.add(new Option(katById(it.katId).name, it.katId));
+  serieFeld('Title').textContent = it ? it.name : art.neu;
+  serieFeld('Type').value = it && it.type || 'monatsausgabe';
+  kategorie.value = it && it.katId || '';
+  serieFeld('Name').value = it ? it.name || '' : '';
+  fillBisFields(art.bis + 'Monat', art.bis + 'Jahr', it);
+
+  const host = serieFeld('Zeit');
+  host.innerHTML = '<p class="serie-frage" data-teil="wann"></p><div class="serie-wann"><select data-teil="monat" aria-label="Monat"></select><select data-teil="jahr" aria-label="Jahr"></select></div>'
+    + '<p class="serie-frage">Wie lange gilt der Betrag?</p><div class="serie-wahl" role="radiogroup" aria-label="Wie lange gilt der Betrag?"><button type="button" role="radio" data-teil="nur"><strong></strong><span></span></button><button type="button" role="radio" data-teil="ab"><strong></strong><span></span></button></div>'
+    + '<p class="posten-folge" aria-live="polite"></p><div class="serie-verlauf"></div><button type="button" class="posten-link serie-mehr">Name, Kategorie, Typ oder Enddatum ändern ›</button>';
+  const monat = serieTeil('[data-teil=monat]'), jahr = serieTeil('[data-teil=jahr]');
+  MONTHS.forEach((n, i) => monat.add(new Option(n, i)));
+  (it && it.scope === 'from' ? serieVerlauf(kind, it.id).map(x => x.y) : [currentYear]).forEach(y => jahr.add(new Option(y, y)));
+  // Vorgewählt ist der geöffnete Monat; gibt es den Eintrag dort nicht, der nächste, in dem er zählt
+  let m = currentMonth;
+  if (it && !serieAktiv(it, currentYear, m)) { const aktiv = MONTHS.map((_, i) => i).filter(i => serieAktiv(it, currentYear, i)); if (aktiv.length) m = aktiv.find(i => i > m) ?? aktiv[aktiv.length - 1]; }
+  monat.value = m; jahr.value = currentYear;
+  monat.onchange = jahr.onchange = serieFeld('Type').onchange = serieVorgabe;
+  serieFeld('Betrag').oninput = () => { serieOffen.getippt = true; serieFensterZeigen(); };
+  ['nur', 'ab'].forEach(w => { serieTeil('[data-teil=' + w + ']').onclick = () => { serieOffen.nur = w === 'nur'; serieOffen.gewaehlt = true; serieFensterZeigen(); }; });
+  serieTeil('.serie-mehr').onclick = () => { serieMehrZeigen(true); serieFeld('Name').focus(); };
+  serieFeld('Betrag').value = '';
+  serieMehrZeigen(!it);
+  serieVorgabe();
+
+  const modal = document.getElementById(art.modal);
+  modal.classList.add('active');
+  modal.firstElementChild.scrollTop = 0;
+  if (!it) serieFeld('Name').focus();   // beim Bearbeiten springt am iPhone nicht gleich die Tastatur auf
+}
+function serieMehrZeigen(an) {
+  const bis = document.getElementById(SERIE_FENSTER[serieOffen.kind].bis + 'Monat').parentElement.parentElement;
+  ['Type', 'Category', 'Name'].forEach(n => { serieFeld(n).parentElement.hidden = !an; });
+  bis.hidden = !an;
+  serieTeil('.serie-mehr').hidden = an;
+}
+// Ein Jahr ohne Monat wäre kein Enddatum: Dann gilt der Dezember, so wie es danach auch im Feld steht
+function serieFensterBis(feld) {
+  const art = SERIE_FENSTER[serieOffen.kind], monat = document.getElementById(art.bis + 'Monat');
+  if (feld.id === art.bis + 'Jahr' && !monat.value) monat.value = '12';
+  serieFensterZeigen();
+}
+function serieFensterSchliessen(kind) {
+  const art = SERIE_FENSTER[kind];
+  document.getElementById(art.modal).classList.remove('active');
+  window[art.idx] = null;
+  if (!serieOffen || serieOffen.kind !== kind) return;
+  const zurueck = serieOffen.zurueck;
+  serieOffen = null;
+  if (zurueck !== null && getKategorien()[zurueck]) openKatModal(zurueck);
+}
+// Escape schließt nur dieses Fenster, nicht gleich die Kategorie, zu der es zurückgeht
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !serieOffen) return;
+  e.stopImmediatePropagation();
+  serieFensterSchliessen(serieOffen.kind);
+}, true);
+
+// ---- WAS GERADE EINGESTELLT IST ----
+function serieEingabe() {
+  const { kind, id, nur, gewaehlt, getippt } = serieOffen, art = SERIE_FENSTER[kind];
+  const y = parseInt(serieTeil('[data-teil=jahr]').value), typ = serieFeld('Type').value, it = id && serieLesen(kind, y, id), typNeu = !!it && it.type !== typ && !(typ === 'monatsausgabe' && !it.type);
+  const jahrlich = typ === 'jahresausgabe' || typNeu, m = jahrlich ? 0 : parseInt(serieTeil('[data-teil=monat]').value), text = serieFeld('Betrag').value;
+  const betrag = text === '' || isNaN(parseFloat(text)) ? null : serieCent(text), bis = !id && nur && !jahrlich ? ymStr(y, m) : bisFromModal(art.bis + 'Monat', art.bis + 'Jahr');
+  const alt = it ? serieBetrag(it, m) : null, frueher = !!it && !jahrlich && !!it.start && ymStr(y, m) < it.start;
+  // Wer "Dauerhaft" antippt, will einen Eintrag fortsetzen, der nur in einem Jahr steht
+  const fortsetzen = !!it && it.scope !== 'from' && !nur, anders = !!it && (typNeu || frueher || (getippt && betrag !== null && betrag !== serieCent(alt)) || (!nur && gewaehlt && (it.ov || (!jahrlich && (it.nurMonat || {})[m + 1] !== undefined))));
+  return { kind, id, it, y, m, typ, typNeu, jahrlich, betrag, bis, alt, nur, frueher, anders, fortsetzen: fortsetzen && (anders || gewaehlt) };
+}
+const serieZeit = e => e.jahrlich ? String(e.y) : serieMonat(e.y * 12 + e.m);
+const serieImZeit = e => (e.jahrlich ? '' : 'im ') + serieZeit(e);
+// Anderer Monat, anderes Jahr oder anderer Typ: der Betrag von dort, solange nichts eingetippt ist
+function serieVorgabe() {
+  if (serieOffen.id && !serieOffen.getippt) { const e = serieEingabe(); serieFeld('Betrag').value = serieCent(e.alt); }
+  serieFensterZeigen();
+}
+// Trägt den Betrag ein. Name, Kategorie und Enddatum stehen dann schon.
+function serieBetragEintragen(e) {
+  if (e.jahrlich) {
+    const jetzt = currentYear;
+    currentYear = e.y;   // serienSaveItem() arbeitet im geöffneten Jahr
+    try { const liste = serienList(e.kind), i = liste.findIndex(x => x.id === e.id); serienSaveItem(e.kind, i, Object.assign({}, serieOhneMonate(liste[i]), { type: e.typ, betrag: e.betrag }), e.nur ? 'year' : 'from'); } finally { currentYear = jetzt; }
+    return;
+  }
+  if (e.fortsetzen) serieFortsetzen(e.kind, e.y, e.id);
+  if (!e.anders) return;
+  if (e.nur) { serieNurSetzen(e.kind, e.y, e.m, e.id, e.betrag); return; }
+  serieNurSetzen(e.kind, e.y, e.m, e.id, null);
+  serieStufeSetzen(e.kind, e.y, e.m, e.id, e.betrag);
+}
+function serieOhneMonate(item) { const neu = Object.assign({}, item); delete neu.stufen; delete neu.nurMonat; return neu; }
+// Führt eine Änderung zur Probe aus und nimmt sie zurück
+function serieProbe(aendern, lesen) {
+  const u = allData.users[currentUser], felder = ['fixkosten', 'sparkonten', 'reihen', 'serienEnde'], vorher = felder.map(f => [f, u[f], u[f] === undefined]);
+  felder.forEach(f => { if (u[f] !== undefined) u[f] = JSON.parse(JSON.stringify(u[f])); });
+  try { aendern(); return lesen(); } finally { vorher.forEach(([f, wert, fehlte]) => { if (fehlte) delete u[f]; else u[f] = wert; }); }
+}
+
+// ---- ANZEIGEN ----
+function serieFolge(e) {
+  const s = [], zeit = serieZeit(e), imZeit = serieImZeit(e);
+  if (e.betrag === null) return e.id ? 'Bitte einen Betrag eingeben. 0 heißt: In dieser Zeit wird nichts gezahlt.' : 'Gib den Betrag ein und wähle, wann er beginnt.';
+  const b = serieEuro(e.betrag);
+  if (!e.id) return b + (e.nur ? ' gilt nur ' + imZeit + '.' : ' gilt ab ' + zeit + '.' + (e.m ? ' Davor zählt der Eintrag nicht.' : ''));
+  const nurDiesesJahr = e.it.scope !== 'from';
+  if (!e.anders) {
+    s.push('Der Betrag bleibt: ' + b + ' ' + imZeit + '.');
+    if (nurDiesesJahr) s.push(e.fortsetzen ? 'Der Eintrag läuft dann auch nach ' + e.y + ' weiter.' : 'Der Eintrag steht nur in ' + e.y + '. Soll er danach weiterlaufen, tippe auf „Dauerhaft“.');
+    return s.join(' ');
+  }
+  if (e.frueher && e.nur) return 'Der Eintrag beginnt erst im ' + serieMonat(ymIdx(e.it.start)) + '. Wähle „Dauerhaft“, wenn er früher beginnen soll.';
+  if (serieVorbei(e)) return 'Der Eintrag endet vorher. Ändere zuerst das Enddatum.';
+  if (e.nur) {
+    s.push(b + ' gilt nur ' + imZeit + '.');
+    const y = e.jahrlich || e.m === 11 ? e.y + 1 : e.y, m = e.jahrlich ? 0 : (e.m + 1) % 12, danach = y > e.y && nurDiesesJahr ? null : serieLesen(e.kind, y, e.id);
+    if (danach && serieAktiv(danach, y, m)) s.push('Danach gilt wieder ' + serieEuro(serieBetrag(danach, m)) + (e.typNeu ? (danach.type === 'jahresausgabe' ? ' im Jahr' : ' im Monat') : '') + '.');
+    return s.join(' ');
+  }
+  // Erst ausprobieren, dann sagen, bis wann der Betrag wirklich reicht
+  const k0 = e.y * 12 + e.m, verlauf = serieProbe(() => serieBetragEintragen(e), () => serieVerlauf(e.kind, e.id).filter(x => x.y >= e.y));
+  let ende = null; const einzeln = [];
+  verlauf.forEach(({ y, it }) => { for (let m = 0; m < 12; m++) {
+    const k = y * 12 + m;
+    if (ende || k <= k0 || !serieAktiv(it, y, m)) continue;
+    if (serieCent(serieStufe(it, m)) !== e.betrag || (it.type || 'monatsausgabe') !== e.typ) ende = { k, it, m }; else if (e.typ !== 'jahresausgabe' && (it.nurMonat || {})[m + 1] !== undefined) einzeln.push(k);
+  } });
+  const zeitK = k => e.jahrlich ? String(Math.floor(k / 12)) : serieMonat(k);
+  s.push(b + ' gilt ab ' + zeit + (ende ? ' bis ' + zeitK(ende.k - 1) + '. Danach bleibt es bei ' + serieEuro(serieStufe(ende.it, ende.m)) : '') + '.');
+  if (!e.frueher && (e.m || serieLesen(e.kind, e.y - 1, e.id))) s.push('Bis ' + zeitK(k0 - 1) + ' bleibt alles, wie es ist.');
+  if (einzeln.length) s.push(einzeln.slice(0, 2).map(serieMonat).join(' und ') + (einzeln.length > 2 ? ' und weitere' : '') + (einzeln.length === 1 ? ' behält seinen' : ' behalten ihren') + ' eigenen Betrag.');
+  if (e.fortsetzen) s.push('Der Eintrag läuft dann auch nach ' + e.y + ' weiter.');
+  return s.join(' ');
+}
+function serieVorbei(e) { return !!e.bis && !serieNichtBeendet({ bis: e.bis }, e.y, e.m); }
+function serieFensterZeigen() {
+  const e = serieEingabe(), zeit = serieZeit(e), art = SERIE_FENSTER[e.kind];
+  serieTeil('[data-teil=monat]').hidden = e.jahrlich;
+  serieTeil('[data-teil=wann]').textContent = !e.id ? 'Ab wann?' : e.jahrlich ? 'Welches Jahr?' : 'Welcher Monat?';
+  const knopf = (w, titel, text, an) => { const k = serieTeil('[data-teil=' + w + ']'); k.children[0].textContent = titel; k.children[1].textContent = text; k.setAttribute('aria-checked', String(an)); };
+  knopf('nur', 'Nur ' + serieImZeit(e), e.id ? 'Einmalig anders, danach wieder wie vorher' : 'Einmalig', e.nur);
+  knopf('ab', 'Dauerhaft ab ' + zeit, e.id ? 'Zum Beispiel nach einer Erhöhung' : (e.jahrlich ? 'Jedes Jahr' : 'Jeden Monat') + ', bis du etwas änderst', !e.nur);
+  serieTeil('.posten-folge').textContent = serieFolge(e);
+  // Ein neuer Eintrag für einen einzigen Monat braucht kein Enddatum
+  if (!e.id) document.getElementById(art.bis + 'Monat').parentElement.parentElement.hidden = e.nur && !e.jahrlich;
+  const host = serieTeil('.serie-verlauf'), l = e.id && !e.jahrlich ? serieAenderungen(serieVerlauf(e.kind, e.id)) : [];
+  host.innerHTML = l.length < 2 ? '' : '<b>Schon eingetragen</b>' + l.map((a, i) => {
+    const text = (a.art === 'beginn' ? (a.start ? 'ab ' + serieMonat(a.k) : 'bisher') : a.art + ' ' + serieMonat(a.k)) + ': ' + serieEuro(a.betrag);
+    return '<div><span>' + text + '</span>' + (a.art === 'beginn' ? '' : '<button type="button" data-weg="' + i + '" aria-label="' + text + ' entfernen">✕</button>') + '</div>';
+  }).join('');
+  host.querySelectorAll('[data-weg]').forEach(k => { k.onclick = () => {
+    const a = l[k.dataset.weg], y = Math.floor(a.k / 12), m = a.k % 12;
+    if (a.art === 'nur') serieNurSetzen(e.kind, y, m, e.id, null); else serieStufeSetzen(e.kind, y, m, e.id, a.vorher);
+    saveAllData();
+    serieNeuZeichnen();
+    serieVorgabe();
+  }; });
+}
+function serieNeuZeichnen() {
+  renderFixkosten(); renderSparkonten();
+  inputsDirty = true;
+  renderInputs();
+  buildInputCache();
+  updateSummary();
+}
+
+// ---- SPEICHERN ----
+function serieFensterSpeichern(kind) {
+  if (!serieOffen || serieOffen.kind !== kind) return;
+  const e = serieEingabe(), name = serieFeld('Name').value.trim(), katId = serieFeld('Category').value;
+  const fehler = (feld, text) => {
+    if (feld.closest('[hidden]')) serieMehrZeigen(true);
+    feld.style.border = '2px solid #dc2626';
+    feld.focus();
+    cloudToast(text, true);
+    setTimeout(() => { feld.style.border = ''; }, 3000);
+  };
+  if (!name) return fehler(serieFeld('Name'), 'Bitte einen Namen eingeben');
+  if (!katById(katId)) return fehler(serieFeld('Category'), 'Bitte eine Kategorie wählen');
+  if (e.betrag === null || e.betrag < 0 || (!e.id && !e.betrag)) return fehler(serieFeld('Betrag'), e.betrag < 0 ? 'Der Betrag darf nicht negativ sein' : 'Bitte einen Betrag eingeben');
+  const monatBis = document.getElementById(SERIE_FENSTER[kind].bis + 'Monat'), beginn = e.id ? e.it.start || '' : e.jahrlich ? '' : ymStr(e.y, e.m);
+  if (e.bis && beginn && !e.frueher && e.bis < beginn) return fehler(monatBis, 'Das Enddatum liegt vor dem Beginn');
+  if (e.id && e.anders && !e.jahrlich && serieVorbei(e)) return fehler(monatBis, 'Der Eintrag endet vorher. Bitte zuerst das Enddatum ändern');
+  if (e.frueher && e.nur) return fehler(serieTeil('[data-teil=monat]'), 'Der Eintrag beginnt erst später');
+
+  if (!e.id) {
+    const neu = { type: e.typ, katId, name, betrag: e.betrag, bis: e.bis };
+    if (!e.jahrlich && (e.m || e.nur)) neu.start = ymStr(e.y, e.m);
+    serienSaveItem(kind, -1, neu, e.nur ? 'year' : 'from');
+    e.id = serienList(kind).slice(-1)[0].id;
+  } else {
+    const liste = serienList(kind), i = liste.findIndex(x => x.id === e.id), alt = liste[i], neu = Object.assign({}, alt, { name, katId, bis: e.bis });
+    if (neu.katId !== alt.katId) neu.category = undefined;
+    if (serieTeileGeaendert(alt, neu).length) serienSaveItem(kind, i, neu, alt.scope === 'from' ? 'all' : 'year');
+    if (e.anders || e.fortsetzen) serieBetragEintragen(e);
+  }
+  const zurueck = serieOffen.zurueck, gruppe = gruppenId(SERIE_FENSTER[kind].gruppe, { katId }), feldId = (kind === 'fixkosten' ? 'fix_' : 'spar_') + e.id;
+  saveAllData();
+  serieOffen.zurueck = null;   // erst neu zeichnen, dann zurück in die Kategorie
+  SERIE_FENSTER[kind].zu();
+  serieNeuZeichnen();
+  if (zurueck === null) {
+    (kind === 'fixkosten' ? showFixkostenSuccessMessage : showSparkontenSuccessMessage)(`✓ "${name}" erfolgreich gespeichert!`);
+    // Gruppe des gespeicherten Eintrags wieder aufklappen
+    setTimeout(() => { const inhalt = document.getElementById(gruppe); if (inhalt) { inhalt.classList.add('active'); inhalt.previousElementSibling.classList.add('active'); } }, 100);
+    return;
+  }
+  openKatModal(zurueck);
+  const feld = document.getElementById(feldId), box = feld && feld.closest('#katModal .subcategory-box');
+  if (box) { box.classList.add('posten-neu'); box.scrollIntoView({ block: 'nearest' }); }
+  showSuccessMessage('✅ Gespeichert');
+}
 
 function updateFixkostenMonthlyDisplay() {
   const totals = getFixkostenTotal();
@@ -9049,9 +9092,24 @@ initCloud();
         </p>
       </div>
 
+      <!-- v5.2.4: FEATURE - FIXKOSTEN UND SPARKONTEN JE MONAT -->
+      <div class="settings-card" style="background: #f0fdf4; border-color: #86efac; border-width: 3px;">
+        <p style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✨ v5.2.4 - Feature: Fixkosten und Sparkonten für einen Monat oder dauerhaft ändern (aktuell)</p>
+        <p style="font-size: 12px; color: #15803d; line-height: 1.6; margin: 0;">
+          <strong>Nur ein Monat:</strong> Tippe in der Budgetplanung auf eine Kategorie und dort auf einen Eintrag, zum Beispiel "Miete". "Nur im Juni 2027" ändert allein diesen Monat.<br>
+          <strong>Mieterhöhung:</strong> "Dauerhaft ab Juni 2027" gilt ab da, auch in den Folgejahren. Frühere Monate bleiben, und eine schon eingetragene spätere Änderung bleibt ebenfalls.<br>
+          <strong>Ein Satz vor dem Speichern:</strong> Das Fenster sagt dir, was sich ändert. Unter "Schon eingetragen" nimmst du Änderungen mit ✕ zurück.<br>
+          <strong>Neue Einträge:</strong> Sie können in einem späteren Monat beginnen oder nur für einen Monat gelten.<br>
+          <strong>Jahresausgaben:</strong> Sie änderst du je Jahr. Name, Kategorie und Enddatum gelten immer in allen Jahren, die Auswahl "Gilt für" entfällt.<br>
+          <strong>Enddatum:</strong> Das Jahr ist jetzt sofort zu sehen.<br>
+          <strong>Update-Art:</strong> Pflicht-Update. Eine ältere App würde mit dem Betrag vom Januar rechnen. Exportiere vorher deine Daten und aktualisiere danach alle Geräte. Deine vorhandenen Zahlen bleiben gleich.<br>
+          <strong>Was testen:</strong> Fixkosten und Saldo von zwei Monaten vor und nach dem Update vergleichen. Dann die Miete nur für einen Monat ändern und mit ✕ zurücknehmen.
+        </p>
+      </div>
+
       <!-- v5.2.3: UI - AUCH DAS LETZTE JAHR ENTFERNEN -->
-      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa; border-width: 3px;">
-        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.2.3 - UI: Auch das letzte Jahr entfernen (aktuell)</p>
+      <div class="settings-card" style="background: #fff7ed; border-color: #fed7aa;">
+        <p style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 0.5rem;">🎨 v5.2.3 - UI: Auch das letzte Jahr entfernen</p>
         <p style="font-size: 12px; color: #c2410c; line-height: 1.6; margin: 0;">
           <strong>Neu anfangen:</strong> In "Deine Jahre" hat jetzt auch das letzte Jahr einen Papierkorb. Danach beginnst du mit einem leeren laufenden Jahr.<br>
           <strong>Was gelöscht wird:</strong> Alle Beträge, Einnahmen und Notizen, das Standard-Gehalt und alle Fixkosten und Sparkonten. Eine Rückfrage nennt das vorher.<br>

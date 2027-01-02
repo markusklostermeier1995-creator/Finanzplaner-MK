@@ -20,7 +20,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
 
 (async () => {
   assert.equal(bauen(), neu, 'index.html passt nicht zu src/, bitte "node bauen.js" ausführen');
-  assert.ok(neu.includes('const DATA_FORMAT = 4;')); ok('index.html entspricht src/');
+  assert.ok(neu.includes('const DATA_FORMAT = 5;')); ok('index.html entspricht src/');
   let chartDa = true, netz = true, served = null, chartWarten = 0;
   const srv = http.createServer((q, r) => {
     if (!netz) return q.socket.destroy();
@@ -59,7 +59,7 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       });
       const legenden = Array.from(document.querySelectorAll('[id*="ChartLegend"]')).filter(sichtbar).map(e => e.innerText);
       const kopie = document.querySelector('.tab-content.active').cloneNode(true);
-      kopie.querySelectorAll('[id*="ChartLegend"], #kategorieDeleteWarning, #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
+      kopie.querySelectorAll('[id*="ChartLegend"], #kategorieDeleteWarning, #jahrHinweis, #jahreKarte, .jahr-neu-knopf, #fixkostenModal, #sparkontenModal, .serie-zeile, #yearSelect4a, #yearFixkostenSelect, #yearSparkontenSelect').forEach(e => e.remove());   // Jahresauswahl seit 5.1.0 anders
       // Seit 5.2.1 ist der Name im Kategorie-Fenster ein Knopf und der Hinweis darunter anders: verglichen werden Name, Feld und Betrag
       kopie.querySelectorAll('#categoriesContainer .subcategory-box').forEach(b => { const i = b.querySelector('input'); if (i) b.replaceWith(b.querySelector('label, .posten-name').textContent + ' ' + i.id + '=' + i.getAttribute('value') + (i.readOnly ? ' fest' : '') + '; '); });
       kopie.querySelectorAll('#income, #spent, #remaining, #saldo, #fixkostenKpiValue').forEach(e => { e.textContent = ''; });   // stehen in kpi
@@ -74,8 +74,13 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       benutzer: x => switchToUser(String(1 + x % 2)),
       betrag: x => { const l = document.querySelectorAll('#categoriesContainer input:not([readonly])'); if (!l.length) return; const e = l[x % l.length]; e.value = x * 1.25; e.dispatchEvent(new Event('change', { bubbles: true })); },
       einkommen: x => { document.getElementById('monthlyIncome').value = x % 3 ? 2000 + x : ''; window.setMonthlyIncome ? setMonthlyIncome() : einnahmeGeaendert(document.getElementById('monthlyIncome')); },
-      fixkosten: x => { switchTab(1); const l = serienList('fixkosten'), i = x % (l.length + 1) - 1; if (i >= 0 && l[i].scope === 'from') return; openFixkostenModal(i, i < 0); document.getElementById('modalName').value = 'Fix ' + x; document.getElementById('modalBetrag').value = 5 + x; if (i < 0) document.getElementById('modalCategory').selectedIndex = 1 + x % 3; document.getElementById('modalScope').value = x % 2 ? 'from' : 'year'; saveFixkostenFromModal(); },
-      sparkonto: x => { switchTab(2); const l = serienList('sparkonten'), i = x % (l.length + 1) - 1; if (i >= 0 && l[i].scope === 'from') return; openSparkontenModal(i, i < 0); document.getElementById('sparkontenModalName').value = 'Spar ' + x; document.getElementById('sparkontenModalBetrag').value = 5 + x; if (i < 0) document.getElementById('sparkontenModalCategory').selectedIndex = 1 + x % 3; saveSparkontenFromModal(); },
+      // Seit 5.2.4 wählt das Fenster Monate statt Jahre (tests/v5_2_4.js). Hier bekommt die neue Version dieselbe Änderung direkt, für ganze Jahre.
+      fixkosten: x => { switchTab(1); const l = serienList('fixkosten'), i = x % (l.length + 1) - 1; if (i >= 0 && l[i].scope === 'from') return; openFixkostenModal(i, i < 0); const g = id => document.getElementById(id); g('modalName').value = 'Fix ' + x; g('modalBetrag').value = 5 + x; if (i < 0) g('modalCategory').selectedIndex = 1 + x % 3;
+        if (g('modalScope')) { g('modalScope').value = x % 2 ? 'from' : 'year'; saveFixkostenFromModal(); return; }
+        const d = { type: g('modalType').value, katId: g('modalCategory').value, category: undefined, name: 'Fix ' + x, betrag: 5 + x, bis: bisFromModal('modalBisMonat', 'modalBisJahr') }; if (!d.katId) return; serienSaveItem('fixkosten', i, d, x % 2 ? 'from' : 'year'); saveAllData(); closeFixkostenModal(); renderFixkosten(); renderInputs(); updateSummary(); showFixkostenSuccessMessage(`✓ "${d.name}" erfolgreich gespeichert!`); setTimeout(() => { const c = document.getElementById(gruppenId('fix', d)); if (c) { c.classList.add('active'); c.previousElementSibling.classList.add('active'); } }, 100); },
+      sparkonto: x => { switchTab(2); const l = serienList('sparkonten'), i = x % (l.length + 1) - 1; if (i >= 0 && l[i].scope === 'from') return; openSparkontenModal(i, i < 0); const g = id => document.getElementById(id); g('sparkontenModalName').value = 'Spar ' + x; g('sparkontenModalBetrag').value = 5 + x; if (i < 0) g('sparkontenModalCategory').selectedIndex = 1 + x % 3;
+        if (g('sparkontenModalScope')) { saveSparkontenFromModal(); return; }
+        const d = { type: g('sparkontenModalType').value, katId: g('sparkontenModalCategory').value, category: undefined, name: 'Spar ' + x, betrag: 5 + x, bis: bisFromModal('sparkontenBisMonat', 'sparkontenBisJahr') }; if (!d.katId) return; serienSaveItem('sparkonten', i, d, 'year'); saveAllData(); closeSparkontenModal(); renderSparkonten(); renderInputs(); updateSummary(); showSparkontenSuccessMessage(`✓ "${d.name}" erfolgreich gespeichert!`); setTimeout(() => { const c = document.getElementById(gruppenId('spar', d)); if (c) { c.classList.add('active'); c.previousElementSibling.classList.add('active'); } }, 100); },
       fixWeg: x => { switchTab(1); const l = serienList('fixkosten'); if (l.length > 2 && l[x % l.length].scope !== 'from') deleteFixkosten(x % l.length); },
       sparWeg: x => { switchTab(2); const l = serienList('sparkonten'); if (l.length > 1 && l[x % l.length].scope !== 'from') deleteSparkonten(x % l.length); },
       vollbild: x => { const i = x % 2; switchTab(1 + i); (i ? toggleSparkontenChartSize : toggleFixkostenChartSize)(); },
@@ -95,6 +100,8 @@ Object.assign(daten.users[2], { id: '2', name: 'Test Theo' });
       // Seit 5.2.1.1 genaue Cent, Kennungen der Kategorien über die ID, Löschen ohne Namen im Aufruf
       vn.kpi = vn.kpi.map((t, i) => fastGleich(t, va.kpi[i], i === 4 ? 0.06 : 0.56));
       for (const v of [va, vn]) v.tab = v.tab.replace(/accordion-(?!header|content|toggle)[\w-]+/g, 'KATEGORIE').replace(/(openDeleteConfirm(?:Sparkonten)?\(event, \d+)[^)]*\)/g, '$1)');
+      // Seit 5.2.4 stehen die Fenster außerhalb der Tabs, und die Zeile nennt den Monat
+      for (const v of [va, vn]) v.tab = v.tab.replace(/<!-- Fixkosten Modal -->/g, '').replace(/>(pro Monat|im Monat \(1\/12\)|im [A-Zä][a-zä]+ \d{4})</g, '>MONAT<').replace(/\s+/g, ' ').replace(/Tippe einen Eintrag an[^<]*/, '');
       vn.tab = fastGleich(vn.tab, va.tab, 0.06);
       for (const v of [va, vn]) for (const d of [v.diagramme, v.richtig]) for (const id in d) if (d[id]) d[id] = d[id].replace(/\d+\.\d+/g, z => String(+(+z).toFixed(2)));
       vn.legenden = vn.legenden.map((t, i) => fastGleich(t, va.legenden[i], 0.06));

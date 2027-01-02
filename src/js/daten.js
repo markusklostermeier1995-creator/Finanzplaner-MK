@@ -3,7 +3,7 @@
 // ============================================================
 // DATA_FORMAT nur erhöhen, wenn eine ältere App die Daten falsch lesen, überschreiben oder verlieren könnte (= Pflicht-Update).
 // Steht als dataFormat neben den Daten im Cloud-Paket und im Export; fehlt die Angabe (bis v4.29.0), gilt 1.
-const DATA_FORMAT = 4;   // 3 (v5.0.1): Buchungen neben den Daten. 4 (v5.2.0): mehrere Einnahmen je Monat, ältere Apps zählen nur das Gehalt. allData selbst bleibt Aufbau 2.
+const DATA_FORMAT = 5;   // 3 (v5.0.1): Buchungen neben den Daten. 4 (v5.2.0): mehrere Einnahmen je Monat, ältere Apps zählen nur das Gehalt. 5 (v5.2.4): Fixkosten und Sparkonten mit Beträgen je Monat, ältere Apps rechnen dort mit dem Betrag vom Januar. allData selbst bleibt Aufbau 2.
 const STORAGE_KEY = 'gehaltsplaner_daten';
 const STORAGE_KEY_V1 = 'haushaltsbuch_multiuser';   // Aufbau 1 (bis v4.30.0): wird nur noch gelesen und bleibt als alter Stand liegen
 const MIGRATION_KEY = 'gp_umstellung';
@@ -97,7 +97,7 @@ function monatsSummen(u, y, m, einkommen, postenBetrag, tagVon) {
   const s = { ausgaben: 0, sparen: 0 };
   u.kategorien.forEach(kat => kat.posten.filter(p => postenActive(p, y, m)).forEach(p => { s[tagVon(kat)] += postenBetrag(kat, p); }));
   ['fixkosten', 'sparkonten'].forEach(kind => ((u[kind] || {})[y] || []).filter(it => it && serieAktiv(it, y, m)).forEach(it => {
-    const b = parseFloat(it.betrag) || 0;
+    const b = serieBetrag(it, m);
     s[tagVon(it)] += it.type === 'jahresausgabe' ? b / 12 : b;
   }));
   return [einkommen, s.ausgaben, s.sparen].map(v => Math.round((v || 0) * 100)).join('/');
@@ -238,7 +238,7 @@ function setStandardEinnahme(y, betrag) {
 }
 // Kategoriename eines Fixkosten-/Sparkonto-Eintrags; ohne gültige katId der Name der gelöschten Kategorie
 // v5.2.1.1: Betrag eines Eintrags im Monat, je Eintrag auf Cent gerundet. Überall dieselbe Rechnung, damit Karten und Kennzahlen zusammenpassen
-function serieMonatsbetrag(item) { const b = parseFloat(item.betrag) || 0; return aufCent(item.type === 'jahresausgabe' ? b / 12 : b); }
+function serieMonatsbetrag(item, m = currentMonth) { const b = serieBetrag(item, m); return aufCent(item.type === 'jahresausgabe' ? b / 12 : b); }
 // Nach Kategorie gruppiert, über die ID: gleiche Namen bleiben getrennt. Gelöschte Kategorien (geloescht) nach ihrem alten Namen
 function serienGruppen(items, titel) {
   const gruppen = {};

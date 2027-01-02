@@ -19,10 +19,14 @@ const stand = (kind, liste, extra) => { const kat = kind === 'fixkosten' ? 'k1' 
     await p.goto(basis + ort); await p.evaluate(d => { clearTimeout(saveTimeout); savePending = false; localStorage.clear(); localStorage.setItem('gehaltsplaner_daten', d); }, JSON.stringify(daten));
     await p.reload(); await p.evaluate(() => switchToUser('1')); return p;
   };
-  // Bedienung über die echten Fenster
+  // Bedienung über die echten Fenster. Seit 5.2.4 gibt es dort keine Auswahl nach Jahren mehr (tests/v5_2_4.js); geprüft wird dann die Funktion darunter
   const P = { fixkosten: ['#modalScope', '#modalName', '#modalBetrag', '#modalBisMonat', '#modalBisJahr', '#fixkostenModal .fixkosten-modal-btn-save', '#modalType'], sparkonten: ['#sparkontenModalScope', '#sparkontenModalName', '#sparkontenModalBetrag', '#sparkontenBisMonat', '#sparkontenBisJahr', '#sparkontenModal .sparkonten-modal-btn-save', '#sparkontenModalType'] };
   const aendern = async (p, kind, y, { name, betrag, bis, scope, typ }) => {
     const [g, n, b, bm, bj, ok, t] = P[kind];
+    if (!await p.$(g)) return p.evaluate(([k, y, x]) => {
+      jahrOeffnen(y); const it = serienList(k)[0];
+      serienSaveItem(k, 0, { type: x.typ || it.type, katId: it.katId, category: undefined, name: x.name || it.name, betrag: x.betrag || it.betrag, bis: x.bis === undefined ? it.bis || '' : x.bis ? ymStr(x.bis[0], x.bis[1] - 1) : '' }, x.scope || 'year'); saveAllData();
+    }, [kind, y, { name, betrag, bis, scope, typ }]);
     await p.evaluate(([k, y]) => { switchTab(k === 'fixkosten' ? 1 : 2); jahrOeffnen(y); k === 'fixkosten' ? openFixkostenModal(0) : openSparkontenModal(0); }, [kind, y]);
     if (name) await p.fill(n, name); if (betrag) await p.fill(b, String(betrag)); if (typ) await p.selectOption(t, typ);
     if (bis !== undefined) { await p.selectOption(bm, bis ? String(bis[1]) : ''); if (bis) await p.selectOption(bj, String(bis[0])); }
